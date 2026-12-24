@@ -40,7 +40,7 @@ things stand: see [ROOM_FILES.md](docs/ROOM_FILES.md). They hold no game art. St
 
 Windows, with [MSYS2](https://www.msys2.org) in `C:\msys64`. In its MINGW64 window:
 
-    pacman -S mingw-w64-x86_64-{gcc,cmake,ninja,pkgconf,SDL2,libvorbis,libpng,zlib} make git
+    pacman -S mingw-w64-x86_64-{gcc,cmake,ninja,pkgconf,SDL2,libvorbis,libpng,zlib} make git zstd
 
 Then, in the folder of the source:
 
