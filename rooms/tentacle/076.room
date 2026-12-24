@@ -1,0 +1,9 @@
+# The long floor in the lab
+horizon 35
+base 0,50 320,50
+layer crates stand 100
+around -5,48 48,48 42,92 -5,118
+layer junk stand 105
+around 222,55 236,-5 325,-5 325,165 283,146 274,112 236,98 212,65
+layer robot stand 50
+around 106,-5 228,-5 226,26 190,28 190,46 150,52 143,30 128,46 100,50 98,32 108,26

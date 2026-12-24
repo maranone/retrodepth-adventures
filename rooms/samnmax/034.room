@@ -1,0 +1,7 @@
+# Climbing the ball of twine
+contour 2
+horizon -200
+base 0,0 320,0
+layer rope t 1.0
+around 28,0 54,0 58,88 100,116 152,158 144,192 108,186 60,136 20,104 14,40
+round 8

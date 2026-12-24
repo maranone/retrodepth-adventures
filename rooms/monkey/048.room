@@ -1,0 +1,11 @@
+# Things in the room
+layer sign t 1.15
+round 2
+poly 7,21 96,13 96,9 123,44 94,63 57,66 59,93 7,97
+layer ladder stand 130
+round 2
+poly 251,29 277,29 279,129 253,129
+# (end of things)
+# Far away: sky and sea
+sky 0,0 95,0 95,10 70,20 40,22 0,15
+sky 215,3 318,3 318,45 290,40 285,20 240,10 222,30 208,22

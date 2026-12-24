@@ -1,0 +1,15 @@
+# Voodoo shop
+# Things in the room
+layer couch stand 100
+round 5
+poly 181,71 255,69 259,84 255,99 185,99
+layer throne stand 98
+round 4
+poly 355,40 366,31 384,33 397,50 393,74 389,97 351,97 341,80 343,71 360,71
+layer statue stand 100
+round 5
+poly 155,59 173,59 177,99 159,99
+layer curtain stand 142
+round 6
+poly 404,71 431,71 435,146 403,146
+# (end of things)

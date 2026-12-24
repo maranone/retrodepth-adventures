@@ -1,0 +1,18 @@
+# Joke fair in the motel
+# Things in the room
+layer vat stand 139
+round 3
+poly 483,108 499,107 499,88 546,86 547,105 527,107 542,110 534,139 490,139
+layer party_table stand 118
+round 3
+poly 254,62 270,57 285,66 330,78 337,84 313,96 315,117 291,119 300,100 268,98 255,88
+layer banana_table stand 117
+round 3
+poly 411,10 432,7 435,60 470,43 479,82 461,90 467,99 435,115 423,115 428,99 403,93 407,84 422,74 424,60
+layer face_gate stand 105
+round 4
+poly 197,9 251,3 253,60 247,105 236,105 234,50 216,48 214,91 201,89 198,60 185,60 187,49
+layer cups stand 97
+round 2
+poly 83,60 139,60 135,95 87,95
+# (end of things)

@@ -1,0 +1,9 @@
+# Motel entrance
+# Things in the room
+layer plants t 0.97
+round 5
+poly -2,78 30,82 60,100 120,110 131,146 -2,146
+layer mill stand 100
+round 3
+poly 385,90 410,5 421,5 408,70 417,85 404,99 385,99
+# (end of things)

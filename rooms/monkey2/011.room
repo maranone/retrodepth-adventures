@@ -1,0 +1,6 @@
+# Cook's kitchen
+# Things in the room
+layer stove stand 112
+round 5
+poly 43,77 97,75 99,104 90,111 43,109
+# (end of things)

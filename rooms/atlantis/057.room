@@ -1,0 +1,13 @@
+# The labyrinth: the entrance hall
+# Things in the room
+plain 32,-2 115,-2 115,105 90,105 90,57 53,57 53,105 43,105 43,13 32,13
+layer pillar stand 127
+round 4
+poly 276,-2 299,-2 299,58 294,64 296,126 276,126
+layer block stand 119
+round 2
+poly 233,102 276,104 274,118 234,117
+layer king stand 100
+round 6
+poly 117,48 121,20 136,20 143,46 143,98 117,98
+# (end of things)

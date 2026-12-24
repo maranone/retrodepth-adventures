@@ -1,0 +1,20 @@
+# The brain computer
+contour 2
+wall 1.7
+cast 1.2
+plain 0,0 320,0 320,199 0,199
+layer edge t .92
+poly 18,184 292,184 292,199 18,199
+round 0
+layer hinge t 1.0
+poly 262,56 276,8 298,16 284,70
+round 2
+layer brain t 1.12
+around 72,84 224,84 236,180 60,180
+round 16
+layer screen t 1.5
+poly 62,0 74,58 76,66 232,68 244,56 242,0 230,0 226,56 82,54 72,0
+round 3
+layer red t 1.25
+poly 0,0 50,0 74,126 62,136 20,184 0,184
+round 6

@@ -1,0 +1,27 @@
+# The submarine, bow
+# Things in the room
+wall 1.35
+cast 1.06
+layer hull t 0.98
+round 0
+poly -2,-2 650,-2 650,12 270,10 256,8 88,8 88,28 33,28 33,63 64,64 88,81 110,84 134,117 190,118 196,134 452,134 452,129 650,129 650,146 -2,146
+layer deck t 0.99
+round 0
+poly 92,72 440,71 440,80 90,80
+poly 456,69 650,69 650,80 456,80
+layer torpedo1 t 1.12
+round 6
+poly 88,14 100,8 250,8 256,15 250,25 100,22
+layer torpedo2 t 1.12
+round 6
+poly 88,46 100,38 240,40 256,46 250,58 230,52 100,54
+layer lamp t 1.12
+round 4
+poly 484,16 496,16 498,24 492,28 484,24
+layer table t 1.1
+round 2
+poly 524,54 536,48 556,52 558,68 526,68
+layer sack t 1.12
+round 5
+poly 484,56 494,54 500,68 488,72 482,64
+# (end of things)

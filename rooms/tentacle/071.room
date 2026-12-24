@@ -1,0 +1,5 @@
+# Laughing: the picture holds pieces of the figures; they stay with the figures
+wall 1.3
+layer pieces t 0.95
+poly 5,60 60,60 60,71 16,71 16,115 5,115
+poly 22,122 88,122 88,146 64,146 64,180 132,180 132,138 100,138 80,90 82,72 88,72 88,99 144,99 144,178 232,178 232,145 294,145 294,200 60,200 22,150

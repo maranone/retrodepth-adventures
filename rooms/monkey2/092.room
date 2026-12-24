@@ -1,0 +1,18 @@
+# Lost parents
+# Things in the room
+layer partition stand 132
+round 2
+poly 185,84 199,71 199,131 187,127
+layer chair stand 122
+round 3
+poly 35,97 59,97 59,121 35,121
+layer bin stand 127
+round 5
+poly 157,107 175,107 173,126 159,126
+layer desk stand 122
+round 2
+poly 211,81 231,81 233,100 235,121 211,121
+layer bed stand 141
+round 2
+poly 257,102 304,99 309,118 270,141 257,124
+# (end of things)

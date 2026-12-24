@@ -1,0 +1,12 @@
+# Store room with the golf bag
+# Things in the room
+layer golf_bag stand 126
+round 6
+poly 199,74 216,69 235,65 241,80 239,125 205,123
+layer extinguisher stand 119
+round 6
+poly 131,83 149,83 149,117 131,117
+layer crates stand 120
+round 2
+poly 151,97 185,97 187,119 151,119
+# (end of things)

@@ -1,0 +1,33 @@
+# Bumpus's trophy room
+contour 2
+horizon 72
+base 0,152 42,142 98,136 150,122 200,112 250,112 285,134 320,140
+plain 130,110 262,110 320,140 320,199 0,199 0,155
+layer front t .92
+around 56,140 140,140 140,199 56,199
+around 140,146 172,146 172,190 140,190
+around 260,142 320,142 320,186 260,186
+around 226,160 260,160 260,186 226,186
+round 3
+layer rabbit t .98
+poly 0,24 41,25 42,150 0,152
+round 5
+layer buffalo t 1.12
+around 38,0 118,0 118,52 38,52
+round 14
+layer lamps t 1.5
+around 168,0 222,0 222,46 168,46
+layer barrel stand 136
+poly 98,84 122,84 122,104 126,112 124,130 114,136 100,135 94,124 94,112 99,102
+round 9
+layer chest stand 134
+poly 248,102 272,99 284,110 284,130 270,135 250,124
+round 4
+layer pelican t 1.5
+around 102,38 140,38 140,64 102,64
+layer box stand 124
+poly 126,103 130,68 164,68 166,104 168,120 130,124
+round 2
+layer drawers stand 118
+poly 156,54 196,56 195,112 170,117 156,100
+round 2

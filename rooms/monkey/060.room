@@ -1,0 +1,21 @@
+# Swordmaster training: Captain Smirk's gym
+# Things in the room
+layer dummy1 stand 98
+round 6
+poly 103,49 126,51 134,45 145,49 147,64 157,74 143,78 143,97 127,97 127,76 118,62
+layer dummy2 stand 88
+round 6
+poly 175,50 188,41 199,43 211,60 205,70 199,85 185,87 183,68
+layer bucket stand 140
+round 7
+poly 3,111 31,111 33,126 27,139 7,139
+layer bag stand 85
+round 7
+poly 221,29 241,29 241,69 223,71
+layer rack stand 100
+round 2
+poly 69,77 121,77 119,97 71,99
+layer bench stand 90
+round 2
+poly 245,69 295,69 295,89 245,89
+# (end of things)

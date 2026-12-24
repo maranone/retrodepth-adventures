@@ -1,0 +1,7 @@
+# The stone wheel
+# Things in the room
+wall 1.2
+layer wheel t 0.98
+round 3
+poly 112,70 120,48 116,38 126,32 140,38 176,38 188,32 198,40 192,52 196,72 190,90 192,104 180,106 160,102 128,104 112,100 118,90
+# (end of things)

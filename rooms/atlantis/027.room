@@ -1,0 +1,14 @@
+# New York: Sophia's street
+# Things in the room
+layer chandelier t 1.35
+round 5
+poly 110,9 158,9 152,20 138,36 132,36 116,20
+layer column1 stand 104
+round 6
+poly 162,13 183,13 183,103 164,103
+layer column2 stand 104
+round 6
+poly 212,11 227,11 228,103 214,103
+# Far away
+sky 282,2 318,2 318,60 296,56 290,40
+# (end of things)

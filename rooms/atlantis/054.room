@@ -1,0 +1,10 @@
+# The labyrinth: the round tunnel
+# Things in the room
+horizon 40
+plain -2,37 19,37 19,93 -2,93
+plain 189,56 254,56 252,72 234,90 234,121 190,121
+layer lintel stand 92
+round 2
+poly 7,24 36,24 36,38 7,38
+poly 30,38 38,38 38,88 30,88
+# (end of things)

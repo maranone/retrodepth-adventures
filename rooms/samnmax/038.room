@@ -1,0 +1,7 @@
+# The magnets
+contour 2
+horizon 88
+base 0,160 60,146 170,128 230,130 480,140
+layer magnet stand 151
+around 355,66 450,70 455,110 442,148 368,151 352,100
+round 10

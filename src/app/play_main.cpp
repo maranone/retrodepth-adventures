@@ -1,0 +1,248 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Play the game in 3D on a normal screen: click on the room itself; verbs and inventory below it.
+//   rds_play <gameDir> [--slot N] [--room N] [--selftest <file prefix>]
+#include <SDL.h>
+#include <glad/glad.h>
+#include "bridge/host.h"
+#include "render/renderer.h"
+#include "scene/room_scene.h"
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb_image_write.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+using namespace rds;
+
+struct App {
+    ScummHost &host; Renderer r;
+    std::shared_ptr<const RoomSnapshot> cur; std::shared_ptr<const ScreenFrame> scr; RoomScene scene;
+    float dx = 0, dy = 0, dz = 0, yaw = 0, pitch = 0, pan = 160;
+    int vx = 0, vy = 0, vw = 1, vh = 1;       // where the 320x200 picture goes, window pixels, y down
+
+    bool in3d() const { return cur && scr && !scr->overlay; }
+    float split() const { return (cur->viewTop + cur->h) / 200.f; }       // the room ends, the verbs begin
+
+    void update() {
+        if (auto f = host.screen(); f && f != scr) { scr = f; r.setScreen(*f); }
+        auto n = host.room();
+        if (!n) { cur = nullptr; return; }
+        if (n == cur) return;
+        const bool room = !cur || cur->room != n->room, art = room || cur->picture != n->picture || cur->masks != n->masks;
+        updateScene(scene, *n, cur.get(), "rooms/" + n->game);
+        if (art) r.setFixed(scene.fixed);
+        r.setActors(scene.actors); r.setText(scene.text); r.setPalette(n->palette); r.setGlow(outline(scene, *n, n->onObject, n->onActor)); r.glow = 1;      // what the mouse is on
+        if (cur && cur->room != n->room) home();
+        if (n->pointer && !(cur && same(n->ui, cur->ui))) r.setBoard(0, pieces(n->ui, false));
+        const float want = n->camLeft + n->viewW * .5f;
+        pan = room ? want : pan + (want - pan) * .35f;
+        cur = std::move(n);
+    }
+    static bool same(const std::vector<UiPiece> &a, const std::vector<UiPiece> &b) { return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](auto &x, auto &y) { return x.id == y.id && x.x == y.x && x.y == y.y && x.w == y.w && x.pixels == y.pixels && x.alpha == y.alpha; }); }
+    // Sam & Max: the pointer's shape says what a click does.
+    void pointer() {
+        static SDL_Cursor *plain = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_CROSSHAIR), *now = nullptr, *set = nullptr; static UiPiece had; static int size = 0; static std::array<std::uint8_t, 768> pal;
+        SDL_Cursor *want = plain;
+        if (in3d() && cur->pointer && cur->cursor.w > 0) {
+            const UiPiece &p = cur->cursor; const int k = std::clamp((int)std::lround(vh / 200.f * .8f), 1, 128 / std::max(p.w, p.h) + 1);
+            if (!now || k != size || p.w != had.w || p.pixels != had.pixels || pal != cur->palette) {
+                std::vector<std::uint32_t> o((std::size_t)p.w * k * p.h * k); for (int y = 0; y < p.h * k; ++y) for (int x = 0; x < p.w * k; ++x) { const std::size_t i = (std::size_t)(y / k) * p.w + x / k; const auto *c = &cur->palette[p.pixels[i] * 3]; if (p.alpha[i]) o[(std::size_t)y * p.w * k + x] = 0xFF000000u | c[0] | c[1] << 8 | c[2] << 16; }
+                SDL_Surface *s = SDL_CreateRGBSurfaceWithFormatFrom(o.data(), p.w * k, p.h * k, 32, p.w * k * 4, SDL_PIXELFORMAT_ABGR8888); SDL_Cursor *old = now;
+                now = s ? SDL_CreateColorCursor(s, std::clamp(p.x * k + k / 2, 0, p.w * k - 1), std::clamp(p.y * k + k / 2, 0, p.h * k - 1)) : nullptr; if (s) SDL_FreeSurface(s); if (now) SDL_SetCursor(set = now); if (old) SDL_FreeCursor(old);
+                had = p; size = k; pal = cur->palette;
+            }
+            if (now) want = now;
+        }
+        if (want != set) SDL_SetCursor(set = want);
+    }
+    // The buttons of the original's right mouse button, by number: walk, look, pick up, talk, use, what the pointer holds, Max, the box.
+    void choose(int n) {
+        if (!in3d() || !cur->pointer || box) return;
+        if (cur->page == RoomSnapshot::Box) { if (n == 7) press(220, 36); }
+        else if (cur->page == RoomSnapshot::NoPage) { int id = n == 5 ? ActItem : n == 6 ? ActMax : n == 7 ? ActBox : n + ActWalk; for (auto &b : cur->bar) if (b.id == id) { if (id == ActBox) press(20, 188); else host.act(id); } }
+    }
+    // Opening and closing the box: a click on it, then the mouse goes back.
+    int box = 0, boxX = 0, boxY = 0; Uint32 boxT = 0;
+    void press(int x, int y) { box = 1; boxX = x; boxY = y; boxT = SDL_GetTicks(); host.mouseMove(x, y); }
+    void pressing() { const Uint32 t = SDL_GetTicks() - boxT; if (box == 1 && t > 80) { host.mouseButton(false, true); box = 2; } else if (box == 2 && t > 160) { host.mouseButton(false, false); box = 3; } else if (box == 3 && t > 260) box = 0; }
+    void voice() {                                                         // speech comes from the speaker
+        float m[3]; if (!in3d() || !mouth(scene, *cur, cur->talker, m)) { if (!in3d()) host.voicePlain(); return; }
+        const float e[3] = {scene.p.eyeX + dx, -scene.p.horizon + dy, scene.p.dist + dz}, x = m[0] - e[0], y = m[1] - e[1], z = m[2] - e[2];
+        const float turned = std::atan2(pan - scene.p.eyeX, scene.p.dist), c = std::cos(yaw - turned), s = std::sin(yaw - turned);   // the middle of the picture is ahead
+        host.voiceFrom(x * c - z * s, y, x * s + z * c, loudness(scene.p, m, e));
+    }
+    void layout(int w, int h) {
+        const float a = std::min(w / 4.f, h / 3.f); vw = (int)(a * 4); vh = (int)(a * 3); vx = (w - vw) / 2; vy = (h - vh) / 2;
+    }
+    void window3d(float &l, float &rr, float &b, float &t) const {        // edges of the view at distance 1
+        const float D = scene.p.dist, H = scene.p.horizon, c = pan - scene.p.eyeX;
+        l = (c - cur->viewW * .5f) / D; rr = (c + cur->viewW * .5f) / D; b = (H - cur->h) / D; t = H / D;
+    }
+    void draw(int w, int h) {
+        layout(w, h);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, w, h); glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        if (!scr) return;
+        if (!in3d() && !host.inMenu() && (vx > 8 || vy > 8)) {                // light beside the flat picture
+            const float x = (float)vw / w, y = (float)vh / h, c[4][3] = {{-x, y, 0}, {x, y, 0}, {-x, -y, 0}, {x, -y, 0}}; r.drawGlow({1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}, c);
+        }
+        if (!in3d()) { glViewport(vx, h - vy - vh, vw, vh); r.drawScreen(0, 1); return; }
+        const float s = split(), top = cur->viewTop / 200.f; float l, rr, b, t; window3d(l, rr, b, t);
+        const int y0 = vy + (int)(vh * top), y1 = vy + (int)(vh * s);
+        glViewport(vx, h - y1, vw, y1 - y0);
+        const float n = 5; const Mat4 lens = frustum(l * n, rr * n, b * n, t * n, n, 20000), text = mul(lens, viewFrom(scene.p.eyeX, -scene.p.horizon, scene.p.dist, 0, 0));   // speech keeps its place on the screen
+        r.draw(mul(lens, viewFrom(scene.p.eyeX + dx, -scene.p.horizon + dy, scene.p.dist + dz, yaw, pitch)), &text);
+        if (cur->pointer && !cur->ui.empty()) { const float X = 60, Y = 70, Z = 700, m = 100 / Z; r.drawBoard(0, mul(frustum((-160 - X) * m, (160 - X) * m, (-100 - Y) * m, (100 - Y) * m, 100, 20000), viewFrom(X, Y, Z, 0, 0))); }   // what lies over the room: solid, seen a little from above
+        if (vy + vh > y1) { glViewport(vx, h - vy - vh, vw, vy + vh - y1); r.drawScreen(s, 1); }
+    }
+    // Window pixel -> game mouse position. False: nothing there.
+    bool mouse(int px, int py, int &gx, int &gy) const {
+        if (!scr) return false;
+        const float u = (px + .5f - vx) / vw, v = (py + .5f - vy) / vh;
+        if (u < 0 || v < 0 || u >= 1 || v >= 1) return false;
+        if (!in3d() || v >= split() || (cur->pointer && (cur->page || covered(*cur, (int)(u * 320), (int)(v * 200))))) { gx = (int)(u * scr->w); gy = (int)(v * scr->h); return true; }
+        const float top = cur->viewTop / 200.f, k = (v - top) / (split() - top); if (k < 0) return false;
+        float l, rr, b, t; window3d(l, rr, b, t);
+        const float X = l + (rr - l) * u, Y = t + (b - t) * k;             // in front of the eye, looking along -z
+        const float cy = std::cos(yaw), sy = std::sin(yaw), cp = std::cos(pitch), sp = std::sin(pitch);
+        const float o[3] = {scene.p.eyeX + dx, -scene.p.horizon + dy, scene.p.dist + dz};
+        const float d[3] = {X * cy + Y * sy * sp - sy * cp, Y * cp + sp, -X * sy + Y * cy * sp - cy * cp};
+        float c, row; if (!pick(scene, o, d, c, row)) return false;
+        gx = std::clamp((int)std::floor(c), 0, cur->w - 1) - cur->camLeft;   // may be left or right of the original screen
+        gy = std::clamp((int)std::floor(row), 0, cur->h - 1) + cur->viewTop; return true;
+    }
+    // Moving, like the sticks and buttons in VR: pan sideways / up, turn right / up, go along the pointer. Speeds in room pixels and radians per second.
+    void steer(float panX, float panY, float turnX, float turnY, float go, int px, int py, float dt) {
+        if (!in3d()) return;
+        const float v = 130 * dt; dx += std::cos(yaw) * panX * v; dz -= std::sin(yaw) * panX * v; dy += panY * v;
+        yaw -= turnX * 1.05f * dt; pitch = std::clamp(pitch + turnY * 1.05f * dt, -1.2f, 1.2f);
+        if (go != 0) {
+            const float s = split(), top = cur->viewTop / 200.f, u = std::clamp((px + .5f - vx) / vw, 0.f, 1.f), k = std::clamp(((py + .5f - vy) / vh - top) / (s - top), 0.f, 1.f);
+            float l, rr, b, t; window3d(l, rr, b, t); const float X = l + (rr - l) * u, Y = t + (b - t) * k, cy = std::cos(yaw), sy = std::sin(yaw), cp = std::cos(pitch), sp = std::sin(pitch);
+            const float d[3] = {X * cy + Y * sy * sp - sy * cp, Y * cp + sp, -X * sy + Y * cy * sp - cy * cp}, n = go * v / std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+            dx += d[0] * n; dy += d[1] * n; dz += d[2] * n;
+        }
+        const float n = std::sqrt(dx * dx + dy * dy + dz * dz), far_ = 4 * scene.p.dist; if (n > far_) { dx *= far_ / n; dy *= far_ / n; dz *= far_ / n; }
+        dy = std::max(dy, -(cur->h - scene.p.horizon) * .8f);              // stay above the floor
+    }
+    void home() { dx = dy = dz = yaw = pitch = 0; }
+    unsigned fbo = 0;
+};
+
+static int selftest(App &a, const std::string &out) {
+    const int W = 1280, H = 960; unsigned rb[2];
+    glGenFramebuffers(1, &a.fbo); glBindFramebuffer(GL_FRAMEBUFFER, a.fbo); glGenRenderbuffers(2, rb);
+    glBindRenderbuffer(GL_RENDERBUFFER, rb[0]); glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, W, H); glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, rb[0]);
+    glBindRenderbuffer(GL_RENDERBUFFER, rb[1]); glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, W, H); glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rb[1]);
+    auto shot = [&](const char *n) { a.draw(W, H); std::vector<std::uint32_t> p(W * H), f(p.size()); glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, p.data()); for (int y = 0; y < H; ++y) std::copy_n(&p[(H - 1 - y) * W], W, &f[y * W]); stbi_write_png((out + n).c_str(), W, H, 4, f.data(), W * 4); };
+    auto wait = [&](int frames) { const auto f0 = a.cur ? a.cur->frame : 0; const Uint32 t = SDL_GetTicks(); while (a.host.running() && SDL_GetTicks() - t < 3000) { a.update(); if (a.cur && a.cur->frame >= f0 + frames) break; SDL_Delay(1); } };
+    auto verbs = [&] { if (!a.in3d() || a.scr->w != 320 || a.split() > .95f) return 0; int n = 0; for (int y = (int)(a.split() * 200); y < 200; ++y) for (int x = 0; x < 320; ++x) n += (a.scr->rgba[y * 320 + x] & 0xFFFFFF) != 0; return n; };
+    const Uint32 t0 = SDL_GetTicks(); int ready = 0;
+    while (a.host.running() && SDL_GetTicks() - t0 < 45000 && ready < 5) { wait(15); if (verbs() > 1500 || (a.in3d() && a.cur->pointer && a.cur->inputOn && !a.cur->page && a.cur->bar.size() > 4)) ++ready; else {
+            ready = 0; const VerbButton *choice = nullptr;                 // a choice in the middle of the picture (difficulty): take the first
+            if (a.in3d()) for (auto &b : a.cur->verbs) if (!choice && b.y + b.h < a.cur->viewTop + a.cur->h) choice = &b;
+            VerbButton box; static int stuck = 0; ++stuck;                // or a box to tick (Monkey Island 2): the first object
+            if (!choice && stuck > 20 && a.in3d() && a.cur->h >= 200 && !a.cur->objects.empty()) { const auto &k = a.cur->objects[stuck % a.cur->objects.size()]; box = {0, k.x - a.cur->camLeft, k.y, k.w, k.h}; choice = &box; }
+            if (choice) { const int x = choice->x + choice->w / 2, y = choice->y + choice->h / 2; std::printf("PLAY choice in room %d at %d,%d\n", a.cur->room, x, y); shot("_choice.png"); a.host.mouseMove(x, y); wait(3); a.host.mouseButton(false, true); wait(3); a.host.mouseButton(false, false); wait(10); }
+            else a.host.key(Key::Escape);
+        } }
+    shot("_start.png");
+    std::printf("PLAY room %d verbs-visible=%s after %u ms\n", a.cur ? a.cur->room : -1, ready >= 5 ? "yes" : "no", SDL_GetTicks() - t0);
+    for (auto &b : a.cur->verbs) std::printf("PLAY button %d at %d,%d %dx%d%s\n", b.id, b.x, b.y, b.w, b.h, b.text ? " text" : "");
+    if (ready < 5) return 1;
+    a.host.save(1); wait(5);                                               // tools/check_game.py starts from here
+    int bad = 0, n = 0;                                                    // home view: a click must land on the pixel under it
+    a.pan = a.cur->camLeft + 160.f; a.layout(W, H);
+    for (int y = 1; y < a.cur->h; y += 7) for (int x = 1; x < 320; x += 11) { int gx, gy; ++n; if (!a.mouse(x * 4 + 2, (int)((y + a.cur->viewTop + .5f) * 4.8f), gx, gy) || gx != x || gy != y + a.cur->viewTop) ++bad; }
+    std::printf("PLAY clicks home: %d of %d on the wrong pixel\n", bad, n);
+    a.dx = 50; a.yaw = .1f; a.dy = 20;                                     // now play from a leaning position
+    const auto ego = [&] { for (auto &k : a.cur->actors) if (k.id == a.cur->ego) return Pt{k.x, k.y}; return Pt{-1, -1}; };
+    const Pt e0 = ego(); int moved = 0;
+    for (int px : {250, 1000, 500, 800}) {
+        int gx, gy; const int py = a.vy + (int)(a.vh * (a.cur->viewTop + a.cur->h * .9f) / 200);
+        if (!a.mouse(px, py, gx, gy)) continue;
+        const Pt b = ego(); a.host.mouseMove(gx, gy); wait(3); a.host.mouseButton(false, true); wait(3); a.host.mouseButton(false, false); wait(60);
+        const Pt e = ego(); std::printf("PLAY click room pixel %d,%d: hero %d,%d -> %d,%d\n", gx + a.cur->camLeft, gy, b.x, b.y, e.x, e.y); moved += e.x != b.x || e.y != b.y;
+        if (!a.in3d()) break;
+    }
+    if (a.cur->pointer) {                                                  // Sam & Max: the box by its key, what is in it by the mouse
+        auto until = [&](auto ok) { const Uint32 t = SDL_GetTicks(); while (SDL_GetTicks() - t < 4000 && !ok()) { a.update(); a.pressing(); SDL_Delay(2); } return ok(); };
+        a.host.act(ActLook); const bool look = until([&] { return a.cur->act == ActLook; }); a.choose(7); const bool open = until([&] { return a.cur->page == RoomSnapshot::Box && !a.box; }); wait(10); shot("_box.png");
+        int gx = 0, gy = 0; const bool flat_ = a.mouse(640, 480, gx, gy) && gx == 160 && gy == 100; a.choose(7); const bool shut = until([&] { return a.cur->page == RoomSnapshot::NoPage && !a.box; }); a.host.act(ActWalk);
+        std::printf("PLAY box: look %d, open %d, mouse %d, closed %d: %s\n", look, open, flat_, shut, look && open && flat_ && shut ? "ok" : "WRONG"); if (!(look && open && flat_ && shut)) ++bad;
+    }
+    (void)e0; shot("_lean.png"); a.dx = a.dy = a.yaw = 0; shot("_home.png"); stbi_write_png((out + "_true.png").c_str(), a.scr->w, a.scr->h, 4, a.scr->rgba.data(), a.scr->w * 4);
+    for (auto &k : a.cur->actors) std::printf("PLAY actor %d at %d,%d zplane %d box %d picture %d,%d %dx%d solid %d shadow %d t %.2f\n", k.id, k.x, k.y, k.zplane, k.box, k.bx, k.by, k.bw, k.bh, (int)std::count(k.alpha.begin(), k.alpha.end(), 255), (int)std::count(k.alpha.begin(), k.alpha.end(), 128), a.scene.actors[&k - a.cur->actors.data()].t);
+    for (auto &k : a.scene.fixed) if (k.kind == Mesh::Prop) std::printf("PLAY prop plane %d t %.2f\n", k.id, k.t);
+    return bad || !moved ? 3 : 0;
+}
+
+// The menu of games: found, clicked, left again.
+static int menutest(App &a, SDL_Window *win, const std::string &out) {
+    auto wait = [&](auto ok, Uint32 ms) { const Uint32 t = SDL_GetTicks(); while (SDL_GetTicks() - t < ms) { a.update(); if (ok()) return true; SDL_Delay(5); } return false; };
+    auto shot = [&](const char *n) { a.draw(1280, 960); std::vector<unsigned char> p(1280 * 960 * 4); glReadPixels(0, 0, 1280, 960, GL_RGBA, GL_UNSIGNED_BYTE, p.data()); stbi_flip_vertically_on_write(1); stbi_write_png((out + n).c_str(), 1280, 960, 4, p.data(), 1280 * 4); SDL_GL_SwapWindow(win); };
+    auto press = [&](int px, int py) { a.layout(1280, 960); int x = -1, y = -1; const bool on = a.mouse(px, py, x, y); a.host.mouseMove(x, y); SDL_Delay(60); a.update(); a.host.mouseButton(false, true); a.host.mouseButton(false, false); return on && x == px && y == py; };
+    if (!wait([&] { return a.host.inMenu() && a.scr && a.scr->w == 1280; }, 8000)) { std::puts("PLAY games menu: did not appear"); return 3; }
+    const bool hit = press(40 + 288, 150 + 317), up = wait([&] { return !a.host.inMenu() && a.cur; }, 15000); SDL_Delay(500); a.update(); shot("_menugame.png");
+    {
+        wait([&] { return a.in3d(); }, 5000); a.home(); auto turnBy = [&](float px, float py, float tx, float ty, float go) { for (int i = 0; i < 20; ++i) a.steer(px, py, tx, ty, go, 640, 300, .02f); };
+        turnBy(1, 0, 0, 0, 0); const float x1 = a.dx; a.home(); turnBy(0, 1, 0, 0, 0); const float y1 = a.dy; a.home(); turnBy(0, 0, 1, 1, 0); const float w1 = a.yaw, p1 = a.pitch; a.home(); turnBy(0, 0, 0, 0, 1); const float z1 = a.dz;
+        int gx0, gy0, gx1, gy1; a.home(); const bool h0 = a.mouse(700, 300, gx0, gy0); a.home(); turnBy(0, 0, 0, 0, -1); const bool h1 = a.mouse(640, 300, gx1, gy1); a.home(); a.mouse(640, 300, gx0, gy0);
+        const bool good = a.in3d() && x1 > 40 && y1 > 40 && w1 < -.3f && p1 > .3f && z1 < -40 && h0 && h1 && std::abs(gx0 - gx1) < 2 && std::abs(gy0 - gy1) < 2;
+        std::printf("PLAY moving: right %.0f, up %.0f, turned right %.0f and up %.0f degrees, forward %.0f; same thing under the pointer while going back: %d,%d / %d,%d: %s\n", x1, y1, -w1 * 57.3f, p1 * 57.3f, -z1, gx0, gy0, gx1, gy1, good ? "ok" : "WRONG");
+    }
+    a.host.leaveGame(); const bool back = wait([&] { return a.host.inMenu() && a.scr->w == 1280; }, 8000); shot("_menu.png"); press(1150, 906); const bool end = wait([&] { return !a.host.running(); }, 5000);
+    std::printf("PLAY games menu: pointer %d, started %d, back %d, quit %d: %s\n", hit, up, back, end, hit && up && back && end ? "ok" : "WRONG"); return hit && up && back && end ? 0 : 3;
+}
+
+int main(int argc, char **argv) {
+    // Started without a game folder: the menu. In the shared folder everything lies next to the program.
+    char *base = SDL_GetBasePath(); if (base) { std::error_code e; const auto dir = std::filesystem::u8path(base); if (std::filesystem::exists(dir / "rooms", e)) std::filesystem::current_path(dir, e); SDL_free(base); }
+    int room = 0; std::string test; HostOptions o; o.wideMouse = true; const bool given = argc > 1 && argv[1][0] != '-'; if (given) { o.gameDir = argv[1]; o.dataDir = saveDir(argv[1]); }
+    for (int i = given ? 2 : 1; i + 1 < argc; i += 2) { if (!std::strcmp(argv[i], "--room")) room = std::atoi(argv[i + 1]); if (!std::strcmp(argv[i], "--slot")) o.saveSlot = std::atoi(argv[i + 1]); if (!std::strcmp(argv[i], "--selftest")) test = argv[i + 1]; if (!std::strcmp(argv[i], "--roms")) o.romDir = argv[i + 1]; if (!std::strcmp(argv[i], "--saves")) o.saveRoot = argv[i + 1]; }
+    if (!test.empty() && given) { o.fast = true; o.dataDir = test + "_data"; }
+    if (given) std::filesystem::create_directories(o.dataDir);
+    SDL_SetMainReady(); SDL_Init(SDL_INIT_VIDEO);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_Window *win = SDL_CreateWindow("RetroDepth Adventures", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 960, SDL_WINDOW_OPENGL | (test.empty() ? SDL_WINDOW_RESIZABLE : SDL_WINDOW_HIDDEN));
+    SDL_GLContext gl = SDL_GL_CreateContext(win);
+    if (!gl || !gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) { std::fprintf(stderr, "no OpenGL 3.3: %s\n", SDL_GetError()); return 1; }
+    SDL_GL_SetSwapInterval(test.empty());
+    ScummHost host(o); App a{host}; a.r.init(); host.start();
+    if (!test.empty()) { const int rc = given ? selftest(a, test) : menutest(a, win, test); std::fflush(stdout); std::_Exit(rc); }
+    bool look = false; float wheel = 0; Uint32 last = SDL_GetTicks();
+    while (host.running()) {
+        int ww, wh; SDL_GetWindowSize(win, &ww, &wh); a.layout(ww, wh);
+        a.update();
+        for (SDL_Event e; SDL_PollEvent(&e);) switch (e.type) {
+            case SDL_QUIT: host.quit(); break;
+            case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEBUTTONUP: {
+                const bool down = e.type == SDL_MOUSEBUTTONDOWN;
+                if (e.button.button == SDL_BUTTON_MIDDLE) { look = down; SDL_SetRelativeMouseMode(down ? SDL_TRUE : SDL_FALSE); }
+                else if (e.button.button == SDL_BUTTON_LEFT || e.button.button == SDL_BUTTON_RIGHT) host.mouseButton(e.button.button == SDL_BUTTON_RIGHT, down);
+                break; }
+            case SDL_MOUSEWHEEL: wheel += e.wheel.y; break;
+            case SDL_MOUSEMOTION: if (look) { a.yaw -= e.motion.xrel * .003f; a.pitch = std::clamp(a.pitch - e.motion.yrel * .003f, -1.2f, 1.2f); } break;
+            case SDL_KEYDOWN: switch (e.key.keysym.sym) {
+                case SDLK_HOME: a.home(); break;
+                case SDLK_ESCAPE: host.key(Key::Escape); break;
+                case SDLK_PERIOD: host.key(Key::Period); break;
+                case SDLK_SPACE: host.key(Key::Space); break;
+                case SDLK_RETURN: host.key(Key::Return); break;
+                case SDLK_F5: host.key(Key::F5); break;
+                default: if (e.key.keysym.sym >= SDLK_1 && e.key.keysym.sym <= SDLK_8 && !e.key.repeat) a.choose(e.key.keysym.sym - SDLK_1); } break;
+        }
+        const Uint32 now = SDL_GetTicks(); const float dt = std::min(.05f, (now - last) * .001f); last = now;
+        const Uint8 *k = SDL_GetKeyboardState(nullptr); auto axis = [&](int plus, int minus) { return (float)(k[plus] - k[minus]); };
+        int mx, my; SDL_GetMouseState(&mx, &my); const float roll = std::clamp(wheel, -1.f, 1.f) * std::min(1.f, std::fabs(wheel) * 4); wheel *= std::exp(-dt * 12); if (std::fabs(wheel) < .05f) wheel = 0;
+        a.steer(axis(SDL_SCANCODE_D, SDL_SCANCODE_A), axis(SDL_SCANCODE_W, SDL_SCANCODE_S), axis(SDL_SCANCODE_RIGHT, SDL_SCANCODE_LEFT), axis(SDL_SCANCODE_UP, SDL_SCANCODE_DOWN),
+            std::clamp(axis(SDL_SCANCODE_E, SDL_SCANCODE_Q) + roll * 1.5f, -2.f, 2.f), mx, my, dt);
+        a.pointer(); a.pressing();
+        // Every frame: the thing under the pointer changes when the head or the game moves.
+        if (!look) { int px, py, gx, gy; static int lx = -1, ly = -1; if (a.box) lx = -1; SDL_GetMouseState(&px, &py); if (a.mouse(px, py, gx, gy) && !a.box && (gx != lx || gy != ly)) { host.mouseMove(gx, gy); lx = gx; ly = gy; } }
+        a.voice(); a.draw(ww, wh); SDL_GL_SwapWindow(win);
+        if (room && a.cur) { host.jumpToRoom(room); room = 0; }
+    }
+    return host.exitCode();
+}

@@ -1,0 +1,19 @@
+# Trixie's trailer
+contour 2
+horizon 72
+indoors
+base 0,199 12,180 40,126 110,122 150,131 200,133 240,131 285,152 320,180
+plain 60,56 112,54 112,122 60,122
+layer wardrobe stand 154
+poly 250,60 270,43 290,60 286,151 245,149
+round 3
+layer bench stand 139
+poly 113,86 130,93 155,120 155,138 118,133
+layer sofa stand 139
+poly 206,93 233,90 242,115 236,138 202,138
+layer table t 1.9
+poly 145,107 200,107 212,115 160,118
+round 0
+layer shelf t 1.85
+poly 75,52 85,30 230,30 236,56
+round 2

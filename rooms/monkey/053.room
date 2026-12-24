@@ -1,0 +1,18 @@
+# Governor's mansion
+# Things in the room
+layer column stand 109
+round 9
+poly 225,5 255,5 251,20 255,107 227,107 230,20
+layer sofa stand 108
+round 5
+poly 301,81 362,79 371,105 303,107
+layer chair stand 128
+round 4
+poly 601,89 618,87 635,93 637,127 601,125
+layer curtain1 stand 102
+round 5
+poly 20,-2 76,-2 71,30 41,50 41,101 23,101
+layer curtain2 stand 102
+round 5
+poly 116,-2 156,-2 161,101 141,101 134,40
+# (end of things)

@@ -1,0 +1,18 @@
+# Laundry room
+# Things in the room
+layer cabinet stand 122
+round 2
+poly 19,42 72,50 78,100 90,117 66,125 48,111 30,80
+layer pedestal stand 101
+round 9
+poly 165,42 180,37 199,42 193,60 191,88 197,98 184,103 175,99 180,60
+layer bucket stand 98
+round 9
+poly 151,78 160,73 173,77 169,96 160,99 154,95
+layer wallbox stand 86
+round 2
+poly 123,18 129,7 169,10 172,40 164,49 128,47
+layer shelf stand 88
+round 2
+poly 173,3 254,3 254,25 230,29 173,26
+# (end of things)

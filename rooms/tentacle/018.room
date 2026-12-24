@@ -1,0 +1,21 @@
+# George Washington's bedroom
+# Things in the room
+layer rope stand 93
+round 4
+poly 52,10 66,10 64,76 54,76
+layer headboard stand 94
+round 4
+poly 142,28 160,26 180,32 196,40 193,60 186,63 148,63 143,50
+layer bed slant 190,84 2.3 190,126 1.18
+round 2
+poly 147,64 187,64 190,84 229,98 233,126 160,126 158,136 152,135 145,95
+layer sign stand 95
+round 2
+poly 192,30 203,19 213,30 226,17 231,27 243,15 257,36 277,34 258,69 189,59
+layer frame stand 112
+round 2
+poly 277,32 312,25 318,66 279,72
+layer chair stand 141
+round 3
+poly 30,97 61,97 63,105 50,118 63,124 60,131 40,143 22,143 5,131 28,122
+# (end of things)

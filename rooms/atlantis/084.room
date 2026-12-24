@@ -1,0 +1,7 @@
+# The stone tablet
+# Things in the room
+wall 1.1
+layer tablet t 1
+round 2
+poly 20,17 304,17 304,178 20,178
+# (end of things)

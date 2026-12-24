@@ -1,0 +1,6 @@
+# Motel corridor
+# Things in the room
+layer candy_machine stand 117
+round 2
+poly 197,13 243,15 243,70 241,105 210,117 201,104
+# (end of things)

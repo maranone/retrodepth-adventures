@@ -1,0 +1,9 @@
+# Dark forest with the sign
+# Things in the room
+layer sign stand 95
+round 2
+poly 361,45 427,45 425,77 363,77
+layer box stand 97
+round 2
+poly 435,55 465,55 463,95 431,95
+# (end of things)

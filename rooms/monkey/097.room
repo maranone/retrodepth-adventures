@@ -1,0 +1,6 @@
+# Title: Part Two
+wall 1.4
+thick 0.06
+layer title t 1
+poly 0,0 400,0 400,250 0,250
+drop 2,2

@@ -1,0 +1,10 @@
+# A passport: page
+# Things in the room
+wall 1.08
+layer passport t 1
+round 0
+poly 40,-2 158,20 284,50 230,202 205,202 104,174 -2,158 -2,120
+layer photo t 0.985
+round 0
+poly 182,38 247,56 222,124 158,102
+# (end of things)

@@ -1,0 +1,11 @@
+# The motel room with the tent
+horizon 40
+base 0,143 20,134 75,74 215,74 240,108 290,136 320,143
+# Things in the room
+layer lamp stand 85
+round 9
+poly 177,28 200,21 209,34 200,47 184,45
+layer table stand 91
+round 3
+poly 133,62 150,49 206,49 215,62 207,85 160,85 135,76
+# (end of things)

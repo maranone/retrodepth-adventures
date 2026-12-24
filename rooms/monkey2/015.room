@@ -1,0 +1,12 @@
+# Captain's hut
+# Things in the room
+layer stool stand 113
+round 3
+poly 49,83 79,83 79,111 49,109
+layer table stand 124
+round 2
+poly 77,104 100,95 241,97 241,119 79,119
+layer barrel stand 142
+round 8
+poly 39,113 79,113 81,141 43,141
+# (end of things)

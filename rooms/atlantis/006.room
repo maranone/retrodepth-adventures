@@ -1,0 +1,21 @@
+# The library
+indoors
+# Things in the room
+plain 194,-2 296,-2 296,35 206,39 194,38
+layer chain stand 128
+round 2
+poly 234,33 238,33 238,112 233,112
+layer case_right slant 262,90 1.05 316,90 0.92
+round 0
+poly 262,46 318,51 318,141 262,126
+layer case_mid stand 126
+round 0
+poly 159,52 262,46 262,126 159,126
+layer case_far stand 108
+round 0
+poly 134,56 159,53 159,107 134,108
+# Far away
+sky 47,64 66,64 66,81 47,81
+sky 77,64 95,64 95,81 77,81
+sky 105,64 116,64 116,81 105,81
+# (end of things)

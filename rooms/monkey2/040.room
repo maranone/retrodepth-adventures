@@ -1,0 +1,9 @@
+# Cellar with the bath
+# Things in the room
+layer wheel stand 101
+round 3
+poly 83,64 112,61 135,59 135,76 118,97 93,97 81,84
+layer post stand 101
+round 4
+poly 143,29 163,29 159,96 165,99 145,99
+# (end of things)

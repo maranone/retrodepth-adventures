@@ -1,0 +1,18 @@
+# Spitting contest
+# Things in the room
+layer banner1 stand 118
+round 2
+poly 1,13 55,13 55,100 45,108 45,117 37,117 36,94 9,111
+layer banner2 stand 112
+round 2
+poly 67,13 107,13 109,100 96,90 96,111 77,111 80,92 63,103
+layer flagpole stand 114
+round 3
+poly 243,9 271,13 269,40 257,44 255,113 247,113 250,36 241,30
+layer banner3 stand 114
+round 2
+poly 433,49 457,49 457,99 439,99 437,113 429,113 433,90
+layer tree stand 90
+round 6
+around 318,20 340,-4 444,2 450,32 412,44 384,60 384,90 360,90 366,52 328,44
+# (end of things)

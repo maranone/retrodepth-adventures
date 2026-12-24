@@ -1,0 +1,15 @@
+# Lobby of the inn
+# Things in the room
+layer column1 stand 97
+round 7
+poly -2,28 36,15 37,32 45,70 47,91 36,91 20,40 -2,39
+layer column2 stand 93
+round 7
+poly 113,12 141,7 141,20 131,60 129,81 113,54
+layer candle_table stand 112
+round 3
+poly 137,72 156,68 156,34 197,29 197,80 184,94 187,111 179,111 176,88 146,88 144,101 138,93
+layer stove stand 112
+round 2
+poly 197,26 230,21 283,26 277,44 271,80 255,111 203,107 201,44
+# (end of things)

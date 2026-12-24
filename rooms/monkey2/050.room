@@ -1,0 +1,12 @@
+# Stan's coffins
+# Things in the room
+layer coffin stand 116
+round 3
+poly 7,60 26,51 41,60 41,111 9,111
+layer wreath stand 103
+round 5
+poly 131,64 150,57 173,64 179,78 171,97 139,97
+layer crypt stand 91
+round 4
+poly 234,30 256,21 287,23 303,36 303,84 282,92 278,86 240,64
+# (end of things)

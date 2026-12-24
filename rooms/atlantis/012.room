@@ -1,0 +1,13 @@
+# Behind the stage
+# Things in the room
+plain 284,57 320,57 320,143 284,143
+layer ropes t 0.94
+round 3
+poly 275,-2 285,-2 300,75 306,84 304,112 298,112 293,80
+layer lamp t 0.95
+round 4
+poly 59,4 68,4 70,20 64,24 58,14
+layer spotlights t 0.95
+round 3
+around 8,146 6,98 24,76 50,78 68,94 68,112 40,120 44,146
+# (end of things)

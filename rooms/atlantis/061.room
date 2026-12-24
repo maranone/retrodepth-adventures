@@ -1,0 +1,14 @@
+# The labyrinth: the statue on the stairs
+# Things in the room
+plain 235,46 274,46 274,144 235,144
+layer posts stand 122
+round 2
+poly 137,-2 149,-2 149,76 137,76
+poly 184,-2 196,-2 196,76 184,76
+layer statue stand 121
+round 7
+poly 153,10 160,2 176,4 182,18 183,48 177,75 159,75 153,48
+layer rubble stand 126
+round 4
+poly 40,120 48,100 58,86 72,92 94,94 98,112 104,124
+# (end of things)

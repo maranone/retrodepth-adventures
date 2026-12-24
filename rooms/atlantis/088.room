@@ -1,0 +1,13 @@
+# The labyrinth from above
+# Things in the room
+wall 1.5
+cast 0.95
+thick 0.05
+layer walls t 0.95
+round 0
+poly 118,-2 238,-2 232,60 200,120 150,170 80,192 -2,200 -2,96 50,86 96,50
+keep 140,0
+layer floor t 1.02
+round 0
+poly 118,-2 238,-2 232,60 200,120 150,170 80,192 -2,200 -2,96 50,86 96,50
+# (end of things)

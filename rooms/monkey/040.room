@@ -1,0 +1,15 @@
+# Jungle with the hole
+# Things in the room
+layer bushes_left t 0.95
+round 6
+poly -2,40 30,60 40,90 60,110 70,146 -2,146
+layer bushes_right t 0.96
+round 6
+poly 209,110 236,103 246,127 322,119 322,146 200,146
+layer tree_right stand 128
+round 10
+poly 240,-2 300,-2 304,30 290,60 300,110 297,127 249,127 256,90 246,60 250,30
+layer tree stand 99
+round 9
+poly 88,-2 134,-2 122,40 124,70 141,84 110,99 99,84 92,60 94,30
+# (end of things)

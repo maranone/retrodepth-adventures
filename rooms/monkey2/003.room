@@ -1,0 +1,6 @@
+# The titles
+wall 1.4
+thick 0.06
+layer title t 1
+poly 0,0 900,0 900,250 0,250
+drop 2,2 330,2 638,2

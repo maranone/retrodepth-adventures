@@ -1,0 +1,7 @@
+# The digging machine at the wheel
+# Things in the room
+wall 2.6
+layer panel t 1.1
+round 3
+poly 58,146 95,87 110,80 140,76 305,76 322,82 322,146
+# (end of things)

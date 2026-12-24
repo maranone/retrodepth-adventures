@@ -1,0 +1,12 @@
+# Wooden house
+# Things in the room
+layer wheel_lamp stand 105
+round 4
+poly 145,13 205,13 207,31 145,31
+layer desk stand 104
+round 3
+poly 81,84 89,67 163,71 173,86 151,99 87,101
+layer cushions stand 118
+round 6
+poly -2,87 30,91 37,110 -2,117
+# (end of things)

@@ -1,0 +1,16 @@
+# Inside the mystery vortex
+contour 2
+horizon 78
+base 0,150 65,131 92,98 150,108 175,125 250,125 255,118 300,118 360,101 400,101 430,121 480,146
+plain 160,83 265,83 265,127 160,127
+plain 0,80 68,80 68,134 0,134
+plain 424,0 480,0 480,123 426,123
+layer eye t 1.35
+around 143,0 197,0 192,27 148,27
+round 12
+layer clock t 1.9
+around 198,18 232,18 232,67 203,67
+layer mirror stand 123
+around 276,36 332,36 328,124 278,122
+layer house stand 128
+around 146,83 184,83 190,127 148,127

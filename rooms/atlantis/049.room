@@ -1,0 +1,37 @@
+# The harbour of Thera
+# Things in the room
+horizon 35
+base 0,58 60,45 110,50 150,62 205,70 250,81 535,81 560,100 640,100
+layer barrel stand 139
+round 7
+poly 40,116 46,110 58,111 62,120 60,136 44,137
+layer house_left t 0.98
+round 0
+poly -2,50 56,76 50,86 50,146 -2,146
+layer house_right t 0.97
+round 0
+poly 532,72 600,60 642,62 642,146 550,146 546,136 533,134
+layer basket stand 135
+round 7
+poly 198,108 210,106 226,108 224,132 206,134
+layer crate1 stand 133
+round 1
+poly 343,115 363,115 363,132 344,132
+layer barrel2 stand 131
+round 6
+poly 329,112 343,112 343,129 331,129
+layer crate2 stand 134
+round 1
+poly 432,113 458,111 458,132 433,133
+layer shop stand 124
+round 1
+poly 122,84 142,60 231,60 250,74 247,84 246,121 226,125 122,122 130,108
+layer hut stand 73
+round 1
+poly 62,46 74,41 104,41 113,50 111,72 64,72
+layer pole stand 125
+round 3
+poly 287,86 292,86 293,124 288,124
+# Far away
+sky 48,0 640,0 640,58 600,58 545,66 530,66 490,54 465,52 460,78 250,78 250,70 232,58 205,56 150,43 110,36 95,22 60,14
+# (end of things)

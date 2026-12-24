@@ -1,0 +1,9 @@
+# Wreck on the beach
+# Things in the room
+layer stern stand 102
+round 5
+poly 47,30 62,9 86,5 130,29 177,61 173,84 177,101 100,99 65,97 62,84 43,78
+layer bow stand 127
+round 6
+poly 167,96 200,81 270,59 290,43 330,13 362,17 372,9 387,30 399,40 395,85 371,89 367,125 330,125 230,111 177,113
+# (end of things)

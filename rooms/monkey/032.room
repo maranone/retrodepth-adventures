@@ -1,0 +1,9 @@
+# Street with the circus poster
+# Things in the room
+layer barrels stand 116
+round 7
+poly 133,83 161,83 163,100 161,115 121,115 121,99 133,98
+layer barrel_right stand 121
+round 6
+poly 317,97 346,89 346,121 319,119
+# (end of things)

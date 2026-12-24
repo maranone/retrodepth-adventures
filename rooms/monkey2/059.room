@@ -1,0 +1,18 @@
+# Cliff from above
+# Things in the room
+layer cliff t 1.0
+round 14
+poly 82,-2 240,-2 221,40 213,70 180,93 162,103 140,81 110,51 95,30
+layer rock1 t 1.6
+round 8
+poly 7,40 24,27 33,40 29,90 14,97 9,70
+layer rock2 t 1.6
+round 8
+poly 53,36 70,27 81,46 73,81 59,81
+layer rock3 t 1.6
+round 8
+poly 245,40 258,25 267,36 255,91 241,95
+layer rock4 t 1.6
+round 8
+poly 215,110 228,79 243,104 233,127 219,125
+# (end of things)

@@ -1,0 +1,9 @@
+# Behind the wall
+# Things in the room
+layer books stand 111
+round 2
+poly 197,71 227,71 227,109 201,109
+layer rack stand 126
+round 2
+poly 235,60 249,33 291,33 305,62 287,65 293,110 301,135 281,131 274,119 225,117 221,104
+# (end of things)

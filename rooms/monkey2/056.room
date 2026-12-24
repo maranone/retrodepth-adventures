@@ -1,0 +1,9 @@
+# Bedroom
+# Things in the room
+layer bed stand 120
+round 6
+poly 133,84 148,75 207,75 215,92 215,119 135,119
+layer curtains stand 109
+round 4
+poly 223,14 236,3 309,3 317,18 313,105 299,105 300,30 244,30 243,105 227,105
+# (end of things)

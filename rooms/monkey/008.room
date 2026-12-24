@@ -1,0 +1,9 @@
+# Hold
+# Things in the room
+layer chests stand 96
+round 3
+poly 109,65 147,65 149,95 111,95
+layer ladder stand 100
+round 2
+poly 189,49 206,49 211,99 195,99
+# (end of things)

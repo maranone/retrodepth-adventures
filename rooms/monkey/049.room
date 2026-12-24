@@ -1,0 +1,7 @@
+# Things in the room
+layer boulder stand 84
+round 12
+poly -2,56 30,45 60,49 73,66 71,81 30,81 -2,83
+# (end of things)
+# Far away: sky and sea
+sky 95,3 240,3 232,25 225,45 205,50 180,45 160,48 140,45 100,50 98,30

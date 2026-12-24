@@ -1,0 +1,8 @@
+# Captain Dread's ship
+wall 1.7
+layer window t 0.85
+poly 0,0 13,0 22,130 295,128 304,0 320,0 320,144 0,144
+layer wheel t 1.05
+around 50,60 88,50 130,60 138,92 128,125 104,134 72,132 44,120 38,92
+layer mast t 1.2
+poly 184,0 204,0 188,130 166,130

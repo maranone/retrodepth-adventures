@@ -1,0 +1,8 @@
+# The painted room at Knossos
+# Things in the room
+horizon 70
+base 0,138 21,106 175,109 320,128
+plain 49,50 65,50 65,57 49,57
+plain 49,103 65,103 65,118 49,118
+plain 243,39 297,39 297,129 243,129
+# (end of things)

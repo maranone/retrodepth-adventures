@@ -1,0 +1,14 @@
+# In the tar
+contour 2
+horizon 92
+base 0,112 40,108 280,108 320,112
+plain 0,0 320,0 320,199 0,199
+layer rim t .95
+poly 0,170 40,184 100,192 220,192 290,184 320,176 320,199 0,199
+round 3
+layer nose stand 184
+around 218,138 292,138 292,182 218,182
+round 9
+layer tiger stand 156
+around 18,96 80,96 80,158 18,158
+round 10

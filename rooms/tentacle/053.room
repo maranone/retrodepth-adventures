@@ -1,0 +1,9 @@
+# Laboratory of the past
+# Things in the room
+layer car stand 127
+round 8
+poly 3,70 20,55 40,64 56,49 70,41 104,49 129,70 131,105 118,125 96,111 84,123 60,113 30,105 7,90
+layer generator stand 120
+round 3
+poly 313,25 330,19 335,40 360,50 372,11 391,7 393,40 405,46 399,96 380,119 360,117 330,111 295,84 303,64 311,50
+# (end of things)

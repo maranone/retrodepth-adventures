@@ -1,0 +1,24 @@
+# Through the binoculars
+contour 2
+horizon 52
+front 185
+open
+base 0,66 1104,66
+sky 3,42 1100,42 1100,62 880,63 700,59 560,59 540,57 340,61 160,57 3,63
+layer frame1 t .8
+object 307
+round 0
+layer frame2 t .8
+object 304
+round 0
+layer frame3 t .8
+object 308
+round 0
+layer trees1 t 2.1
+around 235,85 325,85 325,128 235,128
+layer trees2 t 2.1
+around 365,85 440,85 440,128 365,128
+layer trees3 t 2.0
+around 655,78 690,78 690,128 655,128
+layer trees4 t 2.1
+around 815,78 885,78 885,128 815,128

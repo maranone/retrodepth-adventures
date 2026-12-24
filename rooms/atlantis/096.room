@@ -1,0 +1,8 @@
+# The sea at the end
+# Things in the room
+horizon 105
+front 199
+base 0,113 320,113
+# Far away
+sky 0,0 320,0 320,111 0,111
+# (end of things)

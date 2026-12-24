@@ -1,0 +1,5 @@
+# A map on the table
+wall 1.3
+layer map t 1
+poly 0,0 400,0 400,250 0,250
+drop 2,2

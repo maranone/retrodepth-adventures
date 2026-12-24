@@ -1,0 +1,12 @@
+# Costume shop
+# Things in the room
+layer lizard stand 113
+round 8
+poly 117,39 141,35 139,70 145,100 128,113 113,109 119,80
+layer moose stand 101
+round 6
+poly 39,29 65,29 59,60 57,97 43,91
+layer pig stand 112
+round 7
+poly 317,65 350,69 359,109 323,111
+# (end of things)

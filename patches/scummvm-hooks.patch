@@ -1,0 +1,231 @@
+diff --git a/engines/scumm/actor.cpp b/engines/scumm/actor.cpp
+index 7c48e492..167710e9 100644
+--- a/engines/scumm/actor.cpp
++++ b/engines/scumm/actor.cpp
+@@ -2311,6 +2311,8 @@ Actor *ScummEngine::derefActorSafe(int id, const char *errmsg) const {
+ #pragma mark -
+ 
+ 
++void (*g_rdsActorHook)(ScummEngine *, Actor *) = nullptr; // rdscumm
++
+ void ScummEngine::processActors() {
+ 	int numactors = 0;
+ 
+@@ -2444,6 +2446,8 @@ void ScummEngine::processActors() {
+ 				a->drawActorCostume();
+ 			} else {
+ 				a->drawActorCostume();
++				if (g_rdsActorHook) // rdscumm: this pose is what is on screen; the next line moves on
++					g_rdsActorHook(this, a);
+ 				a->animateCostume();
+ 
+ 				if (_game.heversion >= 80) {
+diff --git a/engines/scumm/file_engine.cpp b/engines/scumm/file_engine.cpp
+index 8e2b833d..5ad276e2 100644
+--- a/engines/scumm/file_engine.cpp
++++ b/engines/scumm/file_engine.cpp
+@@ -23,6 +23,7 @@
+ #include "scumm/scumm.h"
+ 
+ #include "common/macresman.h"
++#include "common/memstream.h"
+ 
+ namespace Scumm {
+ 
+@@ -34,6 +35,88 @@ namespace Scumm {
+ #pragma mark --- ScummFile ---
+ #pragma mark -
+ 
++// rdscumm: copies of the Spanish CD version of Sam & Max go around in which the disc was read badly in places: the sector's own header
++// stands in front of the data and its last four bytes are missing, so everything between is four bytes off. Rooms 41 (Frog Rock) and 49
++// cannot be entered, some fifteen voices are not found and others click. Put right while reading; the player's file is never changed.
++// The lost bytes below were worked out: a picture's or a costume's from its packing (only few values give exactly the right number of
++// dots, the smoothest of them is taken), a sentence's and a tune's from what stands around them.
++static const struct { uint32 at; byte is[4]; } rdsLost[] = {
++	{7374844, {0x93, 0x31, 0x68, 0x01}}, {7376892, {0x5a, 0xa9, 0x61, 0x39}}, {7378940, {0x0c, 0x2a, 0xb1, 0x47}}, {7380988, {0x41, 0x91, 0x1a, 0x11}},
++	{7383036, {0x31, 0x19, 0x31, 0x14}}, {7385084, {0x4a, 0x1d, 0x29, 0xc9}}, {7387132, {0x6a, 0x5c, 0x3a, 0x6a}}, {7389180, {0x22, 0x19, 0x10, 0x05}},
++	{7391228, {0x6a, 0x0d, 0xb9, 0x10}}, {7393276, {0x11, 0x00, 0x15, 0x0a}}, {7395324, {0xad, 0x9b, 0x6d, 0xd0}}, {7397372, {0x8e, 0x72, 0xdc, 0x9b}},
++	{7399420, {0xa4, 0xce, 0x47, 0x93}}, {7401468, {0x92, 0x82, 0x26, 0x34}}, {7403516, {0x54, 0xe9, 0x99, 0x01}}, {7405564, {0x98, 0x9f, 0x20, 0xc8}},
++	{7407612, {0x92, 0x0c, 0xa5, 0x34}}, {7409660, {0x22, 0x95, 0x7b, 0x73}}, {7411708, {0x0e, 0xc8, 0x4f, 0x10}}, {7413756, {0x10, 0x05, 0x72, 0x79}},
++	{7415804, {0xbc, 0x36, 0x56, 0x19}}, {7417852, {0x51, 0x6c, 0x42, 0x24}}, {7419900, {0x2d, 0xb5, 0xd4, 0x32}}, {7421948, {0x68, 0x61, 0x73, 0x74}},
++	{7423340, {0xac, 0x01, 0x11, 0x00}}, {8869884, {0x01, 0x85, 0x48, 0x52}}, {8871932, {0x25, 0x6e, 0x12, 0x89}}, {8873980, {0x08, 0x05, 0x9c, 0x47}},
++	{8876028, {0x6e, 0x00, 0x98, 0x2c}}, {8878076, {0x17, 0x99, 0x26, 0x36}}, {8880124, {0x00, 0x8b, 0x33, 0x00}},
++};
++static const uint32 rdsVoices[][2] = {
++	{9181, 9183}, {10547, 10591}, {11102, 11103}, {19801, 19823}, {23862, 23903}, {25760, 25789}, {30468, 30503}, {35973, 36007}, {50357, 50400}, {50406, 50415}, {52101, 52136}, {52529, 52575}, {59150, 59175}, {64305, 64351}, {65075, 65119}, {66116, 66143}, {68575, 68576}, {69044, 69087}, {73643, 73696}, {80604, 80608}, {81770, 81775}, {82098, 82144}, {88799, 88799}
++};
++
++// The voices: too large to keep in memory, so each piece is put right as it is read.
++class RdsVoices : public Common::SeekableReadStream {
++	Common::SeekableReadStream *_in; int64 _pos; bool _eos;
++	byte at(const byte *s, uint32 k, int i) const { // the byte i that sector k should have; s holds the sector as it is
++		const uint32 p = k * 2048u + i;
++		if (p >= 131766264u && p < 131766272u) { if (i >= 2044) return (byte)"Crea"[i - 2044]; }
++		else if (p >= 133279736u && p < 133279744u) { if (i >= 2044) return (byte)"File"[i - 2044]; }
++		if (k == 66115 || k == 68574) { const int from = k == 66115 ? 1483 : 1467; return s[i < from ? i : MIN(i + 4, 2047)]; }
++		for (uint r = 0; r < ARRAYSIZE(rdsVoices); ++r) if (k >= rdsVoices[r][0] && k <= rdsVoices[r][1]) return s[MIN(i + 4, 2047)];
++		return s[i];
++	}
++	static bool damaged(uint32 k) {
++		if (k == 66115 || k == 68574) return true;
++		for (uint r = 0; r < ARRAYSIZE(rdsVoices); ++r) if (k >= rdsVoices[r][0] && k <= rdsVoices[r][1]) return true;
++		return false;
++	}
++public:
++	RdsVoices(Common::SeekableReadStream *in) : _in(in), _pos(0), _eos(false) {}
++	~RdsVoices() override { delete _in; }
++	bool err() const override { return _in->err(); }
++	void clearErr() override { _eos = false; _in->clearErr(); }
++	bool eos() const override { return _eos; }
++	int64 pos() const override { return _pos; }
++	int64 size() const override { return _in->size(); }
++	bool seek(int64 o, int whence) override {
++		_pos = whence == SEEK_SET ? o : whence == SEEK_CUR ? _pos + o : size() + o; _eos = false; return _pos >= 0 && _pos <= size();
++	}
++	uint32 read(void *to, uint32 n) override {
++		byte *out = (byte *)to, s[2048]; uint32 done = 0;
++		if (_pos + n > size()) { n = (uint32)(size() - _pos); _eos = true; }
++		while (done < n) {
++			const uint32 k = (uint32)(_pos / 2048), i = (uint32)(_pos % 2048), m = MIN<uint32>(n - done, 2048 - i);
++			if (damaged(k)) { _in->seek(k * 2048u, SEEK_SET); _in->read(s, 2048); for (uint32 j = 0; j < m; ++j) out[done + j] = at(s, k, i + j); }
++			else { _in->seek(_pos, SEEK_SET); if (_in->read(out + done, m) != m) break; }
++			done += m; _pos += m;
++		}
++		return done;
++	}
++};
++
++static Common::SeekableReadStream *rdsRepair(Common::SeekableReadStream *in) {
++	if (!in) return in;
++	auto has = [&](uint32 at, byte a, byte b, byte c, byte d) { byte x[4] = {}; in->seek(at); in->read(x, 4); return x[0] == a && x[1] == b && x[2] == c && x[3] == d; };
++	if (in->size() == 183195967) { // MONSTER.SOU
++		const bool bad = has(9181 * 2048u, 0x03, 0x23, 0x10, 0x01) && has(25760 * 2048u, 0x07, 0x04, 0x14, 0x01) && has(68575 * 2048u, 0x16, 0x35, 0x04, 0x01);
++		in->seek(0);
++		return bad ? new RdsVoices(in) : in;
++	}
++	const uint32 size = 13794320; // SAMNMAX.001
++	if (in->size() != size) return in;
++	const bool bad = has(3601 * 2048, 0x22, 0x01, 0x52, 0x01) && has(3624 * 2048, 0x22, 0x02, 0x00, 0x01) && has(4330 * 2048, 0x22, 0x11, 0x31, 0x01) && has(7373296, 0xed, 0x69, 0xef, 0xe9);
++	in->seek(0);
++	if (!bad) return in;
++	byte *d = (byte *)malloc(size); in->read(d, size); delete in;
++	auto shift = [&](uint32 from, uint32 to) { memmove(d + from, d + from + 4, to - from - 4); };
++	shift(7373296, 3601 * 2048);
++	for (uint32 k = 3601; k < 3624; ++k) shift(k * 2048, k * 2048 + 2048);
++	shift(3624 * 2048, 7423344);
++	for (uint32 k = 4330; k < 4336; ++k) shift(k * 2048, k * 2048 + 2048);
++	for (uint i = 0; i < ARRAYSIZE(rdsLost); ++i) for (int j = 0; j < 4; ++j) d[rdsLost[i].at + j] = rdsLost[i].is[j] ^ 0x69;
++	return new Common::MemoryReadStream(d, size, DisposeAfterUse::YES);
++}
++
+ ScummFile::ScummFile(const ScummEngine *vm) : _subFileStart(0), _subFileLen(0), _myEos(false), _isMac(vm->_game.platform == Common::kPlatformMacintosh) {
+ }
+ 
+@@ -57,7 +140,7 @@ void ScummFile::resetSubfile() {
+ bool ScummFile::open(const Common::Path &filename) {
+ 	_baseStream.reset(_isMac ?
+ 			  Common::MacResManager::openFileOrDataFork(filename) :
+-			  SearchMan.createReadStreamForMember(filename));
++			  rdsRepair(SearchMan.createReadStreamForMember(filename)));
+ 	_debugName = filename.toString();
+ 	if (_baseStream) {
+ 		resetSubfile();
+diff --git a/engines/scumm/input.cpp b/engines/scumm/input.cpp
+index ecef09cf..e687f67d 100644
+--- a/engines/scumm/input.cpp
++++ b/engines/scumm/input.cpp
+@@ -404,6 +404,8 @@ void ScummEngine_v7::processInput() {
+ }
+ #endif
+ 
++bool g_rdsWideMouse = false; // rdscumm
++
+ void ScummEngine::processInput() {
+ 	Common::KeyState lastKeyHit = _keyPressed;
+ 	_keyPressed.reset();
+@@ -411,10 +413,15 @@ void ScummEngine::processInput() {
+ 	//
+ 	// Clip the mouse coordinates, and compute _virtualMouse.x (and clip it, too)
+ 	//
++	if (g_rdsWideMouse && _mouse.y >= _virtscr[kMainVirtScreen].topline && _mouse.y < _virtscr[kMainVirtScreen].topline + _virtscr[kMainVirtScreen].h) {
++		// rdscumm: the whole room is visible, not only the 320 pixels around the camera
++		_mouse.x = CLIP<int>(_mouse.x, -_virtscr[kMainVirtScreen].xstart, _roomWidth - 1 - _virtscr[kMainVirtScreen].xstart);
++	} else {
+ 	if (_mouse.x < 0)
+ 		_mouse.x = 0;
+ 	if (_mouse.x > _screenWidth-1)
+ 		_mouse.x = _screenWidth-1;
++	}
+ 	if (_mouse.y < 0)
+ 		_mouse.y = 0;
+ 	if (_mouse.y > _screenHeight-1)
+diff --git a/engines/scumm/object.cpp b/engines/scumm/object.cpp
+index 0e97ae97..12c43765 100644
+--- a/engines/scumm/object.cpp
++++ b/engines/scumm/object.cpp
+@@ -1786,6 +1786,8 @@ void ScummEngine_v6::enqueueObject(int objectNumber, int objectX, int objectY, i
+ 	eo->mode = mode;
+ }
+ 
++void (*g_rdsBlastHook)(ScummEngine *, const BompDrawData &, int) = nullptr; // rdscumm
++
+ void ScummEngine_v6::drawBlastObjects() {
+ 	BlastObject *eo;
+ 	int i;
+@@ -1863,6 +1865,8 @@ void ScummEngine_v6::drawBlastObject(BlastObject *eo) {
+ 	bdd.actorPalette = nullptr;
+ 	bdd.mirror = false;
+ 
++	if (g_rdsBlastHook) // rdscumm
++		g_rdsBlastHook(this, bdd, eo->number);
+ 	drawBomp(bdd);
+ 
+ 	markRectAsDirty(vs->number, bdd.x, bdd.x + bdd.srcwidth, bdd.y, bdd.y + bdd.srcheight);
+diff --git a/engines/scumm/scumm.cpp b/engines/scumm/scumm.cpp
+index f0bb1a53..261f4c30 100644
+--- a/engines/scumm/scumm.cpp
++++ b/engines/scumm/scumm.cpp
+@@ -3096,6 +3096,8 @@ void ScummEngine_v0::scummLoop(int delta) {
+ 	ScummEngine::scummLoop(delta);
+ }
+ 
++void (*g_rdsFrameHook)(ScummEngine *) = nullptr; // rdscumm
++
+ void ScummEngine::scummLoop(int delta) {
+ 	// Notify the script about how much time has passed, in jiffies
+ 	if (VAR_TIMER != 0xFF)
+@@ -3322,6 +3324,10 @@ load_game:
+ 
+ 	/* show or hide mouse */
+ 	CursorMan.showMouse(_cursor.state > 0);
++
++	// rdscumm: a complete game frame is ready
++	if (g_rdsFrameHook)
++		g_rdsFrameHook(this);
+ }
+ 
+ #ifdef ENABLE_HE
+diff --git a/engines/scumm/scumm.h b/engines/scumm/scumm.h
+index ae7b4bb7..74b4ad79 100644
+--- a/engines/scumm/scumm.h
++++ b/engines/scumm/scumm.h
+@@ -534,6 +534,7 @@ class ScummEngine : public Engine, public Common::Serializable {
+ 	friend class MacV6Gui;
+ 	friend class LogicHEBasketball;
+ 	friend class ScummEditor;
++	friend struct RdsCapture; // rdscumm: read-only room snapshot (src/bridge)
+ 
+ public:
+ 	/* Put often used variables at the top.
+diff --git a/engines/scumm/scumm_v6.h b/engines/scumm/scumm_v6.h
+index 6a667885..d7094ea4 100644
+--- a/engines/scumm/scumm_v6.h
++++ b/engines/scumm/scumm_v6.h
+@@ -27,6 +27,7 @@
+ namespace Scumm {
+ 
+ class ScummEngine_v6 : public ScummEngine {
++	friend struct RdsCapture; // rdscumm
+ protected:
+ 	enum ArrayType {
+ 		kBitArray = 1,

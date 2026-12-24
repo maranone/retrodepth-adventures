@@ -1,0 +1,14 @@
+# The labyrinth: pit of glowing metal
+# Things in the room
+horizon 15
+plain 527,20 560,20 560,64 533,64
+layer lamp t 2.4
+round 6
+poly 510,-2 530,-2 530,10 524,18 516,18 510,10
+layer barrel stand 117
+round 6
+poly 256,95 266,92 280,94 281,106 275,116 261,115
+layer vase stand 66
+round 5
+poly 90,48 100,45 117,48 116,64 94,65
+# (end of things)

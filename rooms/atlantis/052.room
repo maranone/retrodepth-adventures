@@ -1,0 +1,8 @@
+# The labyrinth: the waterfall
+# Things in the room
+horizon 35
+plain 230,-2 296,-2 296,19 277,19 277,113 244,113 244,17 230,17
+layer water stand 128
+round 5
+poly 240,16 275,16 275,112 280,132 278,146 244,146 242,112
+# (end of things)

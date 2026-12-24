@@ -1,0 +1,12 @@
+# Kitchen
+# Things in the room
+layer hutch stand 118
+round 2
+poly 117,60 148,52 176,41 179,50 173,58 176,117 132,118 130,104 125,90 123,68
+layer barrel stand 115
+round 8
+around 109,90 118,84 131,90 133,112 122,118 111,112
+layer counter stand 127
+round 2
+poly 13,62 50,76 53,90 44,102 64,111 65,121 10,127 9,90
+# (end of things)

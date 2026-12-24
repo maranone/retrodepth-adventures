@@ -1,0 +1,12 @@
+# Bedroom with the flags
+# Things in the room
+layer headboard stand 94
+round 4
+poly 55,38 72,36 93,38 95,62 99,77 63,79 61,60
+layer sewing_table stand 95
+round 2
+poly 100,50 125,48 160,58 173,64 172,77 162,95 150,91 140,84 130,81 104,79
+layer table stand 121
+round 2
+poly 250,60 279,63 283,90 301,92 299,97 279,98 277,121 268,121 243,108 245,92 235,86
+# (end of things)

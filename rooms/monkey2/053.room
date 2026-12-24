@@ -1,0 +1,9 @@
+# Mansion entrance
+# Things in the room
+layer tower stand 99
+round 12
+poly 99,-2 149,-2 145,97 85,91 91,60
+layer porch stand 111
+round 3
+poly 165,50 186,29 206,21 226,31 245,50 241,109 163,109
+# (end of things)

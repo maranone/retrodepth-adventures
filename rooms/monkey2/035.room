@@ -1,0 +1,10 @@
+# Things in the room
+layer rock_left t 0.95
+round 10
+poly -2,110 40,110 70,124 81,146 -2,146
+layer rock_right t 0.95
+round 10
+poly 237,146 243,116 268,107 291,120 301,146
+# (end of things)
+# Far away: sky and sea
+sky 90,2 195,2 195,12 180,15 170,5 155,8 145,12 130,12 110,18 92,22

@@ -1,0 +1,28 @@
+# Indy's office
+# Things in the room
+plain 126,69 191,69 191,76 165,76 165,119 126,119
+layer lamp1 t 1.05
+round 5
+poly 131,57 134,46 142,43 142,-2 144,-2 144,43 152,46 156,54 150,58
+layer lamp2 t 1.25
+round 4
+poly 149,63 152,58 158,55 158,13 160,13 160,55 165,58 168,63 160,66
+layer lamp3 t 1.35
+round 4
+poly 240,53 244,48 247,47 247,28 249,28 249,47 253,48 256,53 248,55
+layer duct t 1.4
+round 6
+poly 178,8 213,8 213,28 208,34 213,47 196,47 178,30
+layer stove stand 113
+round 7
+poly 130,56 147,56 147,66 150,76 150,108 146,112 128,112 126,76 129,66
+layer pottery slant 12,90 1.02 64,90 1.6
+round 1
+poly 9,36 64,44 64,104 44,118 44,130 12,136 9,120
+layer ladder stand 128
+round 2
+poly 233,72 253,72 254,127 233,127
+layer shelves stand 126
+round 1
+poly 194,60 233,60 233,126 194,126
+# (end of things)

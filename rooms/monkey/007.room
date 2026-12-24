@@ -1,0 +1,18 @@
+# Captain's cabin
+# Things in the room
+layer curtain_left t 0.97
+round 8
+poly -2,-2 92,-2 60,30 44,50 40,120 -2,112
+layer curtain_right t 0.97
+round 8
+poly 210,-2 322,-2 322,144 296,144 290,90 286,40 230,40
+layer steps stand 119
+round 2
+poly 63,89 92,89 113,117 78,119
+layer desk stand 118
+round 2
+poly 105,78 120,73 163,73 171,90 169,117 157,117 156,104 118,104 115,117 103,117
+layer bed stand 135
+round 3
+poly 177,80 186,77 189,92 222,94 223,69 236,61 250,63 271,74 273,111 240,121 231,135 218,129 183,117 175,98
+# (end of things)

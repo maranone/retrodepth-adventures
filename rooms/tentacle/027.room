@@ -1,0 +1,15 @@
+# Motel kitchen
+# Things in the room
+layer grill stand 140
+round 2
+poly 7,92 20,60 37,36 90,50 95,98 95,106 72,142 30,139 21,118
+layer booth stand 109
+round 3
+poly 85,44 125,37 129,50 118,88 131,92 131,103 106,109 97,104 93,60
+layer bench stand 93
+round 3
+poly 118,56 125,49 178,49 181,60 172,89 160,91 160,81 126,81
+layer oven stand 125
+round 2
+poly 251,60 299,45 300,84 316,84 316,92 290,100 284,117 250,118 245,96 252,88
+# (end of things)

@@ -1,0 +1,15 @@
+# Lobby of the motel
+# Things in the room
+layer couch stand 122
+round 5
+poly 7,60 20,40 45,24 61,30 61,75 100,75 107,84 105,105 40,111 30,109 14,117 9,104 28,84 10,70
+layer bust stand 97
+round 8
+poly 65,48 76,27 88,27 97,46 103,54 95,77 73,77 64,56
+layer flamingo stand 93
+round 6
+poly 159,14 172,7 184,16 186,36 196,50 200,35 219,41 209,62 205,91 196,80 190,60 179,56 173,30
+layer hanging_lamp stand 89
+round 8
+poly 41,-2 67,-2 67,36 63,43 39,43
+# (end of things)

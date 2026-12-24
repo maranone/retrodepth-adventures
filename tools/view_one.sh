@@ -1,0 +1,1 @@
+r=$1; n=$(printf %03d $r); timeout 45 output/bin/rds_view.exe ${RDS_GAME:-gamedata/dott-en} --room $r --shot output/view/r$n 2>output/view/err_$n.txt | tr -d '\r' | grep '^VIEW' || echo "VIEW $r CRASH"

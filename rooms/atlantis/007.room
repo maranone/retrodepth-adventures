@@ -1,0 +1,23 @@
+# The museum storeroom
+# Things in the room
+plain 104,30 104,20 120,8 135,-2 208,-2 219,16 219,42 206,64 128,64
+plain 23,117 49,120 49,80 30,82 28,62 52,58 95,63 95,101 104,101 104,122 60,134 50,144 23,144
+layer table t 0.92
+round 2
+poly 50,134 122,120 153,127 142,146 50,146
+layer case1 slant 64,90 1.15 196,90 2.1
+round 0
+poly 64,61 105,68 105,118 64,121
+layer case2 slant 64,90 1.15 196,90 2.1
+round 0
+poly 114,67 146,71 146,110 114,115
+layer case3 slant 64,90 1.15 196,90 2.1
+round 0
+poly 149,70 174,74 174,107 149,110
+layer case4 slant 64,90 1.15 196,90 2.1
+round 0
+poly 177,73 197,76 197,103 177,106
+layer dinosaur stand 115
+round 3
+poly 204,95 212,82 226,84 233,100 232,113 206,114
+# (end of things)

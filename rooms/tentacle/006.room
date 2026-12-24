@@ -1,0 +1,12 @@
+# Through the window
+wall 1.9
+layer bernard t 0.8
+around 96,205 104,178 108,155 125,148 158,148 178,180 180,205
+layer post t 1.05
+poly 220,0 240,0 212,200 199,200
+layer frame_right t 0.95
+poly 283,0 320,0 320,200 292,200 281,70
+layer curtain t 1.35
+poly 66,17 78,17 96,190 70,184 58,100 56,24
+layer frame_left t 1.0
+poly 0,0 62,0 58,24 58,100 72,184 125,200 0,200

@@ -1,0 +1,12 @@
+# The labyrinth: the model of Atlantis
+# Things in the room
+horizon 30
+layer columns stand 88
+round 5
+poly 81,20 91,20 91,86 81,86
+poly 201,-2 212,-2 212,85 201,85
+poly 278,-2 288,-2 288,85 278,85
+layer rocks_left t 0.95
+round 5
+poly -2,103 20,104 45,122 70,134 80,146 -2,146
+# (end of things)

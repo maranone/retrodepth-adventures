@@ -1,0 +1,27 @@
+# Scumm Bar
+# Things in the room
+layer curtain stand 132
+round 5
+poly 267,-2 311,-2 309,50 335,84 331,110 317,131 307,127 306,80 286,60 269,40
+layer chandelier1 stand 106
+round 3
+poly 157,31 201,31 203,65 180,71 155,63
+layer chandelier2 stand 106
+round 3
+poly 411,48 483,47 485,65 411,65
+layer fireplace stand 101
+round 3
+poly 491,58 506,43 556,45 567,56 561,99 499,99
+layer post1 stand 103
+round 5
+poly 263,45 275,45 275,101 263,101
+layer post2 stand 103
+round 5
+poly 461,45 473,45 473,101 461,101
+layer table1 stand 122
+round 2
+poly 105,101 159,101 160,110 141,112 141,121 123,121 123,110
+layer table2 stand 123
+round 2
+poly 246,101 284,103 281,114 262,116 259,123 246,119
+# (end of things)

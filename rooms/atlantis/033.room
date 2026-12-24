@@ -1,0 +1,18 @@
+# The ruins on the coast
+# Things in the room
+horizon 18
+plain 338,55 458,55 458,144 338,144
+layer column stand 92
+round 5
+poly 581,29 596,29 598,91 583,91
+layer gate stand 74
+round 3
+poly 611,12 640,10 670,14 672,28 628,28 628,68 614,70 614,28
+layer post stand 114
+round 4
+poly 227,56 243,58 243,112 230,112
+# Far away
+sky 0,0 220,0 200,12 160,30 100,38 60,38 50,45 25,38 0,45
+sky 393,2 610,2 612,30 580,28 578,86 545,60 500,58 450,54 440,40 400,20
+sky 630,30 659,30 659,64 630,64
+# (end of things)

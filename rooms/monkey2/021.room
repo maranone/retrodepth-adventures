@@ -1,0 +1,12 @@
+# Voodoo lady's room
+# Things in the room
+layer throne stand 108
+round 4
+poly 335,84 355,60 361,30 374,19 389,36 393,64 387,99 370,105 339,105
+layer candle1 stand 109
+round 4
+poly 315,49 333,49 335,88 325,109 317,101
+layer candle2 stand 107
+round 4
+poly 391,53 407,53 407,105 395,105
+# (end of things)

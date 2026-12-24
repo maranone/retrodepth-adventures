@@ -1,0 +1,15 @@
+# Church
+# Things in the room
+layer candles_left stand 87
+round 4
+poly 1,29 47,29 49,60 35,66 35,85 13,85 13,64
+layer candles_right stand 87
+round 4
+poly 259,29 306,29 306,60 291,64 291,85 273,85 273,64
+layer bush_left stand 85
+round 8
+poly 69,56 120,53 131,66 127,83 69,83
+layer bush_right stand 85
+round 8
+poly 185,60 210,53 245,60 247,83 183,83
+# (end of things)

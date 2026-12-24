@@ -1,0 +1,10 @@
+# Highway surfing
+contour 2
+horizon 82
+open
+base 0,89 320,89
+sky 3,18 316,18 316,74 200,74 180,70 100,74 60,78 3,76
+layer panel t .8
+poly 4,1 200,1 200,16 4,16
+poly 212,1 312,1 312,16 212,16
+round 0

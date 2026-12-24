@@ -1,0 +1,9 @@
+# Jungle with the mansion
+# Things in the room
+layer mansion stand 110
+round 4
+around 606,109 608,50 624,14 642,4 700,4 718,30 740,52 734,107 670,112
+layer root stand 122
+round 8
+poly 203,109 260,99 300,69 360,53 390,65 430,89 481,99 481,109 410,105 370,85 330,79 290,97 240,119 203,123
+# (end of things)

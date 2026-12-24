@@ -1,0 +1,9 @@
+# The big tree
+# Things in the room
+layer tree stand 122
+round 14
+poly 60,-2 190,-2 176,30 164,50 180,90 230,109 241,125 200,113 160,99 130,113 60,109 11,127 19,110 74,94 84,70 74,40
+layer hut stand 102
+round 7
+poly 245,70 264,47 288,63 301,72 295,101 259,99
+# (end of things)

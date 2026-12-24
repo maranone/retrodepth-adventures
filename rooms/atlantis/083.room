@@ -1,0 +1,7 @@
+# A book
+# Things in the room
+wall 1.15
+layer book t 1
+round 6
+poly 6,18 20,14 80,16 160,20 240,14 298,12 312,18 318,188 300,190 160,196 20,192 2,188
+# (end of things)

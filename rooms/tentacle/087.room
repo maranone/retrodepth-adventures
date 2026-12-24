@@ -1,0 +1,7 @@
+# The tentacle army
+horizon 40
+base 0,62 320,62
+layer hill t 0.85
+poly 0,93 40,110 82,144 0,144
+layer car stand 93
+around 132,78 138,20 176,20 178,78

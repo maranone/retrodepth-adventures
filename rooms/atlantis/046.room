@@ -1,0 +1,9 @@
+# The labyrinth: the water channel
+# Things in the room
+horizon 38
+base 0,141 24,114 60,75 72,70 247,70 262,75 296,114 320,141
+layer lamps stand 95
+round 4
+poly 35,64 38,57 44,57 47,64 44,71 44,95 41,95 41,71
+poly 274,64 277,57 283,57 286,64 283,71 281,95 278,95 279,71
+# (end of things)

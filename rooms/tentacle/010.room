@@ -1,0 +1,23 @@
+# The mansion from above
+horizon 0
+base 0,28 320,28
+layer front_right t 0.9
+around 236,205 248,186 265,164 290,154 325,146 325,205
+layer bushes_front t 0.97
+around 192,205 208,172 238,158 268,166 246,205
+around 45,205 88,158 145,184 132,205
+around 16,205 18,170 40,158 70,176 60,205
+layer bush_mid stand 186
+around 178,162 186,150 200,152 220,178 206,190 184,180
+layer bush_left stand 172
+around 48,165 52,145 80,128 110,140 112,170 85,176
+layer bush_edge stand 160
+around -5,162 -5,108 14,112 24,140 10,162
+layer bush_right stand 139
+around 256,142 262,120 297,115 298,130 270,142
+layer ball_right stand 108
+around 276,108 282,84 312,76 320,95 300,110
+layer mansion stand 58
+around 54,16 60,8 102,10 110,44 82,64 56,44
+# Far away: sky and sea
+sky 110,0 320,0 320,14 240,10 180,8 120,8

@@ -1,0 +1,16 @@
+# The desert
+# Things in the room
+horizon 41
+plain 0,58 320,58 320,144 0,144
+layer rock1 stand 110
+round 5
+around 34,112 36,92 50,86 74,94 72,112
+layer rock2 stand 122
+round 5
+around 36,126 42,108 62,108 72,122 60,130
+layer rock3 stand 108
+round 5
+around 2,108 8,92 24,92 30,106
+# Far away
+sky 0,0 320,0 320,34 270,20 225,12 200,22 168,6 150,3 130,18 80,50 40,36 0,33
+# (end of things)

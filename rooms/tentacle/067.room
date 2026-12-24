@@ -1,0 +1,10 @@
+# The mansion in the past
+horizon -5
+base 0,25 320,25
+layer branches t 0.9
+poly 112,205 112,155 150,140 190,125 215,130 216,175 270,150 325,145 325,205
+keep 150,165 300,195
+layer mansion stand 124
+around 92,86 106,60 160,52 180,76 166,100 130,132 114,116 100,102
+# Far away: sky and sea
+sky 0,0 320,0 320,10 200,10 100,14 40,14 0,12

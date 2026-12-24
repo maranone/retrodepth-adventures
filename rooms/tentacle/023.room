@@ -1,0 +1,17 @@
+# Attic
+# Things in the room
+layer bucket stand 96
+round 7
+poly 195,76 213,73 210,95 198,95
+layer pillar stand 98
+round 8
+poly 164,50 206,47 206,75 196,78 199,97 178,95 172,70
+layer easel stand 79
+poly 51,22 72,17 81,28 77,71 49,71
+layer bust stand 75
+round 8
+poly 77,27 99,27 99,67 83,67
+layer frames stand 121
+round 2
+poly 281,69 313,71 311,121 279,119
+# (end of things)

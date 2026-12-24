@@ -1,0 +1,6 @@
+# The entrance of the pyramid
+# Things in the room
+horizon 45
+base 0,110 50,94 100,90 126,76 139,76 146,138 284,137 320,140
+plain 24,28 48,28 48,93 24,93
+# (end of things)

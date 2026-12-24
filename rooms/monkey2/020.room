@@ -1,0 +1,9 @@
+# Swamp
+# Things in the room
+layer sign stand 89
+round 2
+poly 131,59 175,59 177,82 169,87 139,87
+layer skull_house stand 103
+round 12
+poly 601,90 619,40 639,15 680,7 717,30 719,66 737,84 735,99 700,93 690,101 640,93
+# (end of things)

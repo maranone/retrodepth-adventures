@@ -1,0 +1,9 @@
+# Bar of the old town
+# Things in the room
+layer cabinet stand 107
+round 2
+poly 21,29 63,29 59,105 27,105
+layer bucket_stand stand 104
+round 5
+poly 137,59 159,59 157,103 137,101
+# (end of things)

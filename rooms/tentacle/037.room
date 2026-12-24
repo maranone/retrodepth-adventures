@@ -1,0 +1,18 @@
+# Purple tentacle's guests: reception
+# Things in the room
+layer urchin_lamp stand 138
+round 8
+poly 1,12 20,1 50,1 71,8 75,24 56,34 61,49 30,49 7,38
+layer desk stand 130
+round 2
+poly 129,98 138,87 164,84 164,71 180,71 187,81 215,80 191,100 189,120 166,132 164,127 148,127 137,112 137,104
+layer red_chair stand 119
+round 5
+poly 15,88 28,79 40,86 48,96 67,98 65,111 36,113 19,109
+layer dark_chair stand 131
+round 5
+poly 205,90 220,84 236,78 246,64 270,56 281,62 277,80 258,92 249,102 241,112 242,127 200,125 214,112 205,104
+layer palm_lamp stand 110
+round 4
+poly 165,10 190,1 221,8 222,21 201,26 205,79 196,79 188,50 163,48 163,38 188,30
+# (end of things)

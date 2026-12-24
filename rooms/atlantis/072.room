@@ -1,0 +1,14 @@
+# The labyrinth: outside the gate
+# Things in the room
+horizon 38
+base 0,122 32,120 100,120 130,112 165,100 245,98 265,112 318,112 330,104 352,104 384,114
+layer rock stand 134
+round 7
+poly 262,-2 318,-2 320,50 318,96 314,126 300,136 282,132 268,112 258,96 262,60
+layer lintel stand 121
+round 2
+poly 18,38 105,38 105,52 18,52
+layer lintel2 stand 101
+round 2
+poly 200,40 256,40 256,54 200,54
+# (end of things)

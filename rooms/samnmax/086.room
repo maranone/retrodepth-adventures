@@ -1,0 +1,29 @@
+# The end: the Savage Jungle Inn
+contour 2
+horizon 96
+base 0,164 60,156 160,150 200,150 320,140
+plain 0,150 320,150 320,199 0,199
+layer grass t .9
+around 256,160 320,150 320,199 256,199
+layer trunk t .97
+poly 0,0 18,0 20,130 26,164 0,166
+round 8
+layer fronds t .98
+around 288,0 320,0 320,72 288,72
+around 18,0 160,0 160,30 18,24
+layer sign stand 152
+poly 198,26 206,4 226,0 280,0 280,20 292,26 292,58 284,64 280,84 236,98 222,102 232,134 226,146 204,146 198,136 222,138 206,92 198,70 206,54 198,40
+round 4
+layer volcano stand 164
+around 176,120 318,120 318,168 176,168
+round 6
+layer bridge stand 172
+around 60,134 170,142 170,174 60,170
+layer pines t 1.6
+around 18,30 50,30 50,130 18,130
+layer tree t 1.7
+poly 118,24 144,24 146,120 122,130
+round 8
+layer hotel t 2.1
+poly 38,110 40,98 66,86 96,84 120,84 142,84 142,56 160,39 196,58 230,68 320,70 320,140 200,148 60,150
+round 3

@@ -1,0 +1,12 @@
+# Kitchen
+# Things in the room
+layer stove stand 119
+round 2
+poly 115,83 185,83 185,117 160,119 117,109
+layer barrel stand 140
+round 8
+poly 219,97 251,93 253,114 241,135 215,139 213,120
+layer rack stand 113
+round 2
+poly 203,43 251,39 253,90 219,111 205,80
+# (end of things)

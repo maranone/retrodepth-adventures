@@ -1,0 +1,25 @@
+# Bruno's tent
+contour 2
+horizon 80
+base 0,150 60,128 130,124 186,120 270,140 320,150
+plain 80,120 320,120 320,199 80,199
+layer chairs t .95
+around 0,128 146,128 146,199 0,199
+layer ice stand 148
+poly 198,56 210,48 240,42 262,48 264,70 276,90 268,110 272,140 246,150 200,136 202,100
+round 9
+layer plate stand 164
+poly 202,140 230,144 230,164 202,158
+round 0
+layer sign1 t 1.35
+poly 184,18 200,0 264,20 266,36 200,54 192,50
+round 1
+layer sign2 t 1.5
+around 78,0 134,0 134,40 78,40
+round 1
+layer tank t 1.6
+poly 74,42 118,42 124,108 76,108
+round 10
+layer pumpkin t 1.5
+around 34,20 72,20 72,120 34,120
+round 8

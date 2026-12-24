@@ -1,0 +1,11 @@
+# The islands at night
+horizon 80
+base 0,102 320,102
+layer island_left stand 148
+around 38,125 60,112 100,110 145,122 146,140 115,152 60,148 40,140
+layer island_right stand 134
+around 182,122 205,108 235,102 262,116 262,130 225,137 190,134
+layer mountains t 4.6
+poly 0,56 60,54 140,55 175,36 205,24 240,24 275,26 290,45 320,65 320,102 0,102
+# Far away: sky and sea
+sky 0,0 320,0 320,101 0,101

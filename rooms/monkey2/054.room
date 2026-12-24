@@ -1,0 +1,11 @@
+# Things in the room
+layer crates stand 103
+round 2
+poly 307,51 337,51 337,101 307,97
+layer barrel stand 102
+round 7
+poly 189,71 209,71 209,101 189,101
+# (end of things)
+# Far away: sky and sea
+sky 55,3 128,3 118,55 105,60 102,70 60,72 52,50 50,20
+sky 405,28 470,30 470,48 440,45 400,55 395,40

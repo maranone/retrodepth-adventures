@@ -1,0 +1,9 @@
+# Motel office
+# Things in the room
+layer screens stand 102
+round 3
+poly 43,20 60,13 106,21 109,50 101,60 103,82 58,86 56,72 44,40
+layer console stand 103
+round 2
+poly 55,84 57,72 101,60 206,59 211,93 200,93 198,82 111,86 111,99 96,101 64,103
+# (end of things)

@@ -1,0 +1,14 @@
+# Gator golf, the lake
+contour 2
+horizon -20
+base 0,0 320,0
+layer reeds t 1.12
+around 288,72 320,72 320,148 292,142
+layer mill stand 62
+around 236,3 287,3 287,62 238,62
+layer beast stand 47
+poly 100,20 108,5 143,5 143,20 141,42 120,49 102,43
+layer skull stand 40
+around 181,8 224,8 224,40 183,40
+layer monkey stand 37
+around 34,3 90,3 90,37 34,37

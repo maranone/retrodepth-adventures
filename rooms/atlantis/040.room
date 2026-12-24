@@ -1,0 +1,29 @@
+# The submarine, stern
+# Things in the room
+wall 1.35
+cast 1.06
+layer hull t 0.98
+round 0
+poly -2,-2 530,-2 530,10 478,8 474,14 -2,12
+poly 774,-2 810,-2 810,146 475,146 475,101 634,101 638,120 752,97 752,82 775,82
+poly -2,137 475,137 475,146 -2,146
+layer deck t 0.99
+round 0
+poly -2,75 188,75 188,81 -2,81
+poly 206,75 475,71 690,74 690,81 206,81
+layer torpedo1 t 1.12
+round 6
+poly 535,2 545,-2 700,-2 710,8 704,15 540,14
+layer torpedo2 t 1.12
+round 6
+poly 514,26 524,20 654,20 656,32 524,33
+layer tubes t 1.14
+round 6
+poly 684,24 720,20 742,22 742,78 700,78 684,62
+layer washing t 1.12
+round 4
+poly 300,24 312,22 314,40 304,42
+poly 316,26 332,26 334,46 316,46
+poly 340,28 352,40 350,50 340,48
+poly 354,32 368,32 366,50 354,50
+# (end of things)

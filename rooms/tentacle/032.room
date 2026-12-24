@@ -1,0 +1,19 @@
+# Honeymoon suite
+# Things in the room
+plain 49,12 133,12 133,98 49,98
+layer tv stand 87
+round 2
+poly 73,26 114,23 113,57 78,58
+layer dresser stand 87
+round 2
+poly 77,57 159,57 157,84 79,84
+layer heart_lamp stand 86
+round 4
+poly 118,38 130,33 138,38 146,33 157,38 151,50 137,63 122,50
+layer heart stand 86
+round 12
+poly 209,28 218,14 240,11 249,20 268,8 296,7 307,30 290,60 262,82 244,78 214,60
+layer nightstand stand 127
+round 3
+poly 245,98 258,89 288,93 299,102 272,116 271,129 257,127 255,112
+# (end of things)

@@ -1,0 +1,19 @@
+# Monte Carlo and Thera: the town by the sea
+# Things in the room
+horizon 47
+plain 100,46 170,4 252,20 252,46
+plain 60,85 82,85 82,105 60,105
+plain 438,40 469,40 469,106 438,106
+plain 355,60 381,60 381,98 355,98
+layer terrace t 0.97
+round 1
+poly 248,112 312,81 336,94 338,110 300,146 248,146
+layer house stand 106
+round 1
+poly 286,81 304,64 330,53 368,47 381,55 381,92 350,104 338,96 312,79 288,88
+layer flowers stand 124
+round 4
+poly 410,98 418,95 432,102 444,116 440,124 420,116
+# Far away
+sky 0,0 398,0 390,18 366,20 340,15 318,11 280,10 256,20 200,8 170,7 148,22 112,46 0,46
+# (end of things)

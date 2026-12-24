@@ -1,0 +1,12 @@
+# The dig: inside the pyramid tent
+# Things in the room
+horizon 40
+plain 135,36 223,34 223,58 194,58 194,64 135,64
+plain 317,57 386,57 386,99 317,99
+layer bulb t 1.1
+round 4
+poly 206,46 209,42 209,28 211,28 211,42 214,46 213,55 207,55
+layer post stand 108
+round 4
+poly 360,42 374,42 374,108 362,108
+# (end of things)

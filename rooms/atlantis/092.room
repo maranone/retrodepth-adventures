@@ -1,0 +1,8 @@
+# The labyrinth: room with posts
+# Things in the room
+horizon 48
+base 0,119 92,103 300,103 320,142
+layer frame stand 109
+round 3
+poly 88,32 296,32 306,40 308,112 294,112 294,48 282,40 116,40 104,52 104,106 90,108 90,52 80,40
+# (end of things)

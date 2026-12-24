@@ -1,0 +1,12 @@
+# Laundry in the future's motel
+# Things in the room
+layer washer stand 117
+round 3
+poly 185,64 202,61 204,70 220,65 241,67 245,80 239,119 185,109
+layer pink_cabinet stand 107
+round 2
+poly 113,76 124,71 185,71 185,103 152,107 119,99
+layer lamp stand 100
+round 6
+poly 140,14 148,3 178,7 197,30 186,36 170,36 160,45 146,38
+# (end of things)

@@ -1,0 +1,27 @@
+# Things in the room
+layer red_bin stand 116
+round 5
+poly 63,87 89,87 87,115 65,115
+layer signpost stand 99
+round 2
+poly 185,65 227,65 241,88 231,95 191,95 183,76
+layer house stand 101
+round 2
+poly 243,60 262,43 296,43 307,64 301,99 249,99
+layer gate stand 107
+round 3
+poly 319,30 380,23 419,36 413,50 399,50 399,105 391,105 390,54 346,52 341,99 331,105 325,50
+layer sausage_shop stand 109
+round 3
+poly 419,60 440,56 435,20 470,7 477,50 484,58 484,107 423,103
+layer gift_shop stand 119
+round 2
+poly 484,60 520,19 553,40 551,64 549,111 540,119 486,109
+layer fortune_machine stand 129
+round 2
+poly 559,59 609,59 611,127 559,127
+# (end of things)
+# Far away: sky and sea
+sky 175,2 230,2 232,28 205,28 188,20 165,22
+sky 250,28 325,22 320,45 300,50 285,38 270,45 250,50
+sky 342,60 395,60 395,80 345,82

@@ -1,0 +1,23 @@
+# The hall of oddities
+contour 2
+horizon 76
+base 0,185 60,135 130,122 165,134 320,136 375,131 480,142
+layer bruno t 1.35
+poly 378,12 390,0 455,0 460,38 385,52
+round 0
+layer insect t 1.75
+poly 132,32 178,20 180,46 138,56
+round 0
+layer enigma t 1.7
+poly 205,22 250,30 253,58 200,55
+round 0
+layer chicken t 1.65
+poly 270,0 324,0 322,38 270,36
+round 0
+layer tank t 1.85
+poly 262,40 313,40 313,105 265,107
+round 8
+layer jar stand 130
+around 128,80 166,80 174,129 128,129
+layer globe stand 134
+around 376,74 406,74 411,133 373,133

@@ -1,0 +1,19 @@
+# Things in the room
+layer house stand 106
+round 2
+poly 27,60 50,39 90,39 105,60 97,105 61,105 59,82 39,80
+layer cannon stand 132
+round 5
+poly 59,113 88,107 93,126 61,131
+layer barrel stand 118
+round 6
+poly 257,99 275,99 275,117 257,117
+layer costume_shop stand 119
+round 2
+poly 187,70 244,49 290,17 337,40 325,64 317,90 303,117 276,117 248,101 189,99
+layer stans stand 124
+round 0
+poly 361,-2 554,-2 554,122 388,122 388,50 361,48
+# (end of things)
+# Far away: sky and sea
+sky 78,3 285,3 240,8 215,12 205,20 188,20 175,22 165,45 160,60 140,58 130,60 102,85 102,48 82,35 72,28

@@ -1,0 +1,8 @@
+# The melting robot
+# Things in the room
+wall 1.7
+cast 1.05
+layer robot t 1.15
+round 12
+poly 48,146 47,84 52,68 66,62 80,68 82,84 82,146
+# (end of things)

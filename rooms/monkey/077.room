@@ -1,0 +1,6 @@
+# Deck of the ghost ship
+# Things in the room
+layer barrels stand 140
+round 8
+poly -2,76 26,75 65,104 63,135 -2,139
+# (end of things)

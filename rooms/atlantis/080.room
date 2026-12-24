@@ -1,0 +1,13 @@
+# On the roofs of Algiers
+# Things in the room
+horizon 92
+base 0,108 320,108
+layer dome stand 131
+round 9
+poly 2,112 8,102 15,98 26,103 30,113 28,130 4,130
+layer awning stand 131
+round 2
+poly 104,84 135,86 150,90 150,95 138,99 138,130 134,130 134,103 108,102 108,130 105,130
+# Far away
+sky 0,0 320,0 320,92 230,92 200,94 160,92 156,86 136,82 105,80 100,94 60,97 50,92 0,97
+# (end of things)

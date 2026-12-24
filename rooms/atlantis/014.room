@@ -1,0 +1,8 @@
+# The great ring from above
+# Things in the room
+wall 1.7
+cast 0.93
+layer ring t 1
+round 6
+poly -2,115 113,111 200,82 260,48 300,16 322,-2 322,90 250,130 180,154 110,167 -2,172
+# (end of things)

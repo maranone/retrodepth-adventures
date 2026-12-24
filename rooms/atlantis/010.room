@@ -1,0 +1,32 @@
+# New York: theatre street and alley
+# Things in the room
+horizon 34
+plain 76,26 116,26 116,44 76,44
+plain 268,55 326,55 326,125 268,125
+layer marquee t 2.3
+round 0
+poly 72,-2 157,-2 157,28 140,33 82,31 72,28
+layer awning t 1.55
+round 2
+poly 152,46 161,22 213,32 213,56 205,64 186,58
+layer lamp t 1.2
+round 4
+poly 329,58 333,53 343,53 347,58 343,62 333,62
+layer can stand 124
+round 5
+poly 292,97 300,94 312,96 313,102 310,123 296,123
+layer boards stand 126
+round 2
+poly 255,100 262,80 278,82 293,110 290,118 268,127
+layer crates1 stand 114
+round 1
+poly 353,95 361,94 361,74 373,74 374,82 410,82 410,96 396,112 376,114 354,110
+layer crates2 stand 107
+round 1
+poly 424,82 430,82 430,62 453,62 453,82 460,85 460,106 424,103
+layer taxi stand 65
+round 3
+poly 46,41 56,37 66,41 71,55 70,64 46,64 44,54
+# Far away
+sky 0,0 70,0 70,10 40,12 20,14 0,18
+# (end of things)

@@ -1,0 +1,9 @@
+# Alley with the books
+# Things in the room
+layer chair stand 118
+round 2
+poly 109,83 131,83 145,96 143,117 121,117 113,104
+layer pile stand 110
+round 2
+poly 177,39 221,39 215,60 211,109 175,105
+# (end of things)

@@ -1,0 +1,15 @@
+# LeChuck's bedroom
+# Things in the room
+layer throne stand 110
+round 5
+poly 99,60 132,51 133,90 124,107 111,105 101,80
+layer bed stand 110
+round 4
+poly 137,60 160,49 183,62 187,84 207,92 207,103 139,109 135,90
+layer bookcase stand 110
+round 2
+poly 205,62 213,49 235,49 241,62 241,109 207,105
+layer bathtub stand 114
+round 6
+poly 29,88 65,88 63,98 55,113 39,113 31,100
+# (end of things)

@@ -1,0 +1,9 @@
+# Crater from above
+# Things in the room
+layer bushes t 0.95
+round 6
+poly -2,60 40,50 62,60 70,55 100,65 111,90 107,110 130,119 150,117 200,123 211,146 -2,146
+layer leaves t 0.97
+round 6
+poly 198,-2 322,-2 322,72 280,67 240,45 210,30
+# (end of things)

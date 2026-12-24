@@ -1,0 +1,1 @@
+r=$1; timeout 45 output/bin/rds_roomdump.exe ${RDS_GAME:-gamedata/dott-en} output/dump $r 12 2>output/dump/err_$r.txt | tr -d '\r' | grep '^ROOM' || echo "ROOM $r CRASH $(tail -1 output/dump/err_$r.txt | cut -c1-150)"

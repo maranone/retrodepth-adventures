@@ -1,0 +1,12 @@
+# Galley
+# Things in the room
+layer stove stand 126
+round 3
+poly 173,89 214,89 223,102 219,125 171,125 173,104
+layer barrel stand 123
+round 8
+poly 279,87 309,87 311,121 281,123 277,104
+layer small_barrel stand 112
+round 6
+poly 233,91 255,93 253,111 237,111
+# (end of things)

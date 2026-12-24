@@ -1,0 +1,8 @@
+# The digging ground: the pit
+# Things in the room
+layer jeep stand 56
+round 4
+poly 82,42 90,33 108,33 110,38 120,40 121,54 100,56 84,54
+# Far away
+sky 58,0 270,0 240,14 215,18 190,28 164,30 156,46 124,50 119,40 109,32 90,32 78,36 66,20
+# (end of things)

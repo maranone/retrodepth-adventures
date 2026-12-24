@@ -1,0 +1,12 @@
+# Sculptors' room
+# Things in the room
+layer cloth_statue stand 125
+round 9
+poly -2,-2 55,-2 56,18 70,28 88,40 82,60 80,90 74,110 40,125 40,109 -2,111
+layer red_face stand 113
+round 9
+poly 93,20 104,9 125,5 139,20 139,40 131,57 122,58 112,48 104,38 96,38
+layer statue stand 128
+round 9
+poly 169,14 182,5 195,12 197,30 208,25 221,50 221,57 207,63 205,80 217,90 215,118 223,129 190,127 154,127 151,110 160,84 165,60 161,44
+# (end of things)

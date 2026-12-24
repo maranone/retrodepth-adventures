@@ -1,0 +1,12 @@
+# Tomb
+# Things in the room
+layer chest stand 134
+round 2
+poly 99,107 157,103 159,131 101,135
+layer skeleton1 stand 126
+round 5
+poly 431,43 449,43 453,90 445,125 435,125 429,80
+layer skeleton2 stand 127
+round 5
+poly 413,63 428,63 430,120 420,127 413,90
+# (end of things)

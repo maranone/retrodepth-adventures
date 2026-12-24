@@ -1,0 +1,12 @@
+# Motel laundry
+# Things in the room
+layer washer stand 115
+round 3
+poly 185,62 202,61 203,70 218,65 239,67 243,82 237,117 187,111
+layer pink_cabinet stand 107
+round 2
+poly 114,74 130,70 185,71 183,107 150,107 121,103
+layer lamp stand 100
+round 6
+poly 140,10 160,3 182,7 195,30 180,34 160,38 144,45 141,32
+# (end of things)

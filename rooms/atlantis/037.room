@@ -1,0 +1,6 @@
+# Below Thera: the gate with the lava
+# Things in the room
+layer spout t 1.45
+round 5
+poly 317,20 332,9 350,16 366,20 372,8 384,8 392,18 412,0 428,2 426,16 398,34 402,50 418,54 418,68 384,68 374,76 344,76 342,60 358,54 360,34 336,30
+# (end of things)

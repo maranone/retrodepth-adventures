@@ -1,0 +1,6 @@
+# The drawer
+wall 1.35
+layer drawer_front t 0.9
+poly 108,105 246,104 250,144 108,144
+layer cards slant 180,105 0.92 180,60 1.3
+poly 112,104 120,88 138,70 150,64 268,58 268,66 242,104

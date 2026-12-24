@@ -1,0 +1,12 @@
+# The museum at night: skeleton
+# Things in the room
+layer skeleton t 0.86
+round 7
+poly 262,58 284,54 302,62 314,75 306,92 296,146 268,146 262,118 254,92
+layer carving t 0.86
+round 6
+poly -2,42 12,44 30,60 22,78 24,104 14,112 -2,116
+layer bones stand 117
+round 5
+poly 124,84 140,78 154,84 157,116 126,116
+# (end of things)

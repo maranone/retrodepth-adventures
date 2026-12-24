@@ -1,0 +1,13 @@
+# The necklace
+# Things in the room
+wall 1.12
+layer necklace t 0.95
+round 5
+poly 130,92 142,72 158,70 162,64 176,72 192,72 199,92 188,110 166,123 146,112
+layer jacket_left t 0.98
+round 9
+poly -2,-2 90,-2 74,18 72,54 84,84 76,110 92,150 100,202 -2,202
+layer jacket_right t 0.98
+round 9
+poly 228,-2 322,-2 322,202 244,202 252,140 240,110 246,86 234,62
+# (end of things)

@@ -1,0 +1,17 @@
+# Sophia's apartment
+indoors
+# Things in the room
+plain 92,21 109,21 109,44 116,44 116,82 111,111 92,111
+plain 299,41 320,41 320,130 299,118
+layer chandelier t 1.15
+round 4
+poly 165,17 187,12 187,-2 190,-2 190,12 210,17 209,30 190,38 170,30
+layer plant stand 113
+round 4
+around 88,110 87,62 98,58 118,66 114,86 107,92 107,112
+layer flowers stand 101
+round 4
+poly 256,72 265,67 277,74 274,82 274,100 261,100 262,82
+# Far away
+sky 180,54 212,54 212,80 180,80
+# (end of things)

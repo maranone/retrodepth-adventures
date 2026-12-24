@@ -1,0 +1,29 @@
+# The end: Seattle
+contour 2
+horizon 120
+wall 5
+open
+layer market t .9
+poly 0,82 40,84 90,110 120,130 140,150 140,190 40,180 40,160 0,170
+round 3
+layer totem t .98
+poly 208,60 212,48 224,52 232,40 238,52 238,84 250,104 254,130 270,140 276,160 268,199 230,199 226,160 222,110 212,100
+round 12
+layer clock stand 199
+poly 136,170 148,156 164,158 176,180 172,199 144,199
+round 6
+layer branches t 1.1
+around 190,0 320,0 320,86 240,60 250,30
+around 0,40 60,60 60,90 0,90
+layer longhouse t 1.35
+poly 106,124 130,112 170,108 214,114 220,152 170,150 120,140
+poly 250,104 320,90 320,128 270,130
+round 3
+layer tree t 1.7
+around 50,6 92,6 92,120 50,120
+layer needle t 3
+around 88,10 150,10 150,140 88,140
+round 6
+layer blocks t 1.3
+around 170,150 320,130 320,199 170,199
+round 2

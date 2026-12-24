@@ -1,0 +1,10 @@
+# Room of the maps
+# Things in the room
+layer globe stand 102
+round 14
+poly 3,60 14,45 34,39 54,41 71,56 75,72 62,89 40,95 20,91 7,76
+layer small_globe stand 81
+round 9
+poly 129,20 157,20 163,32 155,45 138,45 127,34
+plain 18,-2 102,-2 88,92 18,94
+# (end of things)

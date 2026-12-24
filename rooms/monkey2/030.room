@@ -1,0 +1,9 @@
+# Library
+# Things in the room
+layer drawers stand 113
+round 2
+poly 123,63 163,63 163,111 127,109
+layer table stand 135
+round 2
+poly 15,99 57,97 59,131 15,135
+# (end of things)

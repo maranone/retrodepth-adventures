@@ -1,0 +1,8 @@
+# The outer hall of Atlantis, dark
+# Things in the room
+horizon 20
+plain 125,16 173,16 173,69 125,69
+layer lamp stand 66
+round 7
+poly 211,30 217,14 230,4 246,12 256,30 250,50 240,60 222,60 212,46
+# (end of things)

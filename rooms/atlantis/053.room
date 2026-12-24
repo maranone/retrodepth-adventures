@@ -1,0 +1,9 @@
+# The labyrinth: the subway
+# Things in the room
+horizon 45
+plain -2,136 232,97 232,39 247,39 247,144 -2,144
+plain 34,56 95,56 107,118 36,118
+layer pillar t 0.95
+round 5
+poly 248,-2 274,-2 274,146 248,146
+# (end of things)

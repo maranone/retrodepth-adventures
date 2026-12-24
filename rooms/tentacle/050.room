@@ -1,0 +1,9 @@
+# Kennel office
+# Things in the room
+layer desk stand 93
+round 2
+poly 141,68 209,61 207,84 156,91 147,80
+layer map stand 95
+round 0
+poly 213,29 269,25 265,62 240,87 207,85
+# (end of things)

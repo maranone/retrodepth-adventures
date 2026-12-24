@@ -1,0 +1,13 @@
+# The labyrinth: broken robot
+# Things in the room
+horizon 35
+layer bull stand 111
+round 6
+poly 216,60 219,18 220,6 224,14 240,12 246,4 250,12 262,20 285,30 294,45 292,56 280,60 262,50 254,62 254,110 217,110 214,86
+layer lamp t 2.1
+round 7
+poly 104,28 110,14 120,6 134,12 141,28 138,42 126,54 114,50 106,40
+layer pillar stand 112
+round 1
+poly 282,0 305,0 305,110 282,110
+# (end of things)

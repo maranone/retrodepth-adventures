@@ -1,0 +1,21 @@
+# Things in the room
+layer grog stand 94
+round 2
+poly 253,47 293,47 291,93 253,93
+layer office stand 96
+round 2
+poly 153,-2 262,-2 285,30 253,47 253,89 170,95 163,50
+layer lamp1 stand 88
+round 5
+poly 69,-2 87,-2 83,20 85,87 71,87 73,20
+layer lamp2 stand 92
+round 5
+poly 303,-2 327,-2 323,20 321,91 307,91 309,20
+layer lamp3 stand 98
+round 5
+poly 503,-2 525,-2 521,20 515,97 499,97 505,20
+# (end of things)
+# Far away: sky and sea
+sky 82,2 140,2 130,16 126,25 82,25
+sky 84,46 125,46 124,70 100,72 86,70
+sky 262,3 305,3 304,20 285,24 272,20

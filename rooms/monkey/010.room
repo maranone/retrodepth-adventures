@@ -1,0 +1,7 @@
+# Titles: the island on the left, the logo on the right
+wall 1.8
+thick 0.06
+layer logo t 1
+poly 345,0 640,0 640,143 345,143
+drop 636,2 325,2
+title 300 1.1 40,20 290,20 290,125 40,125

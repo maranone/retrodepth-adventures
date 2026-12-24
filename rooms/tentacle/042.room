@@ -1,0 +1,15 @@
+# Weird Ed's workshop
+# Things in the room
+layer tv stand 93
+round 3
+poly 107,36 118,29 148,31 151,57 107,57
+layer desk stand 102
+round 2
+poly 107,68 145,60 188,59 219,68 213,93 202,93 200,84 178,82 175,101 137,101 126,93 118,93 113,72
+layer upper_pipe stand 122
+round 7
+poly 231,40 250,21 286,11 286,28 262,34 262,44 276,44 282,62 250,68 233,62
+layer bin stand 125
+round 2
+poly 225,68 286,67 289,82 276,104 236,125 211,104 222,92
+# (end of things)

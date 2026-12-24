@@ -1,0 +1,12 @@
+# Motel lobby
+# Things in the room
+layer clock stand 121
+round 2
+poly 299,28 316,26 314,11 330,16 354,7 369,20 362,44 372,102 377,118 352,115 348,121 323,119 330,100 320,64 307,58 316,38
+layer cactus stand 107
+round 4
+poly 93,56 106,49 115,62 112,88 119,88 114,107 99,104 95,90 100,80
+layer phone stand 99
+round 2
+poly 270,60 292,55 297,97 275,95
+# (end of things)

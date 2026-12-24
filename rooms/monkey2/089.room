@@ -1,0 +1,15 @@
+# The street from the first game
+# Things in the room
+layer cone1 stand 133
+round 5
+poly 13,133 24,109 37,133
+layer cone2 stand 128
+round 5
+poly 35,127 46,101 57,127
+layer cone3 stand 117
+round 5
+poly 47,117 58,91 69,115
+layer barrel stand 118
+round 7
+poly 123,98 136,83 163,85 165,104 161,117 123,115
+# (end of things)

@@ -1,0 +1,12 @@
+# Camp fire
+# Things in the room
+layer fire_ring stand 131
+round 5
+poly 81,98 110,91 160,89 211,100 215,118 190,129 120,131 83,118
+layer log_back stand 90
+round 5
+poly 137,73 251,77 251,89 200,87 139,81
+layer log_right stand 128
+round 5
+poly 217,117 300,95 303,102 250,127 217,127
+# (end of things)

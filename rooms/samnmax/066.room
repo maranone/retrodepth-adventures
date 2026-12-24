@@ -1,0 +1,5 @@
+# Car Bomb
+contour 2
+wall 1
+cast .95
+plain 0,0 320,0 320,199 0,199

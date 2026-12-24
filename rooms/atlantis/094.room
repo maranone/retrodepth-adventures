@@ -1,0 +1,10 @@
+# The labyrinth: corridor
+# Things in the room
+horizon 82
+base 0,136 45,131 98,120 105,117 128,102 186,101 285,113 290,118 320,134
+plain 62,62 107,62 107,122 62,122
+plain 109,50 130,50 130,105 109,105
+layer frame stand 119
+round 2
+poly 99,34 289,34 289,118 283,118 283,40 107,40 107,118 99,118
+# (end of things)

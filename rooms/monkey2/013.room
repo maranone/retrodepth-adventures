@@ -1,0 +1,9 @@
+# Living room of a pirate
+# Things in the room
+layer sofa stand 101
+round 4
+poly 133,70 144,63 151,77 207,79 207,99 143,99 133,90
+layer side_table stand 106
+round 3
+poly 79,70 100,65 105,79 127,83 121,105 87,101
+# (end of things)

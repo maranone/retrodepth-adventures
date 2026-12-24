@@ -1,0 +1,6 @@
+version 1.0.0
+game tentacle Day of the Tentacle
+game monkey Monkey Island 1
+game monkey2 Monkey Island 2
+game atlantis Fate of Atlantis
+game samnmax Sam & Max

@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Turns a RoomSnapshot into 3D surfaces. No graphics API here.
+//
+// Units are room pixels. The room picture lies in the plane z = 0 (x right, y = -row) and the home eye sits
+// `dist` in front of it. A room pixel can be moved along its line of sight by a depth factor t (1 = in the picture
+// plane, 2 = twice as far from the eye) without changing the view from home. All depth is expressed as t.
+#pragma once
+#include "bridge/snapshot.h"
+#include <array>
+#include <string>
+#include <vector>
+
+namespace rds {
+
+struct Vtx { float x, y, z, u, v, shade; };   // u, v in texels of the mesh's texture
+
+struct Mesh {
+    enum Kind { Background, Prop, Actor, Sky } kind = Background;
+    int id = 0;                                // props: the game's z-plane, 0 for hand-made layers
+    std::vector<std::uint8_t> mask;            // props: room-sized, 1 = belongs to it
+    float t = 1;                               // props and actors: their depth
+    float bulge = 0;                           // how far (in t) the rounded front comes out of it, at most
+    std::vector<std::array<float, 6>> box;     // bounds of every kBlock vertices, to find a hit quickly
+    static constexpr std::size_t kBlock = 192;
+    std::vector<Vtx> v;                        // triangles
+    int texW = 0, texH = 0;
+    std::vector<std::uint8_t> tex;             // palette indices
+};
+
+struct Perspective {
+    float eyeX = 160, horizon = 50;            // home eye: room column and row
+    float dist = 300;
+    float frontRow = 143;                      // floor row where t = 1
+    bool fromScale = false;                    // horizon calculated from the game's actor scaling
+    float bend = 0;                            // > 0: the picture is bent around the viewer, this many radians per column
+    void ray(float col, float row, float d[3]) const;   // from the home eye to a point of the picture (t = 1)
+    float floorT(float row) const;             // depth of the floor at a row (below the horizon)
+};
+
+// Hand-made description of a room (rooms/<game>/<number>.room, see docs/ROOM_FILES.md).
+struct RoomFile {
+    struct Outline { std::vector<Pt> q; bool loose = false; };   // loose: background inside the outline is peeled away
+    struct Layer { std::string name; float t = 0, stand = -1; bool slant = false; int object = 0; float round = -1; Pt a, b; float ta = 1, tb = 1; std::vector<Outline> polys; std::vector<Pt> keep, drop; };
+    bool present = false, hasHorizon = false, hasFront = false;
+    float horizon = 0, front = 0, wall = 0;    // wall: fixed depth for everything above `base`; 0 = where the floor ends
+    std::vector<Pt> base;
+    bool tunnel = false; Pt centre; float radius = 0;
+    std::vector<Layer> layers;                 // front to back
+    float titleHue = -1, titleT = 1; std::vector<Pt> title;   // lettering the game paints into the picture: its hue (degrees) and outline
+    float thick = .055f;                       // of the layers
+    float round = 5;                           // layers swell towards the viewer over this many pixels from their edge; 0 = flat
+    int contour = 0;                           // layers take the drawn line around them along, at most this many pixels wide
+    bool open = false;                         // no ground around the picture (roofs, masts)
+    bool indoors = false;                      // the sky is only seen through windows
+    float cast = 0;                            // > 0: characters are at this depth, for scenes without a floor (cutaways, views from above)
+    std::vector<std::vector<Pt>> plain;        // outlines where the game's own masks are ignored (light on the floor)
+    std::vector<std::vector<Pt>> sky;          // outlines of sky and sea: far behind everything
+    std::vector<std::string> errors;
+};
+RoomFile loadRoomFile(const std::string &path);
+
+struct RoomScene {
+    int room = 0, w = 0, h = 0;
+    bool surround = false;                     // wanted: bend the room around the viewer (set before updateScene)
+    bool flat = true;                          // no usable floor: shown as a picture
+    bool floor = false;                        // has a floor, `frontRow` below the picture's top edge
+    float wallT = 2;                           // typical depth of the walls
+    std::vector<std::uint8_t> title;           // 1 = lettering in the current picture
+    std::vector<std::uint8_t> sky;             // 1 = pixel belongs to the far backdrop
+    Perspective p;
+    RoomFile file;
+    std::vector<std::uint8_t> hole;            // background pixels hidden by props
+    std::vector<std::uint8_t> bare;            // background pixels behind a thing the game draws over the empty room: that room shows there
+    std::vector<int> shown;                    // state of the objects that are layers of their own
+    unsigned geometry = 0, texture = 0;        // counters: what changed in `fixed`
+    std::vector<float> base;                   // per column: row where the floor meets the wall
+    std::vector<Mesh> fixed;                   // background and props
+    std::vector<Mesh> actors;
+    std::vector<Mesh> text;                    // speech, floating in front of the room
+};
+
+// The room pixel seen at a 3D point (inverse of the projection from home).
+void roomPixel(const Perspective &p, const float pos[3], float &col, float &row);
+// Where the mouth of a character is. False if it is not in the room.
+bool mouth(const RoomScene &scene, const RoomSnapshot &s, int actor, float pos[3]);
+// Loudness of a voice at a place, 1 at the home eye.
+float loudness(const Perspective &p, const float mouth[3], const float ear[3]);
+// First surface hit by a ray. False if it misses the room.
+bool pick(const RoomScene &s, const float origin[3], const float dir[3], float &col, float &row, float *dist = nullptr);
+
+// A border around one thing, one pixel wide, in the pixels of the pictures the meshes wear: it lies on their surfaces.
+struct Glow {
+    int actor = 0;                             // != 0: a character, `px` belongs to its own picture
+    int w = 0, h = 0;
+    enum { Near = 1, Back = 2, Far = 4 };      // which meshes show it: props and characters, background, sky
+    std::vector<std::uint8_t> px;              // empty = nothing
+};
+Glow outline(const RoomScene &scene, const RoomSnapshot &s, int object, int actor);
+
+// Pictures that lie over the room or make up a button, as solid things: one mesh each, in pixels, x right, y up, z towards the viewer,
+// seen straight on from far away. `centred`: every one around 0,0; else where they are on the screen.
+std::vector<Mesh> pieces(const std::vector<UiPiece> &l, bool centred);
+
+// Rebuilds only what changed since `prev` (may be null or another room).
+void updateScene(RoomScene &scene, const RoomSnapshot &s, const RoomSnapshot *prev, const std::string &roomDir);
+
+} // namespace rds

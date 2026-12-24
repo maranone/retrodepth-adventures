@@ -1,0 +1,12 @@
+# Crew quarters
+# Things in the room
+layer barrel stand 123
+round 8
+poly 1,90 26,89 33,108 28,123 3,119
+layer ladder stand 106
+round 2
+poly 261,105 272,43 299,41 285,103
+layer hammock stand 108
+round 4
+poly 155,71 219,73 215,89 190,97 168,89
+# (end of things)

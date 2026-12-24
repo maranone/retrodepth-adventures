@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Developer tool: plays a list of commands without a window and writes what the game shows.
+//   rds_probe <gameDir> <outPrefix> <command>...      (RDS_SLOT=n starts from a save)
+//   k:x key x   K:esc   m:x,y move   c:x,y click   r:x,y right click   w:n wait n frames   s:name picture   v variables that changed
+//   save:n   room:n   say (one line about the room)
+#include "bridge/host.h"
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb_image_write.h"
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <thread>
+using namespace rds;
+int main(int argc, char **argv) {
+    if (argc < 4) { std::puts("usage: rds_probe <gameDir> <outPrefix> <command>..."); return 2; }
+    const std::string out = argv[2]; HostOptions o; o.gameDir = argv[1]; o.dataDir = out + "_data"; o.fast = true; o.wideMouse = true;
+    if (const char *k = std::getenv("RDS_SLOT")) o.saveSlot = std::atoi(k);
+    std::filesystem::create_directories(o.dataDir); ScummHost h(o); h.start();
+    auto wait = [&](int n) { auto r = h.room(); const auto f = r ? r->frame : 0; const auto t = std::chrono::steady_clock::now(); while (h.running() && std::chrono::steady_clock::now() - t < std::chrono::seconds(6)) { r = h.room(); if (r && r->frame >= f + n) return; std::this_thread::sleep_for(std::chrono::milliseconds(1)); } };
+    auto say = [&](const char *w) { if (auto r = h.room()) { std::printf("%-12s room %d %dx%d cam %d input %d skip %d ask %d obj %d act %d actors", w, r->room, r->w, r->h, r->camLeft, r->inputOn, r->skippable, r->asking, r->onObject, r->onActor); for (auto &a : r->actors) std::printf(" %d(%d,%d %dx%d z%d c%d)", a.id, a.bx, a.by, a.bw, a.bh, a.zplane, a.costume); std::printf(" verbs"); for (auto &b : r->verbs) std::printf(" %d(%d,%d %dx%d%s)", b.id, b.x, b.y, b.w, b.h, b.text ? "t" : ""); std::puts(""); } else std::printf("%-12s no room\n", w); std::fflush(stdout); };
+    wait(3);
+    for (int i = 3; i < argc; ++i) {
+        const std::string c = argv[i]; int x = 0, y = 0; const bool xy = c.size() > 2 && std::sscanf(c.c_str() + 2, "%d,%d", &x, &y) == 2;
+        if (c == "say") say("");
+        else if (c == "K:esc") { h.key(Key::Escape); wait(3); }
+        else if (c == "K:dot") { h.key(Key::Period); wait(3); }
+        else if (c[0] == 'k') { h.key(Key::Letter, c[2]); wait(4); }
+        else if (c[0] == 'w' && c[1] == ':') wait(std::atoi(c.c_str() + 2));
+        else if (c[0] == 'm' && xy) { h.mouseMove(x, y); wait(4); }
+        else if ((c[0] == 'c' || c[0] == 'r') && xy) { h.mouseMove(x, y); wait(3); h.mouseButton(c[0] == 'r', true); wait(2); h.mouseButton(c[0] == 'r', false); wait(4); }
+        else if (c.rfind("save:", 0) == 0) { h.save(std::atoi(c.c_str() + 5)); wait(6); }
+        else if (c.rfind("room:", 0) == 0) { h.jumpToRoom(std::atoi(c.c_str() + 5)); wait(14); }
+        else if (c == "v") { h.debugVars(); wait(2); }
+        else if (c[0] == 'a' && c[1] == ':') { h.act(std::atoi(c.c_str() + 2)); wait(4); }
+        else if (c[0] == 'u' && c[1] == ':') {   // what lies over the room: the pieces side by side, then the buttons, then the pointer
+            auto r = h.room(); std::vector<std::uint32_t> o(640 * 400, 0xFF804080); int X = 0, Y = 0, H = 0; auto put = [&](const UiPiece &p, const char *w) { std::printf("  %s %d at %d,%d %dx%d\n", w, p.id, p.x, p.y, p.w, p.h); if (X + p.w > 640) { X = 0; Y += H + 2; H = 0; } for (int y = 0; y < p.h && Y + y < 400; ++y) for (int x = 0; x < p.w && X + x < 640; ++x) if (p.alpha[y * p.w + x]) { const auto *k = &r->palette[p.pixels[y * p.w + x] * 3]; o[(Y + y) * 640 + X + x] = 0xFF000000u | k[0] | k[1] << 8 | k[2] << 16; } X += p.w + 2; H = std::max(H, p.h); };
+            std::printf("%s page %d act %d\n", c.c_str(), r->page, r->act); for (auto &p : r->ui) put(p, "over"); for (auto &p : r->bar) put(p, "button"); put(r->cursor, "pointer"); stbi_write_png((out + "_" + c.substr(2) + ".png").c_str(), 640, 400, 4, o.data(), 2560);
+            std::vector<std::uint32_t> q(r->picture.size()); for (std::size_t i = 0; i < q.size(); ++i) { const auto *k = &r->palette[r->picture[i] * 3]; q[i] = 0xFF000000u | k[0] | k[1] << 8 | k[2] << 16; } stbi_write_png((out + "_" + c.substr(2) + "_room.png").c_str(), r->w, r->h, 4, q.data(), r->w * 4);
+        }
+        else if (c[0] == 's' && c[1] == ':') { say(c.c_str() + 2); if (auto f = h.screen()) stbi_write_png((out + "_" + c.substr(2) + ".png").c_str(), f->w, f->h, 4, f->rgba.data(), f->w * 4); }
+        else std::printf("? %s\n", c.c_str());
+    }
+    std::fflush(stdout); std::_Exit(0);
+}

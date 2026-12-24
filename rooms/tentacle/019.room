@@ -1,0 +1,21 @@
+# Bedroom of the kite man
+# Things in the room
+layer mirror stand 90
+round 3
+poly 38,26 56,14 64,7 82,13 97,40 92,53 80,70 72,74 66,70 52,56
+layer headboard stand 100
+round 3
+poly 16,61 30,61 50,72 62,63 71,66 68,87 40,89 20,86
+layer stool stand 98
+round 5
+poly 110,80 134,80 133,98 112,98
+layer desk stand 99
+round 2
+poly 107,72 130,66 187,67 176,79 170,99 157,99 152,81 130,80
+layer side_table stand 98
+round 2
+poly 66,84 78,73 103,70 102,79 92,99 78,93
+layer basket stand 100
+round 7
+poly 178,60 188,52 199,53 201,99 183,100 178,84
+# (end of things)

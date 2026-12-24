@@ -1,0 +1,9 @@
+# Hall with the stairs
+# Things in the room
+layer curtains stand 108
+round 4
+poly 79,30 118,13 157,32 153,107 137,107 140,50 100,44 94,60 93,105 81,105
+layer plant stand 110
+round 4
+poly 57,71 79,71 79,109 59,109
+# (end of things)

@@ -1,0 +1,16 @@
+# Things in the room
+layer table stand 124
+round 2
+poly 55,101 139,99 139,112 133,112 133,123 63,123 61,112 55,110
+layer stove stand 125
+round 6
+poly 155,94 183,91 187,120 179,125 157,123
+layer stovepipe stand 123
+round 5
+poly 172,36 206,21 206,34 189,44 187,91 173,92
+layer chandelier stand 119
+round 3
+poly 53,53 109,53 109,70 97,75 61,75 53,66
+# (end of things)
+# Far away: sky and sea
+sky 220,0 320,0 320,118 220,118

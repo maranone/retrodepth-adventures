@@ -1,0 +1,18 @@
+# Outhouses of the past
+# Things in the room
+layer sign stand 120
+round 2
+poly 189,66 198,55 209,70 250,61 255,66 253,111 223,109 216,92 209,80 213,119 201,119
+layer tree stand 114
+round 9
+poly 135,76 140,51 156,35 186,9 209,7 209,30 190,61 162,83 150,111 137,113 146,86
+layer outhouse1 stand 104
+round 2
+poly 247,42 263,3 327,30 327,37 314,36 331,99 290,103 275,60 251,58
+layer outhouse2 stand 106
+round 2
+poly 395,36 456,1 475,48 468,57 458,48 441,105 395,101 412,50
+layer house stand 115
+round 2
+poly -2,-2 56,7 93,76 89,84 95,111 70,119 -2,105
+# (end of things)

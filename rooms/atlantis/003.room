@@ -1,0 +1,20 @@
+# The boiler room
+# Things in the room
+plain 0,0 138,0 138,55 145,55 145,90 134,90 134,55 89,55 89,90 62,90 62,80 38,80 34,90 38,72 17,72 17,48 0,48
+plain 290,33 320,33 320,134 296,134 296,115 290,115
+layer pipe t 0.95
+round 6
+poly 40,-2 62,-2 63,10 56,20 26,78 18,84 14,78 44,18 36,4
+layer pipe2 t 1.08
+round 5
+poly 34,100 38,80 86,40 200,36 200,44 92,48 46,84 42,102
+layer chest stand 124
+round 1
+poly 104,117 122,117 122,123 104,123
+layer lockers stand 119
+round 1
+poly 152,66 233,66 233,118 152,118
+layer coal stand 122
+round 1
+poly 66,106 136,103 136,121 72,121
+# (end of things)

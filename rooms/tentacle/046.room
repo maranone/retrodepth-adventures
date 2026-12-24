@@ -1,0 +1,9 @@
+# Hall of the future
+# Things in the room
+layer pipe stand 132
+round 10
+poly 164,-2 203,-2 205,40 197,60 201,84 222,81 237,96 237,111 214,104 206,121 190,131 172,129 158,112 149,109 153,90 166,84 174,60 163,34
+layer bin stand 92
+round 7
+poly 303,51 335,51 331,91 309,91
+# (end of things)

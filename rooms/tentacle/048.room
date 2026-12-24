@@ -1,0 +1,12 @@
+# Laundry of the future
+# Things in the room
+layer screen stand 103
+round 3
+poly 37,44 44,41 70,45 101,60 103,101 39,101 43,90 39,70
+layer desk stand 126
+round 2
+poly 19,102 105,98 97,118 60,127
+layer curtain stand 97
+round 3
+poly 123,33 150,37 167,54 157,72 151,95 143,95 140,76 123,66
+# (end of things)

@@ -1,0 +1,28 @@
+# The world of fish
+contour 2
+horizon 38
+base 0,64 480,66
+plain 8,55 107,55 107,128 8,128
+plain 213,110 293,110 293,130 213,130
+sky 215,3 318,3 322,20 314,40 240,43 225,28
+sky 388,3 475,3 475,28 420,23 388,38
+sky 5,3 33,3 34,10 14,17 5,48
+layer bass stand 128
+object 324
+round 9
+layer shop stand 113
+poly 218,62 275,28 330,58 346,85 332,113 225,101 220,82
+round 3
+layer puffer stand 90
+around 133,52 175,48 175,90 135,90
+round 9
+layer car stand 92
+poly 403,74 425,68 470,70 471,84 455,91 405,90
+layer ball stand 78
+around 316,0 388,0 388,72 340,78 316,48
+round 12
+layer truck stand 72
+poly 402,48 420,40 455,34 456,68 402,70
+layer trout t 2.7
+poly 13,22 40,10 60,3 90,1 130,13 190,43 205,13 222,10 218,62 160,64 100,57 55,42 20,40
+round 10

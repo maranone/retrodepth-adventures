@@ -1,0 +1,7 @@
+# Things in the room
+layer stone stand 116
+round 6
+poly 257,93 272,91 283,115 257,115
+# (end of things)
+# Far away: sky and sea
+sky 552,8 632,8 632,45 615,60 590,60 560,50 560,35 548,25

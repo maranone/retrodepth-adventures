@@ -1,0 +1,12 @@
+# Things in the room
+layer gravestone stand 115
+round 3
+poly 39,92 56,85 79,93 79,113 39,115
+layer tree stand 132
+round 8
+poly -2,-2 14,-2 26,60 28,120 37,131 -2,131
+# (end of things)
+# Far away: sky and sea
+sky 20,3 88,3 85,12 60,20 30,38 18,30
+sky 120,2 150,2 150,18 185,30 205,25 215,40 205,60 195,65 170,45 150,38 122,30
+sky 285,5 318,5 318,65 300,60

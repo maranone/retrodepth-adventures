@@ -1,0 +1,9 @@
+# Shipwreck den
+# Things in the room
+layer lid stand 126
+round 4
+poly 235,96 250,77 276,73 299,86 301,108 284,125 256,125 239,112
+layer ropes stand 131
+round 5
+poly 49,106 86,103 109,122 96,131 60,127
+# (end of things)

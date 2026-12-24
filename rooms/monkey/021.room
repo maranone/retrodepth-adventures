@@ -1,0 +1,12 @@
+# Forest
+# Things in the room
+layer tree stand 107
+round 9
+poly 115,32 126,30 150,30 156,60 168,30 176,40 168,80 178,102 130,107 111,101 118,70
+layer tree_right stand 89
+round 7
+poly 222,38 248,38 250,50 246,81 219,87 230,55
+layer tree_left stand 91
+round 6
+poly 61,38 79,36 83,88 57,89
+# (end of things)

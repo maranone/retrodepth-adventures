@@ -1,0 +1,36 @@
+# Costa's office and home
+indoors
+# Things in the room
+horizon 45
+layer lamp t 0.95
+round 7
+poly 143,36 150,23 172,20 172,3 178,3 178,20 195,23 204,36
+layer lamp_blue t 1
+round 6
+poly 397,72 404,58 411,55 411,36 413,36 413,55 419,58 425,72
+layer coats stand 126
+round 3
+poly 465,74 476,72 487,76 485,84 478,84 479,120 485,125 470,125 474,120 474,84 466,82
+layer sofa stand 119
+round 5
+poly 388,97 448,95 448,118 388,118
+layer bookcase1 stand 119
+round 0
+poly 70,38 146,38 146,118 70,118
+layer bookcase2 stand 120
+round 0
+poly 264,35 318,35 318,120 264,120
+layer dresser stand 116
+round 2
+poly 195,91 236,91 236,115 195,115
+layer dresser2 stand 116
+round 2
+poly 163,96 188,96 188,115 163,115
+layer dresser3 stand 116
+round 2
+poly 240,96 263,96 263,115 240,115
+# Far away
+sky 16,56 27,56 27,108 16,109
+sky 168,62 183,62 183,92 168,92
+sky 247,62 260,62 260,92 247,92
+# (end of things)

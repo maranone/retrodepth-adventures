@@ -1,0 +1,10 @@
+# The hills of Crete
+# Things in the room
+horizon 66
+plain 256,18 410,18 410,45 256,45
+layer trees stand 113
+round 5
+poly -2,45 24,44 50,54 66,62 100,74 114,82 114,96 100,112 70,112 60,100 -2,112
+# Far away
+sky 0,0 408,0 408,40 270,40 255,30 235,18 205,15 185,19 150,22 112,11 85,20 58,25 0,9
+# (end of things)

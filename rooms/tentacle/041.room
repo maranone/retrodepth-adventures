@@ -1,0 +1,12 @@
+# Green room of the nerds
+# Things in the room
+layer dresser stand 102
+round 2
+poly -2,28 66,32 62,92 44,98 20,94 8,60
+layer globe stand 89
+round 4
+poly 199,38 214,27 232,25 243,36 237,50 235,85 220,89 212,60 196,50
+layer books stand 114
+round 2
+poly 249,82 268,75 281,78 279,96 266,113 251,93
+# (end of things)

@@ -1,0 +1,10 @@
+# Things in the room
+layer pump stand 108
+round 4
+poly 115,88 125,69 139,69 149,90 149,107 111,107
+layer palm stand 94
+round 4
+around 190,40 208,2 246,2 268,30 260,60 250,93 222,94 230,60
+# (end of things)
+# Far away: sky and sea
+sky 0,0 190,0 180,10 165,25 140,40 115,50 95,52 75,55 50,48 20,45 0,52

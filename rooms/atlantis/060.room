@@ -1,0 +1,15 @@
+# The labyrinth: the lift
+# Things in the room
+layer rocks stand 138
+round 7
+poly 270,136 272,98 288,80 300,60 320,66 320,138
+layer planks stand 122
+round 3
+poly 128,36 150,30 176,34 178,90 170,120 130,122
+layer beam stand 122
+round 3
+poly 112,20 178,14 180,34 112,36
+layer gold stand 102
+round 2
+poly 252,84 262,74 278,74 284,92 276,100 254,100
+# (end of things)

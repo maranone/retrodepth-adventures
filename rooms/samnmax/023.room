@@ -1,0 +1,17 @@
+# The mole man's hut
+contour 2
+horizon 82
+base 0,180 40,150 70,120 160,105 215,105 240,120 262,128 320,152
+plain 185,61 231,61 233,119 185,119
+layer glove t 1.35
+around 230,36 268,36 262,77 238,80
+layer beam t 1.3
+poly 265,60 285,50 286,90 268,132 254,132
+layer pile stand 191
+poly 8,158 88,158 90,191 10,191
+layer chair stand 158
+around 31,100 50,92 92,92 114,124 112,146 90,161 55,160 38,140
+layer fridge stand 122
+poly 202,77 236,75 238,118 205,118
+layer stove stand 133
+poly 238,105 268,100 276,125 246,133

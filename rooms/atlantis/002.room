@@ -1,0 +1,22 @@
+# The hall of the college
+# Things in the room
+horizon 60
+plain 62,27 199,27 199,109 168,109 168,112 104,112 104,57 62,66
+plain 78,102 105,102 105,111 155,111 155,144 78,144
+plain 304,83 368,83 368,117 508,120 508,144 309,144 309,118 304,118
+layer rail_right stand 118
+round 2
+poly 305,88 312,85 330,108 326,118 306,118
+layer rail stand 112
+round 2
+poly 106,84 113,80 160,60 160,50 165,50 165,102 155,109 150,88 118,94 116,111 108,111
+layer pillar stand 118
+round 0
+poly 288,0 332,0 332,108 313,85 304,88 304,118 288,118
+layer pillar2 stand 118
+round 0
+poly 348,8 367,6 367,116 348,116
+layer fountain stand 108
+round 5
+poly 168,84 176,79 186,84 186,102 168,102
+# (end of things)

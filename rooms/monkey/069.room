@@ -1,0 +1,10 @@
+# Things in the room
+layer head stand 97
+round 14
+poly 159,56 176,30 196,-2 321,-2 317,60 315,90 300,95 200,97 176,81
+layer ear stand 90
+round 8
+poly 323,30 350,21 381,29 399,60 385,85 340,85 321,70
+# (end of things)
+# Far away: sky and sea
+sky 135,3 165,3 185,20 175,40 160,50 150,30 130,22

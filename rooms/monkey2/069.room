@@ -1,0 +1,7 @@
+# The fortress, from the side
+horizon 95
+base 0,112 320,112
+layer fortress stand 154
+around -5,-5 14,5 30,20 45,50 72,74 80,96 105,106 122,126 108,140 60,156 -5,156
+# Far away: sky and sea
+sky 0,0 320,0 320,111 0,111

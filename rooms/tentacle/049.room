@@ -1,0 +1,10 @@
+# Mansion of the future
+# Things in the room
+layer flowers_left t 0.97
+around 28,144 30,106 64,106 72,144
+layer flowers_right t 0.97
+around 418,144 420,122 482,110 482,144
+layer post stand 109
+round 4
+poly 437,19 465,7 463,20 450,30 449,60 441,101 419,99 434,40
+# (end of things)

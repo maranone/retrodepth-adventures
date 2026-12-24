@@ -1,0 +1,12 @@
+# The museum at night: totem and statues
+# Things in the room
+layer totem t 0.86
+round 10
+poly 176,76 196,68 214,68 228,78 229,146 177,146
+layer moai stand 121
+round 7
+poly 240,82 250,78 258,84 257,104 262,120 238,120 236,104
+layer statue stand 122
+round 5
+poly 69,66 80,60 92,64 90,121 72,121 73,96
+# (end of things)

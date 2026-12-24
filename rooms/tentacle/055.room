@@ -1,0 +1,9 @@
+# Contest room
+# Things in the room
+layer bench stand 120
+round 2
+poly 19,84 32,81 176,81 183,84 165,119 29,119
+layer stage_door stand 122
+round 2
+poly 217,40 302,11 313,24 313,80 288,107 258,98 275,118 270,123 227,104 232,84
+# (end of things)

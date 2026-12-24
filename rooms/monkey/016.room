@@ -1,0 +1,12 @@
+# The balancing rock
+# Things in the room
+layer rocks stand 142
+round 9
+poly -2,75 30,80 91,108 89,121 60,122 40,139 -2,144
+layer edge t 0.95
+round 8
+poly 235,130 270,123 322,121 322,146 235,146
+layer boulder stand 94
+round 14
+poly 3,54 30,29 80,15 180,11 250,25 277,42 275,58 240,66 200,78 170,88 90,93 40,89 17,74
+# (end of things)

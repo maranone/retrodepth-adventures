@@ -1,0 +1,18 @@
+# Store room with the boxes
+# Things in the room
+layer stack1 stand 141
+round 2
+poly 51,21 101,21 105,60 107,141 61,141
+layer stack2 stand 97
+round 2
+poly 111,13 131,36 131,95 113,95
+layer stack3 stand 96
+round 2
+poly 135,29 175,29 175,93 137,93
+layer stack4 stand 107
+round 2
+poly 177,23 207,30 213,84 207,105 183,105 179,80
+layer stack5 stand 106
+round 2
+poly 221,9 247,9 247,90 236,105 217,92
+# (end of things)

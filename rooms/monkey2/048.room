@@ -1,0 +1,9 @@
+# Antique shop
+# Things in the room
+layer cannon stand 127
+round 5
+poly 49,62 64,53 89,70 89,92 99,96 95,122 74,127 51,120 49,104 62,94
+layer round_table stand 99
+round 2
+poly 185,63 253,63 253,69 223,72 225,95 207,99 211,72
+# (end of things)
