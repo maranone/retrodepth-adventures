@@ -1,0 +1,30 @@
+# In front of the Kickstand
+contour 1
+horizon 69
+front 165
+base 0,94 90,96 118,102 226,104 320,112
+sky 78,8 130,8 128,62 104,60 84,66 78,44
+layer bike stand 152
+object 60
+layer store stand 130
+poly 283,24 288,20 320,18 320,136 290,128 284,100
+layer sign t 2.2
+around 252,48 278,48 278,70 254,70
+layer post stand 108
+poly 216,68 221,66 223,107 216,108
+layer post2 stand 99
+poly 125,73 129,73 130,97 125,97
+layer roof t 2.35
+round 1
+poly 113,73 130,62 190,53 226,47 248,42 249,50 226,62 172,70 124,75
+layer stones stand 118
+round 6
+around 197,120 198,90 206,88 214,96 216,116
+layer rocks stand 105
+round 5
+around 128,106 134,90 142,90 143,104
+layer rocks2 stand 101
+round 5
+around 88,101 92,88 100,88 104,100
+layer trees t 5
+around 0,0 24,0 40,40 50,8 64,4 82,40 74,64 74,92 0,92

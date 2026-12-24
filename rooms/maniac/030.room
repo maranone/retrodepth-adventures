@@ -1,0 +1,22 @@
+# The laboratory
+horizon 45
+front 128
+base 0,125 90,104 566,104 640,127
+layer chambers t 1.0
+round 7
+mask 212,28 386,28 386,128 212,128
+layer panel t 1.18
+round 2
+poly 216,0 396,0 404,14 396,28 378,42 378,68 216,68
+layer dial t 1.25
+round 3
+poly 182,42 213,42 213,68 182,68
+layer pepsi stand 111
+round 3
+poly 98,111 98,24 162,24 175,28 175,111
+layer box t 1.32
+round 3
+poly 415,56 460,56 460,88 456,108 420,108 415,88
+layer locker stand 111
+round 3
+poly 492,111 492,34 552,34 552,111

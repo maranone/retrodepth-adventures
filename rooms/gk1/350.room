@@ -1,0 +1,17 @@
+# The house of the grandmother
+horizon 6
+front 123
+base 0,62 90,60 180,82 210,90 320,100
+bands all
+layer steps stand 104
+round 0
+poly 170,79 201,73 234,99 234,115 189,98
+layer hedge stand 82
+round 6
+poly 56,62 80,58 161,82 184,90 160,94 99,78
+layer front_hedge stand 118
+round 7
+poly 58,116 119,98 160,90 184,93 151,112 100,126 58,126
+layer tree stand 96
+round 10
+poly 0,0 94,0 62,22 42,52 24,70 58,96 41,112 0,112

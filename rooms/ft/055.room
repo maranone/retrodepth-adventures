@@ -1,0 +1,30 @@
+# The turnstile of the stadium
+contour 1
+horizon 84
+front 180
+base 0,172 50,164 90,148 150,136 200,128 320,122
+indoors
+layer pillar stand 174
+round 1
+poly 0,0 20,0 30,60 50,60 50,176 14,176 0,150
+layer turn t 1.25
+round 4
+around 50,34 118,40 118,150 86,154 52,156
+layer gate stand 160
+round 2
+poly 50,126 80,122 92,122 92,160 84,161 50,164
+layer gate2 stand 146
+round 2
+poly 120,120 142,120 142,142 124,152 118,140
+layer post stand 146
+round 1
+poly 144,0 160,0 160,150 144,142
+layer sign t 1.45
+round 0
+poly 162,28 198,32 198,80 164,80
+layer roof t 1.15
+round 1
+poly 34,0 192,0 192,28 150,38 96,38 36,10
+layer pipes t 2.0
+round 3
+around 200,0 320,0 320,60 270,64 200,54

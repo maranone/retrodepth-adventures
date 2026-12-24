@@ -1,0 +1,21 @@
+# The demolition derby, from above
+contour 1
+horizon 200
+front 400
+wall 1.12
+cast 1.04
+layer top t .96
+round 2
+poly 0,0 952,0 952,19 0,19
+layer left t .96
+round 2
+poly 0,19 20,19 20,400 0,400
+layer right t .96
+round 2
+poly 936,19 952,19 952,400 936,400
+layer ramp t 1.05
+round 0
+poly 264,221 379,203 379,251 264,259
+layer rampR t 1.05
+round 0
+poly 901,226 944,226 940,302 904,302

@@ -1,0 +1,12 @@
+# The sky from the car
+contour 1
+wall 5
+layer trees t 2.5
+round 3
+poly 0,112 22,108 30,130 60,142 90,156 0,148
+layer treesR t 2.5
+round 3
+poly 282,170 300,150 312,130 320,124 320,172
+layer road t 1.0
+round 1
+poly 0,148 100,156 320,172 320,200 0,200

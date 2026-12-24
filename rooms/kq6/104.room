@@ -1,0 +1,14 @@
+# Alexander sits and broods
+horizon 90
+front 189
+wall 2
+painted 0,0 320,0 320,190 0,190
+layer top t .97
+round 0
+poly 0,0 320,0 320,39 0,39
+layer bottom t .97
+round 0
+poly 0,142 320,142 320,190 0,190
+layer man t 1.1
+round 12
+poly 0,146 0,69 29,42 60,34 100,36 134,36 136,67 125,84 136,108 166,126 175,146

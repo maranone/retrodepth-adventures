@@ -1,0 +1,21 @@
+# In the dark parlour
+horizon 30
+front 123
+base 0,96 30,90 80,84 200,84 230,88 320,108
+indoors
+bands all
+layer chair stand 96
+round 4
+poly 73,55 86,47 98,57 100,71 109,83 106,100 82,100 78,80
+layer table stand 91
+round 8
+poly 109,71 134,57 154,69 157,92 114,95
+layer red_chair stand 88
+round 10
+poly 152,64 158,39 172,29 192,36 198,66 196,90 156,90
+layer cage stand 90
+round 5
+poly 197,45 208,30 218,45 218,76 216,94 199,94 202,74
+layer lamp t 1.5
+round 6
+poly 120,38 131,24 147,24 157,40

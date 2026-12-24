@@ -1,0 +1,36 @@
+# The cemetery at dusk
+contour 1
+horizon 96
+front 196
+base 0,118 300,122 480,146 660,140 800,150 1287,150
+sky 0,0 300,0 330,40 446,40 440,70 300,92 0,92
+layer tomb t .92
+round 2
+poly 408,150 670,148 680,200 414,200 406,170
+layer angel t .95
+round 9
+around 236,36 266,36 284,70 280,120 300,140 304,200 200,200 200,150 236,120
+layer cross stand 164
+round 4
+around 732,112 754,112 756,168 736,168
+layer obelisk stand 146
+round 5
+around 684,26 716,26 726,142 684,142
+layer stones stand 142
+round 4
+around 660,66 684,66 684,140 660,134
+layer stoneR stand 144
+round 4
+around 762,76 790,76 800,134 768,134
+layer monument t 1.7
+round 5
+around 316,0 338,0 340,100 316,100
+layer chapel t 2.6
+round 2
+around 496,20 540,20 566,96 566,110 496,110
+layer spire t 2.2
+round 3
+around 578,36 592,36 592,110 578,110
+layer mid stand 148
+round 3
+around 508,106 536,106 534,148 508,148

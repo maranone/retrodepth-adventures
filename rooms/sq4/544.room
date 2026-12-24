@@ -1,0 +1,11 @@
+# The screen of the supercomputer
+horizon 100
+front 189
+wall 1.25
+painted 0,0 320,0 320,190 0,190
+layer frame t 1
+round 2
+poly 0,0 320,0 320,10 0,10
+poly 0,0 25,0 10,21 10,169 26,180 0,190
+poly 320,0 296,7 310,21 310,169 296,180 320,190
+poly 0,178 320,178 320,190 0,190

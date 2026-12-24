@@ -1,0 +1,13 @@
+# The bookshelf
+horizon 40
+front 128
+base 0,90 20,104 300,104 320,90
+layer lamp t 1.05
+round 5
+poly 142,14 152,8 166,8 176,14 166,18 152,18
+layer pillarL t 1.0
+round 6
+poly 8,4 22,4 22,94 6,94
+layer pillarR t 1.0
+round 6
+poly 298,4 314,4 314,94 298,94

@@ -1,0 +1,6 @@
+# The sun through the grass
+wall 5
+cast 1.0
+layer grass t 1.0
+round 5
+poly 0,120 60,200 60,360 130,440 200,400 300,380 340,400 420,390 500,370 560,380 640,400 640,480 0,480

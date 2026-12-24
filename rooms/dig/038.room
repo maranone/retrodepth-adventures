@@ -1,0 +1,21 @@
+# The stone bridge
+horizon 60
+front 240
+wall 2.6
+base 0,240 320,240
+cast 1.0
+layer bridge t 1.0
+round 9
+poly 0,124 100,112 180,96 240,86 320,88 320,166 250,160 240,140 200,132 150,136 100,160 80,200 0,200
+layer pillarR t 1.08
+round 6
+poly 240,164 320,166 320,200 240,200
+layer rock t 1.2
+round 7
+poly 160,96 164,72 176,76 200,88 180,98
+layer wallR t 1.7
+round 7
+poly 240,84 246,30 250,0 320,0 320,84
+layer wallL t 1.8
+round 7
+poly 0,0 70,0 66,60 80,80 50,120 0,122

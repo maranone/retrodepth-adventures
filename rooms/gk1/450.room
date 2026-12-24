@@ -1,0 +1,9 @@
+# The cathedral
+horizon 56
+front 123
+base 0,86 150,74 180,72 222,72 320,86
+indoors
+bands all
+layer altar t 3.4
+round 4
+poly 178,25 189,16 215,16 230,25 232,78 178,78

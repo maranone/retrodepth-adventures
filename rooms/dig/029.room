@@ -1,0 +1,19 @@
+# The ramp
+horizon 80
+front 300
+base 0,92 130,92 400,130
+layer truss t 1.0
+round 2
+poly 100,84 124,76 300,184 320,200 150,200 118,130
+layer shell t 1.2
+round 7
+poly 112,74 170,72 190,90 250,106 290,130 306,150 290,160 230,128 170,96
+layer gate t 1.6
+round 4
+poly 232,108 250,74 290,50 298,60 298,120
+layer pillar t 1.4
+round 5
+poly 300,0 320,0 320,110 300,120
+layer rocks t 1.05
+round 7
+poly 310,168 340,150 370,156 400,130 400,200 330,200

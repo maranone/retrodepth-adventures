@@ -1,5 +1,545 @@
+diff --git a/engines/gob/draw_v1.cpp b/engines/gob/draw_v1.cpp
+index e63210a6..9421c65d 100644
+--- a/engines/gob/draw_v1.cpp
++++ b/engines/gob/draw_v1.cpp
+@@ -64,7 +64,10 @@ void Draw_v1::blitCursor() {
+ 		_showCursor = 0;
+ }
+ 
++extern int g_rdsGobPointer; // rdscumm
++
+ void Draw_v1::animateCursor(int16 cursor) {
++	g_rdsGobPointer = 20; // rdscumm
+ 	int16 cursorIndex = cursor;
+ 	int16 newX = 0, newY = 0;
+ 	uint16 hotspotX = 0, hotspotY = 0;
+diff --git a/engines/gob/game.h b/engines/gob/game.h
+index 543a4720..da768689 100644
+--- a/engines/gob/game.h
++++ b/engines/gob/game.h
+@@ -155,6 +155,7 @@ private:
+ };
+ 
+ class Game {
++	friend struct RdsGobCapture; // rdscumm
+ public:
+ 	Script    *_script;
+ 	Resources *_resources;
+diff --git a/engines/gob/goblin.h b/engines/gob/goblin.h
+index 0a77a54b..157e870f 100644
+--- a/engines/gob/goblin.h
++++ b/engines/gob/goblin.h
+@@ -40,6 +40,7 @@ namespace Gob {
+ #define TYPE_MOBILE		3
+ 
+ class Goblin {
++	friend struct RdsGobCapture; // rdscumm
+ 
+ public:
+ 
+diff --git a/engines/gob/hotspots.h b/engines/gob/hotspots.h
+index 3555d211..ee7d23f3 100644
+--- a/engines/gob/hotspots.h
++++ b/engines/gob/hotspots.h
+@@ -38,6 +38,7 @@ class Font;
+ class Script;
+ 
+ class Hotspots {
++	friend struct RdsGobCapture; // rdscumm
+ public:
+ 	static const int kHotspotCount = 250;
+ 
+diff --git a/engines/gob/map.h b/engines/gob/map.h
+index 89903735..bd3fea2e 100644
+--- a/engines/gob/map.h
++++ b/engines/gob/map.h
+@@ -73,6 +73,7 @@ struct ItemPos {
+ 
+ 
+ class Map {
++	friend struct RdsGobCapture; // rdscumm
+ public:
+ 	int16 _nearestWayPoint;
+ 	int16 _nearestDest;
+diff --git a/engines/gob/scenery.h b/engines/gob/scenery.h
+index 1ad8f2cf..35b91e0a 100644
+--- a/engines/gob/scenery.h
++++ b/engines/gob/scenery.h
+@@ -31,6 +31,7 @@
+ namespace Gob {
+ 
+ class Scenery {
++	friend struct RdsGobCapture; // rdscumm
+ public:
+ 
+ #include "common/pack-start.h"	// START STRUCT PACKING
+diff --git a/engines/gob/video.cpp b/engines/gob/video.cpp
+index 9f637fbf..b3503c7c 100644
+--- a/engines/gob/video.cpp
++++ b/engines/gob/video.cpp
+@@ -273,6 +273,9 @@ void Video::setSize(Graphics::PixelFormat *trueColorFormat) {
+ 		initGraphics(_vm->_width, _vm->_height);
+ }
+ 
++int g_rdsGobPointer = 0; // rdscumm: set while the game moves its pointer
++void (*g_rdsGobHook)(GobEngine *) = nullptr; // rdscumm: see src/bridge/capture_gob.cpp
++
+ void Video::retrace(bool mouse) {
+ 	if (mouse)
+ 		CursorMan.showMouse((_vm->_draw->_showCursor & 6) != 0);
+@@ -307,6 +310,8 @@ void Video::retrace(bool mouse) {
+ 
+ 		dirtyRectsClear();
+ 		g_system->updateScreen();
++		if (g_rdsGobHook) // rdscumm: this is what the player sees now
++			g_rdsGobHook(_vm);
+ 	}
+ 
+ }
+diff --git a/engines/kyra/engine/kyra_lok.cpp b/engines/kyra/engine/kyra_lok.cpp
+index b1d54702..be7ff242 100644
+--- a/engines/kyra/engine/kyra_lok.cpp
++++ b/engines/kyra/engine/kyra_lok.cpp
+@@ -473,6 +473,8 @@ void KyraEngine_LoK::startup() {
+ 	}
+ }
+ 
++int g_rdsKyraJump = -1; // rdscumm: a room to go to (tools)
++
+ void KyraEngine_LoK::mainLoop() {
+ 	// Initialize debugger since how it should be fully usable
+ 	static_cast<Debugger_LoK *>(getDebugger())->initialize();
+@@ -483,6 +485,16 @@ void KyraEngine_LoK::mainLoop() {
+ 	while (!shouldQuit()) {
+ 		int32 frameTime = (int32)_system->getMillis();
+ 
++		if (g_rdsKyraJump >= 0 && g_rdsKyraJump < _roomTableSize) { // rdscumm
++			const Room &to = _roomTable[g_rdsKyraJump];
++			_currentCharacter->facing = to.northExit != 0xFFFF ? 3 : to.eastExit != 0xFFFF ? 4 : to.southExit != 0xFFFF ? 1 : 2;
++			const int room = g_rdsKyraJump;
++			g_rdsKyraJump = -1;
++			enterNewScene(room, _currentCharacter->facing, 0, 0, 1);
++			while (!_screen->isMouseVisible())
++				_screen->showMouse();
++		}
++
+ 		if (_currentCharacter->sceneId == 210) {
+ 			updateKyragemFading();
+ 			if (seq_playEnd() && _deathHandler != 8)
+diff --git a/engines/kyra/engine/kyra_lok.h b/engines/kyra/engine/kyra_lok.h
+index 06642b21..3fd5477c 100644
+--- a/engines/kyra/engine/kyra_lok.h
++++ b/engines/kyra/engine/kyra_lok.h
+@@ -98,6 +98,7 @@ class KyraEngine_LoK : public KyraEngine_v1 {
+ 	friend class MusicPlayer;
+ 	friend class Debugger_LoK;
+ 	friend class Animator_LoK;
++	friend struct RdsKyraCapture; // rdscumm
+ 	friend class GUI_LoK;
+ public:
+ 	KyraEngine_LoK(OSystem *system, const GameFlags &flags);
+diff --git a/engines/kyra/engine/sprites.h b/engines/kyra/engine/sprites.h
+index 0c755b82..741f87e6 100644
+--- a/engines/kyra/engine/sprites.h
++++ b/engines/kyra/engine/sprites.h
+@@ -63,6 +63,7 @@ struct Anim {
+ class KyraEngine_LoK;
+ 
+ class Sprites {
++	friend struct RdsKyraCapture; // rdscumm
+ public:
+ 	Sprites(KyraEngine_LoK *vm, OSystem *system);
+ 	~Sprites();
+diff --git a/engines/kyra/graphics/animator_lok.h b/engines/kyra/graphics/animator_lok.h
+index c22fd6a3..287e4c6a 100644
+--- a/engines/kyra/graphics/animator_lok.h
++++ b/engines/kyra/graphics/animator_lok.h
+@@ -27,6 +27,7 @@ class KyraEngine_LoK;
+ class Screen;
+ 
+ class Animator_LoK {
++	friend struct RdsKyraCapture; // rdscumm
+ public:
+ 	struct AnimObject {
+ 		uint8 index;
+diff --git a/engines/kyra/graphics/screen.cpp b/engines/kyra/graphics/screen.cpp
+index aacdc0a0..7bd4b4ab 100644
+--- a/engines/kyra/graphics/screen.cpp
++++ b/engines/kyra/graphics/screen.cpp
+@@ -371,6 +371,8 @@ void Screen::enableHiColorMode(bool enabled) {
+ 	resetPagePtrsAndBuffers(_isSegaCD ? SCREEN_W * _screenHeight : SCREEN_PAGE_SIZE * _bytesPerPixel);
+ }
+ 
++void (*g_rdsKyraHook)(KyraEngine_v1 *) = nullptr; // rdscumm: see src/bridge/capture_kyra.cpp
++
+ int Screen::updateScreen() {
+ 	int res = 0;
+ 	if (_forceFullUpdate) {
+@@ -404,6 +406,9 @@ int Screen::updateScreen() {
+ 	if (needRealUpdate)
+ 		updateBackendScreen(true);
+ 
++	if (g_rdsKyraHook) // rdscumm: this is what the player sees now
++		g_rdsKyraHook(_vm);
++
+ 	// I've determined this value for the estimated screen update time on legacy hardware experimentally
+ 	// with a side-by-side comparison with DOSBox. This was as close as I got...
+ 	return res / 4000;
+diff --git a/engines/kyra/graphics/screen.h b/engines/kyra/graphics/screen.h
+index 083d8b32..0108d92c 100644
+--- a/engines/kyra/graphics/screen.h
++++ b/engines/kyra/graphics/screen.h
+@@ -584,6 +584,7 @@ private:
+ };
+ 
+ class Screen {
++	friend struct RdsKyraCapture; // rdscumm
+ public:
+ 	enum {
+ 		SCREEN_W = 320,
+diff --git a/engines/kyra/gui/gui_lok.cpp b/engines/kyra/gui/gui_lok.cpp
+index 216d8544..8c934249 100644
+--- a/engines/kyra/gui/gui_lok.cpp
++++ b/engines/kyra/gui/gui_lok.cpp
+@@ -802,6 +802,8 @@ void GUI_LoK::updateSavegameString() {
+ 	_keyPressed.reset();
+ }
+ 
++void (*g_rdsKyraName)(char *) = nullptr; // rdscumm: a name for the saved game, there may be no keyboard
++
+ int GUI_LoK::saveGame(Button *button) {
+ 	g_system->setFeatureState(OSystem::kFeatureVirtualKeyboard, true);
+ 	updateMenuButton(button);
+@@ -829,6 +831,8 @@ int GUI_LoK::saveGame(Button *button) {
+ 			}
+ 		}
+ 	}
++	if (g_rdsKyraName) // rdscumm
++		g_rdsKyraName(_savegameName);
+ 	redrawTextfield();
+ 
+ 	if (_inputType == Font::kJohab)
+diff --git a/engines/kyra/gui/gui_lok.h b/engines/kyra/gui/gui_lok.h
+index cb23e331..404d9cde 100644
+--- a/engines/kyra/gui/gui_lok.h
++++ b/engines/kyra/gui/gui_lok.h
+@@ -93,6 +93,7 @@ class KyraEngine_LoK;
+ 
+ class GUI_LoK : public GUI_v1 {
+ 	friend class KyraEngine_LoK;
++	friend struct RdsKyraCapture; // rdscumm
+ public:
+ 	GUI_LoK(KyraEngine_LoK *vm, Screen_LoK *screen);
+ 	~GUI_LoK() override;
+diff --git a/engines/kyra/text/text_lok.cpp b/engines/kyra/text/text_lok.cpp
+index 362a9f0d..13e366fe 100644
+--- a/engines/kyra/text/text_lok.cpp
++++ b/engines/kyra/text/text_lok.cpp
+@@ -250,6 +250,8 @@ int KyraEngine_LoK::initCharacterChat(int8 charNum) {
+ 	return returnValue;
+ }
+ 
++int g_rdsKyraText = 0; // rdscumm: speech is painted into the room, what was there lies below row 136
++
+ void KyraEngine_LoK::characterSays(int vocFile, const char *chatStr, int16 charNum, int16 chatDuration) {
+ 	uint8 startAnimFrames[] =  { 0x10, 0x32, 0x56, 0x0, 0x0, 0x0 };
+ 
+@@ -298,6 +300,7 @@ void KyraEngine_LoK::characterSays(int vocFile, const char *chatStr, int16 charN
+ 		_screen->copyRegion(8, _text->_talkMessageY, 8, 136, 304, _text->_talkMessageH, 2, 2);
+ 
+ 		_text->printCharacterText(processedString, charNum, _characterList[charNum].x1);
++		g_rdsKyraText = 1;
+ 	}
+ 
+ 	// This happens right at the beginning, when talking to the tree and can be seen in DOSBox, too.
+@@ -319,6 +322,7 @@ void KyraEngine_LoK::characterSays(int vocFile, const char *chatStr, int16 charN
+ 		_animator->restoreAllObjectBackgrounds();
+ 
+ 		_screen->copyRegion(8, 136, 8, _text->_talkMessageY, 304, _text->_talkMessageH, 2, 2);
++		g_rdsKyraText = 0;
+ 		_animator->preserveAllBackgrounds();
+ 		_animator->prepDrawAllObjects();
+ 
+diff --git a/engines/sci/engine/kvideo.cpp b/engines/sci/engine/kvideo.cpp
+index 924e265e..cce9a2af 100644
+--- a/engines/sci/engine/kvideo.cpp
++++ b/engines/sci/engine/kvideo.cpp
+@@ -48,6 +48,8 @@
+ 
+ namespace Sci {
+ 
++extern void (*g_rdsSciHook)(int); // rdscumm
++
+ void playVideo(Video::VideoDecoder &videoDecoder) {
+ 	videoDecoder.start();
+ 
+@@ -77,6 +79,9 @@ void playVideo(Video::VideoDecoder &videoDecoder) {
+ 		g_sci->_gfxScreen->setPalette(palette, 0, 255);
+ 	}
+ 
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(7);
++
+ 	while (!g_engine->shouldQuit() && !videoDecoder.endOfVideo() && !skipVideo) {
+ 		if (videoDecoder.needsUpdate()) {
+ 			const Graphics::Surface *frame = videoDecoder.decodeNextFrame();
+@@ -111,6 +116,8 @@ void playVideo(Video::VideoDecoder &videoDecoder) {
+ 
+ 		g_system->delayMillis(10);
+ 	}
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(8);
+ }
+ reg_t kShowMovie(EngineState *s, int argc, reg_t *argv) {
+ 	reg_t retval = s->r_acc;
+@@ -237,12 +244,18 @@ reg_t kShowMovie32(EngineState *s, int argc, reg_t *argv) {
+ 	const int16 x = argc > 3 ? argv[2].toSint16() : 0;
+ 	const int16 y = argc > 3 ? argv[3].toSint16() : 0;
+ 
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(7);
++
+ 	if (g_sci->getPlatform() == Common::kPlatformMacintosh) {
+ 		g_sci->_video32->getQuickTimePlayer().play(fileName);
+ 	} else {
+ 		g_sci->_video32->getSEQPlayer().play(fileName, numTicks, x, y);
+ 	}
+ 
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(8);
++
+ 	return s->r_acc;
+ }
+ 
+diff --git a/engines/sci/event.cpp b/engines/sci/event.cpp
+index 145d32f1..89e5d2db 100644
+--- a/engines/sci/event.cpp
++++ b/engines/sci/event.cpp
+@@ -425,11 +425,15 @@ SciEvent EventManager::getScummVMEvent() {
+ 	return input;
+ }
+ 
++extern void (*g_rdsSciHook)(int); // rdscumm
++
+ void EventManager::updateScreen() {
+ 	// Update the screen here, since it's called very often.
+ 	// Throttle the screen update rate to 60fps.
+ 	EngineState *s = g_sci->getEngineState();
+ 	if (g_system->getMillis() - s->_screenUpdateTime >= 1000 / 60) {
++		if (g_rdsSciHook) // rdscumm: this is what the player sees now
++			g_rdsSciHook(4);
+ 		g_system->updateScreen();
+ 		s->_screenUpdateTime = g_system->getMillis();
+ 		// Throttle the checking of shouldQuit() to 60fps as well, since
+diff --git a/engines/sci/graphics/animate.cpp b/engines/sci/graphics/animate.cpp
+index 5c29ebc5..1342d321 100644
+--- a/engines/sci/graphics/animate.cpp
++++ b/engines/sci/graphics/animate.cpp
+@@ -571,6 +571,8 @@ void GfxAnimate::reAnimate(Common::Rect rect) {
+ 	}
+ }
+ 
++void (*g_rdsSciHook)(int) = nullptr; // rdscumm: see src/bridge/capture_sci.cpp
++
+ void GfxAnimate::addToPicDrawCels() {
+ 	reg_t curObject;
+ 	GfxView *view = nullptr;
+@@ -694,6 +696,8 @@ void GfxAnimate::kernelAnimate(reg_t listReference, bool cycle, int argc, reg_t
+ 	}
+ 
+ 	drawCels();
++	if (g_rdsSciHook) // rdscumm: the cast of this frame
++		g_rdsSciHook(3);
+ 
+ 	if (_screen->_picNotValid)
+ 		animateShowPic();
+@@ -728,14 +732,22 @@ void GfxAnimate::kernelAddToPicList(reg_t listReference, int argc, reg_t *argv)
+ 		error("kAddToPic called with non-list as parameter");
+ 
+ 	makeSortedList(list);
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(1);
+ 	addToPicDrawCels();
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(2);
+ 
+ 	addToPicSetPicNotValid();
+ }
+ 
+ void GfxAnimate::kernelAddToPicView(GuiResourceId viewId, int16 loopNo, int16 celNo, int16 x, int16 y, int16 priority, int16 control) {
+ 	_ports->setPort((Port *)_ports->_picWind);
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(1);
+ 	addToPicDrawView(viewId, loopNo, celNo, x, y, priority, control);
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(2);
+ 	addToPicSetPicNotValid();
+ }
+ 
+diff --git a/engines/sci/graphics/animate.h b/engines/sci/graphics/animate.h
+index c23f1bb7..5b60518e 100644
+--- a/engines/sci/graphics/animate.h
++++ b/engines/sci/graphics/animate.h
+@@ -85,6 +85,7 @@ class GfxView;
+  * Animate class, kAnimate and relevant functions for SCI16 (SCI0-SCI1.1) games
+  */
+ class GfxAnimate {
++	friend struct RdsSciCapture; // rdscumm
+ public:
+ 	GfxAnimate(EngineState *state, ScriptPatcher *scriptPatcher, GfxCache *cache, GfxCompare *compare, GfxPorts *ports, GfxPaint16 *paint16, GfxScreen *screen, GfxPalette *palette, GfxCursor *cursor, GfxTransitions *transitions);
+ 	virtual ~GfxAnimate();
+diff --git a/engines/sci/graphics/cursor32.h b/engines/sci/graphics/cursor32.h
+index 04400e56..54945cbf 100644
+--- a/engines/sci/graphics/cursor32.h
++++ b/engines/sci/graphics/cursor32.h
+@@ -32,6 +32,7 @@
+ namespace Sci {
+ 
+ class GfxCursor32 : public Common::Serializable {
++	friend struct RdsSci32Capture; // rdscumm
+ public:
+ 	GfxCursor32();
+ 	~GfxCursor32() override;
+diff --git a/engines/sci/graphics/frameout.cpp b/engines/sci/graphics/frameout.cpp
+index cb7fe4e4..cc28c595 100644
+--- a/engines/sci/graphics/frameout.cpp
++++ b/engines/sci/graphics/frameout.cpp
+@@ -477,6 +477,8 @@ void GfxFrameout::kernelAddPicAt(const reg_t planeObject, const GuiResourceId pi
+ #pragma mark -
+ #pragma mark Rendering
+ 
++extern void (*g_rdsSciHook)(int); // rdscumm
++
+ void GfxFrameout::frameOut(const bool shouldShowBits, const Common::Rect &eraseRect) {
+ 	updateMousePositionForRendering();
+ 
+@@ -531,6 +533,9 @@ void GfxFrameout::frameOut(const bool shouldShowBits, const Common::Rect &eraseR
+ 	if (robotIsActive) {
+ 		robotPlayer.frameNowVisible();
+ 	}
++
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(20);
+ }
+ 
+ void GfxFrameout::palMorphFrameOut(const int8 *styleRanges, PlaneShowStyle *showStyle) {
+diff --git a/engines/sci/graphics/frameout.h b/engines/sci/graphics/frameout.h
+index 288125a0..27c81663 100644
+--- a/engines/sci/graphics/frameout.h
++++ b/engines/sci/graphics/frameout.h
+@@ -41,6 +41,7 @@ struct PlaneShowStyle;
+  * Roughly equivalent to GraphicsMgr in SSCI.
+  */
+ class GfxFrameout {
++	friend struct RdsSci32Capture; // rdscumm
+ 	friend class GfxTransitions32;
+ 
+ public:
+diff --git a/engines/sci/graphics/paint16.cpp b/engines/sci/graphics/paint16.cpp
+index 2e901e8d..bedfb763 100644
+--- a/engines/sci/graphics/paint16.cpp
++++ b/engines/sci/graphics/paint16.cpp
+@@ -87,10 +87,15 @@ void GfxPaint16::debugSetEGAdrawingVisualize(bool state) {
+ 	_EGAdrawingVisualize = state;
+ }
+ 
++extern void (*g_rdsSciHook)(int); // rdscumm
++
+ void GfxPaint16::drawPicture(GuiResourceId pictureId, bool mirroredFlag, bool addToFlag, GuiResourceId paletteId) {
+ 	// Set up custom per-picture palette mod
+ 	doCustomPicPalette(_screen, pictureId);
+ 
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(addToFlag ? -1 : 10 + pictureId);
++
+ 	// do we add to a picture? if not -> clear screen with white
+ 	if (!addToFlag)
+ 		clearScreen(_screen->getColorWhite());
+@@ -106,6 +111,8 @@ void GfxPaint16::drawPicture(GuiResourceId pictureId, bool mirroredFlag, bool ad
+ 
+ 	// Reset custom per-picture palette mod
+ 	_screen->setCurPaletteMapValue(0);
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(addToFlag ? 2 : mirroredFlag ? 9 : 0);
+ }
+ 
+ // This one is the only one that updates screen!
+diff --git a/engines/sci/graphics/plane32.h b/engines/sci/graphics/plane32.h
+index 43aba513..89f94889 100644
+--- a/engines/sci/graphics/plane32.h
++++ b/engines/sci/graphics/plane32.h
+@@ -101,6 +101,7 @@ class PlaneList;
+  * A plane is a grouped layer of screen items.
+  */
+ class Plane {
++	friend struct RdsSci32Capture; // rdscumm
+ private:
+ 	/**
+ 	 * A serial used for planes that are generated inside the graphics engine,
+diff --git a/engines/sci/graphics/ports.h b/engines/sci/graphics/ports.h
+index 7bbe8780..fcbcd6de 100644
+--- a/engines/sci/graphics/ports.h
++++ b/engines/sci/graphics/ports.h
+@@ -50,6 +50,7 @@ typedef Common::Array<Port *> PortArray;
+  *  this class also handles adjusting coordinates to a specific port
+  */
+ class GfxPorts : public Common::Serializable {
++	friend struct RdsSciCapture; // rdscumm
+ public:
+ 	GfxPorts(SegManager *segMan, GfxScreen *screen);
+ 	~GfxPorts() override;
+diff --git a/engines/sci/graphics/screen.h b/engines/sci/graphics/screen.h
+index eaed025a..fca5bbe8 100644
+--- a/engines/sci/graphics/screen.h
++++ b/engines/sci/graphics/screen.h
+@@ -68,6 +68,7 @@ class GfxDriver;
+  * the actual screen, so the user can really see it.
+  */
+ class GfxScreen {
++	friend struct RdsSciCapture; // rdscumm
+ public:
+ 	GfxScreen(ResourceManager *resMan, Common::RenderMode renderMode);
+ 	~GfxScreen();
+diff --git a/engines/sci/graphics/screen_item32.h b/engines/sci/graphics/screen_item32.h
+index b617a2d2..a6a4ba5f 100644
+--- a/engines/sci/graphics/screen_item32.h
++++ b/engines/sci/graphics/screen_item32.h
+@@ -51,6 +51,7 @@ class SegManager;
+  * A ScreenItem is the engine-side representation of a game script View.
+  */
+ class ScreenItem {
++	friend struct RdsSci32Capture; // rdscumm
+ private:
+ 	/**
+ 	 * A serial used for screen items that are generated inside the graphics
+diff --git a/engines/sci/graphics/transitions.cpp b/engines/sci/graphics/transitions.cpp
+index f6b2bc76..0b2aab62 100644
+--- a/engines/sci/graphics/transitions.cpp
++++ b/engines/sci/graphics/transitions.cpp
+@@ -164,8 +164,12 @@ const GfxTransitionTranslateEntry *GfxTransitions::translateNumber (int16 number
+ 	}
+ }
+ 
++extern void (*g_rdsSciHook)(int); // rdscumm
++
+ void GfxTransitions::doit(Common::Rect picRect) {
+ 	_picRect = picRect;
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(5);
+ 
+ 	if (_translationTable) {
+ 		// We need to translate the ID
+@@ -197,6 +201,8 @@ void GfxTransitions::doit(Common::Rect picRect) {
+ 	doTransition(_number, false);
+ 
+ 	_screen->_picNotValid = 0;
++	if (g_rdsSciHook) // rdscumm
++		g_rdsSciHook(6);
+ }
+ 
+ // This may get called twice, if blackoutFlag is set. It will get once called
 diff --git a/engines/scumm/actor.cpp b/engines/scumm/actor.cpp
-index 7c48e492..167710e9 100644
+index 7c48e492..ba2335b7 100644
 --- a/engines/scumm/actor.cpp
 +++ b/engines/scumm/actor.cpp
 @@ -2311,6 +2311,8 @@ Actor *ScummEngine::derefActorSafe(int id, const char *errmsg) const {
@@ -20,6 +560,15 @@ index 7c48e492..167710e9 100644
  				a->animateCostume();
  
  				if (_game.heversion >= 80) {
+@@ -2514,6 +2518,8 @@ void ScummEngine::processUpperActors() {
+ 	for (i = 1; i < _numActors; i++) {
+ 		if (_actors[i]->isInCurrentRoom() && _actors[i]->_costume && _actors[i]->_layer < 0) {
+ 			_actors[i]->drawActorCostume();
++			if (g_rdsActorHook) // rdscumm
++				g_rdsActorHook(this, _actors[i]);
+ 			_actors[i]->animateCostume();
+ 		}
+ 	}
 diff --git a/engines/scumm/file_engine.cpp b/engines/scumm/file_engine.cpp
 index 8e2b833d..5ad276e2 100644
 --- a/engines/scumm/file_engine.cpp
@@ -130,8 +679,25 @@ index 8e2b833d..5ad276e2 100644
  	_debugName = filename.toString();
  	if (_baseStream) {
  		resetSubfile();
+diff --git a/engines/scumm/gfx.cpp b/engines/scumm/gfx.cpp
+index bf85f13c..015f5291 100644
+--- a/engines/scumm/gfx.cpp
++++ b/engines/scumm/gfx.cpp
+@@ -550,7 +550,12 @@ void ScummEngine::drawDirtyScreenParts() {
+ 	}
+ }
+ 
++void (*g_rdsStageHook)(ScummEngine *, int) = nullptr; // rdscumm. v7: 0 = the room and its characters are drawn, pictures and text over them are not; 1 = the text is
++
+ void ScummEngine_v6::drawDirtyScreenParts() {
++	if (g_rdsStageHook && _game.version >= 7) // rdscumm
++		g_rdsStageHook(this, 0);
++
+ 	// For the Full Throttle credits to work properly, the blast
+ 	// texts have to be drawn before the blast objects. Unless
+ 	// someone can think of a better way to achieve this effect.
 diff --git a/engines/scumm/input.cpp b/engines/scumm/input.cpp
-index ecef09cf..e687f67d 100644
+index ecef09cf..d33dda9e 100644
 --- a/engines/scumm/input.cpp
 +++ b/engines/scumm/input.cpp
 @@ -404,6 +404,8 @@ void ScummEngine_v7::processInput() {
@@ -143,22 +709,33 @@ index ecef09cf..e687f67d 100644
  void ScummEngine::processInput() {
  	Common::KeyState lastKeyHit = _keyPressed;
  	_keyPressed.reset();
-@@ -411,10 +413,15 @@ void ScummEngine::processInput() {
+@@ -411,14 +413,26 @@ void ScummEngine::processInput() {
  	//
  	// Clip the mouse coordinates, and compute _virtualMouse.x (and clip it, too)
  	//
-+	if (g_rdsWideMouse && _mouse.y >= _virtscr[kMainVirtScreen].topline && _mouse.y < _virtscr[kMainVirtScreen].topline + _virtscr[kMainVirtScreen].h) {
++	bool rdsTall = false;
++	if (g_rdsWideMouse && (_game.version >= 7 || _mouse.y >= _virtscr[kMainVirtScreen].topline) && _mouse.y < _virtscr[kMainVirtScreen].topline + _virtscr[kMainVirtScreen].h) {
 +		// rdscumm: the whole room is visible, not only the 320 pixels around the camera
 +		_mouse.x = CLIP<int>(_mouse.x, -_virtscr[kMainVirtScreen].xstart, _roomWidth - 1 - _virtscr[kMainVirtScreen].xstart);
++		if (_game.version >= 7) { // and all of its height
++			_mouse.y = CLIP<int>(_mouse.y, -_screenTop, _virtscr[kMainVirtScreen].h - 1 - _screenTop);
++			rdsTall = true;
++		}
 +	} else {
  	if (_mouse.x < 0)
  		_mouse.x = 0;
  	if (_mouse.x > _screenWidth-1)
  		_mouse.x = _screenWidth-1;
 +	}
++	if (!rdsTall) {
  	if (_mouse.y < 0)
  		_mouse.y = 0;
  	if (_mouse.y > _screenHeight-1)
+ 		_mouse.y = _screenHeight-1;
++	}
+ 
+ 	VirtScreen *vs = &_virtscr[kMainVirtScreen];
+ 	_virtualMouse.x = _mouse.x + vs->xstart;
 diff --git a/engines/scumm/object.cpp b/engines/scumm/object.cpp
 index 0e97ae97..12c43765 100644
 --- a/engines/scumm/object.cpp
@@ -217,6 +794,30 @@ index ae7b4bb7..74b4ad79 100644
  
  public:
  	/* Put often used variables at the top.
+diff --git a/engines/scumm/scumm_v2.h b/engines/scumm/scumm_v2.h
+index 62f732b5..93a7b84d 100644
+--- a/engines/scumm/scumm_v2.h
++++ b/engines/scumm/scumm_v2.h
+@@ -30,6 +30,7 @@ namespace Scumm {
+  * Engine for version 2 SCUMM games.
+  */
+ class ScummEngine_v2 : public ScummEngine_v3old {
++	friend struct RdsCapture; // rdscumm
+ protected:
+ 	struct V2MouseoverBox {
+ 		Common::Rect rect;
+diff --git a/engines/scumm/scumm_v5.h b/engines/scumm/scumm_v5.h
+index 95865e42..ea6508ed 100644
+--- a/engines/scumm/scumm_v5.h
++++ b/engines/scumm/scumm_v5.h
+@@ -27,6 +27,7 @@
+ namespace Scumm {
+ 
+ class ScummEngine_v5 : public ScummEngine {
++	friend struct RdsCapture; // rdscumm
+ protected:
+ 	uint16 _cursorImages[4][17];
+ 	byte _cursorHotspots[2 * 4];
 diff --git a/engines/scumm/scumm_v6.h b/engines/scumm/scumm_v6.h
 index 6a667885..d7094ea4 100644
 --- a/engines/scumm/scumm_v6.h
@@ -229,3 +830,54 @@ index 6a667885..d7094ea4 100644
  protected:
  	enum ArrayType {
  		kBitArray = 1,
+diff --git a/engines/scumm/scumm_v7.h b/engines/scumm/scumm_v7.h
+index 5e96c695..093e6eea 100644
+--- a/engines/scumm/scumm_v7.h
++++ b/engines/scumm/scumm_v7.h
+@@ -40,6 +40,7 @@ class ScummEngine_v7 : public ScummEngine_v6 {
+ 	friend class Insane;
+ 	friend class InsaneRebel1;
+ 	friend class InsaneRebel2;
++	friend struct RdsCapture; // rdscumm
+ public:
+ 	ScummEngine_v7(OSystem *syst, const DetectorResult &dr);
+ 	~ScummEngine_v7() override;
+diff --git a/engines/scumm/smush/smush_player.cpp b/engines/scumm/smush/smush_player.cpp
+index 067fe39a..11449512 100644
+--- a/engines/scumm/smush/smush_player.cpp
++++ b/engines/scumm/smush/smush_player.cpp
+@@ -1336,6 +1336,8 @@ void SmushPlayer::updateScreen() {
+ 	debugC(DEBUG_SMUSH, "Smush stats: updateScreen( %03d )", end_time - start_time);
+ }
+ 
++void (*g_rdsVideoHook)(bool) = nullptr; // rdscumm: a video shows a picture. True: a fight, the player takes part
++
+ void SmushPlayer::handleGameUpdateScreen(const byte *src, int srcPitch, int width, int height) {
+ 	if (_vm->_macScreen) {
+ 		_vm->mac_drawBufferToScreen(src, srcPitch, 0, 0, width, height);
+@@ -1568,6 +1570,8 @@ void SmushPlayer::play(const char *filename, int32 speed, int32 offset, int32 st
+ 					frameHeight = MIN(_height, _vm->_screenHeight);
+ 					dst = _dst + _scrollY * _width + _scrollX;
+ 
++					if (g_rdsVideoHook) // rdscumm
++						g_rdsVideoHook(_vm->isInsaneActive());
+ 					handleGameUpdateScreen(dst, _width, frameWidth, frameHeight);
+ 
+ 					_vm->_system->updateScreen();
+diff --git a/engines/scumm/string_v7.cpp b/engines/scumm/string_v7.cpp
+index 9088be07..345392ce 100644
+--- a/engines/scumm/string_v7.cpp
++++ b/engines/scumm/string_v7.cpp
+@@ -468,7 +468,12 @@ void ScummEngine_v7::drawTextImmediately(const byte *text, Common::Rect *clipRec
+ 	markRectAsDirty(vs->number, rect);
+ }
+ 
++extern void (*g_rdsStageHook)(ScummEngine *, int); // rdscumm
++
+ void ScummEngine_v7::drawBlastTexts() {
++	if (g_rdsStageHook && _game.version >= 7 && _blastTextQueuePos) // rdscumm: draws them once more, for itself
++		g_rdsStageHook(this, 1);
++
+ 	VirtScreen *vs = &_virtscr[kMainVirtScreen];
+ 
+ #ifdef USE_TTS

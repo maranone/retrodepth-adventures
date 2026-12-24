@@ -1,0 +1,10 @@
+# The void between the worlds
+wall 6
+cast 1.7
+plain 0,0 960,0 960,144 0,144
+layer gate t 2.2
+round 2
+poly 874,60 880,36 894,18 906,14 922,22 936,44 940,66 932,90 918,102 900,100 886,94 876,80
+layer ledge t 2.2
+round 2
+poly 0,50 20,54 34,60 38,72 30,80 0,80

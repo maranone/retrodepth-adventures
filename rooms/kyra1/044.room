@@ -1,0 +1,8 @@
+# The graveyard
+horizon 10
+front 127
+base 0,40 320,40
+bands all
+layer slab stand 78
+round 2
+poly 142,57 186,58 226,68 229,76 196,84 179,80

@@ -1,0 +1,20 @@
+# The chasm
+horizon 80
+front 127
+base 0,116 100,116 220,116 320,112
+indoors
+layer left stand 122
+round 14
+poly 0,0 39,0 23,40 30,59 45,81 59,75 76,103 83,120 40,128 0,128
+layer right stand 122
+round 14
+poly 320,0 253,0 259,39 244,59 242,79 224,94 211,112 218,126 320,128
+layer pool t 1.35
+round 0
+poly 82,106 99,92 160,90 190,97 171,112 130,116 93,114
+layer beam t 2.2
+round 0
+poly 118,0 148,0 148,94 118,94
+layer second t 3
+round 0
+poly 150,53 180,44 224,49 211,64 171,68

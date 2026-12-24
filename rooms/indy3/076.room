@@ -1,0 +1,9 @@
+# The company sign
+wall 1.5
+cast .95
+layer letters t 1.0
+round 2
+mask 20,46 300,46 300,94 20,94
+layer games t 1.05
+round 2
+mask 60,94 250,94 250,122 60,122

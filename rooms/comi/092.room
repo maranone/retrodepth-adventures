@@ -1,0 +1,9 @@
+# The open book
+wall 1.15
+cast 1.0
+layer left slant 20,240 1.0 320,240 1.08
+round 0
+poly 14,40 60,28 270,26 310,40 320,60 320,480 14,480
+layer right slant 326,240 1.08 620,240 1.0
+round 0
+poly 326,60 350,40 400,34 640,40 630,480 326,480

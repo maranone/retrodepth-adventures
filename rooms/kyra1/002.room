@@ -1,0 +1,11 @@
+# The wood by the rocks, the other side
+horizon 20
+front 127
+base 0,40 320,40
+bands all
+layer rocks stand 104
+round 12
+poly 320,0 299,0 278,29 264,49 262,91 279,112 320,112
+layer stone stand 78
+round 10
+poly 234,64 221,54 189,52 177,68 182,80 217,80

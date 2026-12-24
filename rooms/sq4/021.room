@@ -1,0 +1,8 @@
+# Falling through time
+horizon 100
+front 189
+wall 4.5
+painted 0,0 320,0 320,190 0,190
+layer roger t 1
+round 14
+around 8,46 318,46 318,162 8,162

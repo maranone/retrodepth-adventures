@@ -1,0 +1,12 @@
+# From above
+contour 1
+wall 2
+layer car t 1.5
+round 3
+poly 142,110 150,104 150,34 187,34 187,104 194,104 194,128 142,128
+layer rocksL t 1.35
+round 8
+poly 0,0 96,0 92,60 98,130 90,200 0,200
+layer rocksR t 1.35
+round 8
+poly 234,0 320,0 320,200 240,200 232,140 246,90

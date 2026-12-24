@@ -1,0 +1,7 @@
+# The dart board
+horizon 100
+front 189
+wall 1.5
+layer board t 1.2
+round 0
+poly 68,0 252,0 252,154 68,154

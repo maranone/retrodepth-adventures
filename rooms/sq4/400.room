@@ -1,0 +1,5 @@
+# The mall, the skating dome
+horizon -10
+front 189
+base 0,60 320,60
+bands 180 116 74

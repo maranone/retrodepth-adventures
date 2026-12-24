@@ -1,0 +1,10 @@
+# The bare room
+horizon 45
+front 128
+base 0,122 38,103 280,103 320,120
+layer lamp t 1.15
+round 3
+poly 95,15 105,7 105,0 117,0 117,7 125,17 120,37 106,34
+layer boards t 1.35
+round 2
+poly 193,12 233,6 256,14 258,58 246,70 196,68

@@ -1,0 +1,15 @@
+# The orange wall
+wall 1.4
+cast 1.0
+layer edge t 1.0
+round 6
+poly 0,136 60,170 124,200 0,200
+layer right t 1.0
+round 6
+poly 256,200 290,170 320,146 320,200
+layer top t 1.1
+round 5
+poly 0,0 90,0 40,24 0,36
+layer topR t 1.1
+round 5
+poly 230,0 320,0 320,44 280,24

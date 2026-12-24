@@ -1,0 +1,20 @@
+# Fred's bedroom
+horizon 45
+front 128
+base 0,118 40,97 282,97 352,122
+layer pig stand 125
+round 7
+mask 216,98 274,98 274,128 216,128
+layer bed stand 123
+round 5
+mask 0,68 156,68 156,128 0,128
+layer planes t 1.12
+round 2
+poly 60,8 75,0 100,2 94,17 69,17
+poly 104,8 121,0 149,0 146,17 115,17
+layer hamster stand 99
+round 3
+poly 159,51 200,51 200,102 159,102
+layer window t 2.6
+round 0
+poly 304,13 326,10 326,74 304,70

@@ -1,0 +1,49 @@
+# The airport with the Zeppelin
+horizon 70
+front 128
+open
+sky 0,0 380,0 380,50 0,50
+base 0,120 60,116 130,104 220,84 420,76 800,76
+layer mast t 1.0
+round 3
+mask 340,0 402,0 402,128 340,128
+poly 366,16 378,16 382,40 398,90 398,128 344,128 346,96 362,40
+layer rope t 1.0
+round 1
+mask 540,96 616,96 616,128 540,128
+layer booth t 1.12
+round 3
+poly 46,116 46,88 64,82 130,86 132,100 96,116
+layer zepGond t 1.2
+round 7
+poly 462,102 462,88 550,90 556,96 550,104 520,110 474,108
+layer zep t 1.35
+round 40
+poly 378,20 390,0 800,0 800,32 786,44 740,60 700,76 640,88 560,94 490,92 440,80 404,54
+layer engine t 1.25
+round 7
+poly 598,68 604,58 620,54 650,56 662,54 664,72 650,72 612,74
+layer fin t 1.45
+round 3
+poly 736,72 742,56 770,48 772,66 764,74
+layer hallL t 1.25
+round 3
+poly 0,120 0,70 34,64 36,110 30,120
+layer tower t 1.5
+round 3
+poly 0,68 0,26 60,18 104,26 104,82 46,86 36,64
+layer hangars t 3
+round 4
+poly 108,84 108,64 150,58 200,56 210,64 210,76 140,84
+layer planeL stand 88
+round 4
+poly 206,88 208,74 230,70 256,72 256,86 240,92
+layer planeR stand 82
+round 4
+poly 690,82 696,72 726,66 728,80 706,88
+layer hills t 5
+round 5
+poly 100,64 160,44 250,38 360,44 360,62 200,58
+layer woods t 4.5
+round 4
+poly 104,70 200,56 380,56 380,66 210,68

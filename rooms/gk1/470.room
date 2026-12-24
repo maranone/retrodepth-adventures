@@ -1,0 +1,8 @@
+# By the lake
+horizon 6
+front 123
+base 0,30 100,22 180,28 200,44 260,56 320,66
+bands all
+layer water t 3.6
+round 0
+poly 176,27 251,28 263,34 294,61 260,64 199,48

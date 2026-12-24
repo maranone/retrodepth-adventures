@@ -1,0 +1,26 @@
+# Catacombs: the broken door
+horizon 44
+front 128
+plain 60,96 130,96 130,128 60,128
+base 0,110 60,100 180,86 300,90 320,96
+layer rootsL t 1.05
+round 8
+poly 0,0 20,0 16,30 26,46 24,90 60,100 0,128
+layer hill t 1.6
+round 9
+poly 180,96 190,72 206,62 224,70 238,88 230,98
+layer door t 1.55
+round 2
+poly 230,44 250,36 254,76 236,88 232,86
+layer skel t 1.75
+round 4
+poly 196,66 196,38 212,30 226,22 230,40 220,64
+layer archR t 1.4
+round 8
+poly 170,60 180,20 210,6 260,6 300,24 320,50 320,96 296,96 290,50 260,24 220,16 196,34 186,70
+layer tunR t 3
+round 0
+poly 252,82 252,34 270,30 284,50 286,86
+layer tunL t 3
+round 0
+poly 30,88 32,60 44,46 58,60 60,84

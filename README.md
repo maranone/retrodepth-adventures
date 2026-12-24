@@ -5,7 +5,31 @@
 Classic point-and-click adventures **inside** their rooms: lean, look around and walk about, in a VR headset or on a normal screen.
 The pictures are the original ones. Every room was given depth by hand.
 
-**Ready:** Day of the Tentacle, Monkey Island 1, Monkey Island 2, Indiana Jones and the Fate of Atlantis, Sam & Max Hit the Road.
+## Games that are ready
+
+| Game | Version | Since |
+|---|---|---|
+| Day of the Tentacle | DOS, floppy or CD | 1.0 |
+| The Secret of Monkey Island | DOS, 256 colours | 1.0 |
+| Monkey Island 2 | DOS | 1.0 |
+| Indiana Jones and the Fate of Atlantis | DOS, floppy or CD | 1.0 |
+| Sam & Max Hit the Road | DOS, floppy or CD | 1.0 |
+| Full Throttle | DOS | **1.1** |
+| The Dig | DOS | **1.1** |
+| The Curse of Monkey Island | Windows | **1.1** |
+| Loom | DOS, CD | **1.1** |
+| Indiana Jones and the Last Crusade | DOS, 256 or 16 colours | **1.1** |
+| Maniac Mansion | DOS, enhanced version | **1.1** |
+| King's Quest VI | DOS or Windows | **1.1** |
+| Space Quest IV | DOS, 256 colours | **1.1** |
+| Quest for Glory 1 | DOS, the 256 colour version | **1.1** |
+| Gobliiins, Gobliins 2 | DOS, CD or 256 colours | **1.1** |
+| The Legend of Kyrandia (the first one) | DOS, CD or floppy | **1.1** |
+
+Next: Gabriel Knight, Beneath a Steel Sky, Simon the Sorcerer, Broken Sword.
+
+**New in 1.1, besides the games:** a short press of Y skips cutscenes and films (the trigger no longer does); the menu and the rooms start at
+the height of your eyes, also when you put the headset on later.
 
 **No games are included.** You need your own copies.
 

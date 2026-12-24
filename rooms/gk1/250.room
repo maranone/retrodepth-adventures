@@ -1,0 +1,9 @@
+# The magic shop
+horizon -4
+front 123
+base 0,112 40,108 70,96 100,84 180,64 230,58 262,64 320,82
+indoors
+bands all
+layer shelf_case stand 92
+round 3
+poly 101,0 182,0 182,62 150,72 106,72

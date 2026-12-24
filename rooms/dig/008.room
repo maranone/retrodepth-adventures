@@ -1,0 +1,14 @@
+# The edge of the crater
+horizon -30
+front 200
+base 0,28 160,20 200,30 320,18
+sky 100,0 320,0 320,10 200,14 160,18
+layer front t .9
+round 9
+poly 156,200 172,176 200,176 220,200
+layer rockR t .97
+round 10
+poly 200,150 220,110 240,80 260,90 320,110 320,200 220,200 200,176
+layer rockL t 1.0
+round 9
+poly 0,84 40,100 74,120 90,160 96,200 0,200

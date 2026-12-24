@@ -1,0 +1,15 @@
+# Bourbon Street at night
+horizon -20
+front 123
+base 0,0 320,0
+open
+bands all
+layer left_houses slant 0,60 1.2 120,60 2.2
+round 2
+poly 0,8 84,8 90,50 84,86 40,96 0,112
+layer mid_houses slant 90,40 2.0 180,20 3.8
+round 2
+poly 100,14 180,8 186,24 170,34 140,46 112,66 100,60
+layer right_house stand 118
+round 2
+poly 216,22 320,7 320,126 221,126 200,115 182,121 182,96 214,84

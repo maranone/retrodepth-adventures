@@ -1,0 +1,17 @@
+# Ruins from above, the pillar
+horizon -70
+front 189
+base 0,0 320,0
+cast 1.25
+layer front t .95
+round 4
+mask 0,0 90,0 90,190 0,190
+layer foot t 1.05
+round 3
+mask 136,98 204,98 204,176 136,176
+layer beam t .9
+round 2
+mask 20,0 226,0 226,112 20,112
+layer rock t 1.35
+round 10
+poly 79,86 104,80 124,78 143,82 160,95 160,121 147,132 124,136 99,128 84,113

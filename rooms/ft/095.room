@@ -1,0 +1,14 @@
+# The lake
+contour 1
+horizon -4
+front 190
+base 0,20 60,24 200,20 320,22
+sky 90,0 320,0 320,10 100,12
+layer reeds stand 198
+round 1
+around 264,154 280,152 306,152 320,170 320,200 284,200 270,190
+layer reeds2 stand 186
+round 1
+around 118,160 142,156 142,172 128,188 120,188
+layer rockL t 6
+around 0,0 60,0 40,16 0,20

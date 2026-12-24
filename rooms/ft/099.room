@@ -1,0 +1,21 @@
+# The engine of the ore truck
+contour 1
+wall 2.6
+layer hood t .86
+round 4
+poly 0,94 126,114 134,140 60,154 54,200 0,200
+layer engine t 1.0
+round 8
+around 90,60 160,66 200,110 180,150 160,120 100,100
+layer flap t .84
+round 3
+around 170,140 250,130 300,140 280,180 262,200 180,200
+layer pipeL t 1.1
+round 8
+poly 6,0 22,0 34,56 14,50
+layer pipeR t 1.1
+round 8
+poly 128,0 144,0 146,60 124,60
+layer body slant 0,120 .92 260,100 1.35
+round 4
+poly 0,28 130,26 146,46 262,56 258,112 320,124 320,200 0,200

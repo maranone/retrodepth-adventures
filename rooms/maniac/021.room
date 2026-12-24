@@ -1,0 +1,22 @@
+# Nurse Edna's radio room
+horizon 45
+front 128
+base 0,120 70,104 312,104 368,126
+layer ladder t 1.1
+round 2
+poly 9,0 29,0 29,126 9,126
+layer lamp t 1.12
+round 3
+poly 215,2 231,0 235,0 245,0 247,0 265,2 262,19 247,31 233,31 218,19
+layer bed stand 119
+round 5
+poly 45,122 45,74 60,70 73,76 91,85 158,87 162,79 182,79 186,87 186,122
+layer radio t 1.27
+round 3
+poly 217,91 217,79 227,65 232,65 234,61 240,47 248,47 250,42 272,39 274,47 282,47 284,62 298,64 301,86 291,91
+layer desk stand 112
+round 3
+poly 198,84 307,84 307,115 198,115
+layer screen t 1.35
+round 3
+poly 85,24 146,24 146,73 85,73

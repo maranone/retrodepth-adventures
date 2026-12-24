@@ -1,0 +1,28 @@
+# The alarm room
+horizon 40
+front 128
+base 0,110 30,100 70,86 180,90 260,96 290,104 320,120
+layer boxes t 1.0
+round 4
+mask 0,60 64,60 64,128 0,128
+layer panel t 1.12
+round 3
+poly 268,100 270,46 306,58 306,122 290,112
+layer lamp t 1.2
+round 3
+poly 102,32 106,22 120,20 112,2 118,0 130,18 200,20 198,0 204,0 206,32
+layer table stand 106
+round 3
+poly 170,106 170,86 178,80 226,82 226,106
+layer pillar stand 100
+round 12
+poly 130,100 140,90 142,38 166,38 168,90 178,100
+layer horn t 1.25
+round 5
+poly 244,38 248,20 262,22 284,28 282,36 264,36
+layer box t 1.5
+round 3
+poly 204,72 204,52 246,52 246,70
+layer door t 1.65
+round 0
+poly 74,84 74,42 82,38 96,42 96,84

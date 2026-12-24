@@ -1,0 +1,8 @@
+# On the winged horse, looking down
+horizon 100
+front 189
+wall 3
+sky 0,0 320,0 320,190 0,190
+layer head t 1
+round 20
+poly 58,190 52,150 77,96 54,41 52,0 93,8 123,49 160,25 199,37 239,6 295,0 284,41 243,84 275,150 253,190

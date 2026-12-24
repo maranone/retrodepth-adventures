@@ -1,0 +1,23 @@
+# The dead end of roots
+contour 1
+horizon 108
+front 176
+base 0,150 30,146 150,132 300,136 320,150
+layer near t .84
+round 6
+poly 176,200 220,170 290,146 300,136 320,136 320,200
+layer nearL t .86
+round 6
+poly 0,142 24,170 56,200 0,200
+layer rock stand 142
+round 12
+around 32,138 44,112 70,96 100,104 118,130 112,142
+layer trunk1 t 1.5
+round 6
+around 146,0 162,0 158,60 152,130 138,140 134,120 146,80
+layer trunk2 t 1.6
+round 6
+around 174,0 188,0 186,90 174,90
+layer rootsL t 1.25
+round 4
+around 0,0 88,0 60,30 46,50 20,90 0,90

@@ -1,0 +1,6 @@
+# The diamond
+wall 1.4
+cast 1.0
+layer diamond t 1.05
+round 0
+poly 54,100 160,12 264,100 162,188

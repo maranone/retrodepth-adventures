@@ -20,7 +20,7 @@ struct HostOptions {
     std::vector<std::string> extraArgs;
 };
 
-enum class Key { Escape, Return, Period, Space, F5, Up, Down, Left, Right, Letter };
+enum class Key { Escape, Return, Period, Space, F5, Up, Down, Left, Right, Letter, F9 };
 
 class ScummHost {
 public:
@@ -40,10 +40,11 @@ public:
     void mouseMove(int x, int y);                         // game screen pixels (320 x 200)
     void mouseButton(bool right, bool down);
     void key(Key k, char ascii = 0);
+    enum { NoVideo, Movie, Fight }; int video() const;     // a video is on the screen. Fight: it answers to the mouse
     void act(int a);                                      // Sam & Max: choose an action (Act in snapshot.h)
     void save(int slot);
     void debugVars();                                     // tools only: prints the game's variables that changed since the last call
-    void jumpToRoom(int room);                            // tools only
+    void jumpToRoom(int room);                            // tools only; 1000000 + 1000 * script + argument starts a script
     void placeHero(int x, int y);                         // tools only: room pixels
     void quit();                                          // closes everything
     int nameLetters() const;                              // letters of the name that have appeared

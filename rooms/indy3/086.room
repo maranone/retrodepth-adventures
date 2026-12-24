@@ -1,0 +1,35 @@
+# The hall of the grails
+horizon 40
+front 128
+plain 540,0 640,0 640,90 540,90
+base 0,112 90,96 130,86 290,86 340,98 640,98
+layer grail t .97
+round 7
+mask 398,90 462,90 462,128 398,128
+layer fireL t 1.12
+round 5
+poly 58,96 62,82 72,64 82,82 88,92 70,100
+layer fireR t 1.12
+round 5
+poly 318,98 322,82 332,68 342,84 346,96 332,104
+layer pillarL t 1.15
+round 8
+poly 0,0 60,0 60,80 40,110 0,118
+layer pillarR t 1.2
+round 8
+poly 304,0 356,0 346,84 330,66 316,84
+layer pots t 1.4
+round 4
+poly 306,88 306,74 320,74 320,90
+layer altarF stand 112
+round 4
+poly 168,108 170,92 208,90 212,108
+layer grails t 1.65
+round 4
+poly 90,72 92,56 120,54 140,50 170,52 210,52 240,50 260,56 284,56 298,54 298,72 270,74 230,76 220,82 160,82 150,72
+layer arch t 2.0
+round 3
+poly 82,72 100,40 140,16 190,4 240,14 280,36 300,64 300,70 82,72
+layer light t 2.4
+round 0
+poly 500,80 510,40 560,14 592,24 590,56 566,82

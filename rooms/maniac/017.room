@@ -1,0 +1,27 @@
+# The music room
+horizon 45
+front 128
+base 0,112 56,96 424,96 464,112
+layer box t 1.0
+round 3
+mask 336,98 396,98 396,128 336,128
+layer stool stand 125
+round 3
+mask 60,98 108,98 108,128 60,128
+layer piano stand 115
+round 4
+mask 102,60 242,60 242,120 102,120
+layer horn stand 100
+round 5
+poly 263,103 263,58 273,56 273,54 261,48 261,23 273,23 281,31 301,36 317,51 317,103
+layer television stand 100
+round 4
+poly 341,38 408,38 408,103 341,103
+layer columns t 1.52
+round 5
+poly 66,0 83,0 83,97 66,97
+poly 130,0 147,0 147,97 130,97
+poly 194,0 211,0 211,70 194,70
+poly 258,0 275,0 275,26 258,26
+poly 322,0 337,0 337,97 322,97
+poly 384,0 401,0 401,40 384,40

@@ -1,0 +1,18 @@
+# The dream: the bike in the scaffold
+contour 1
+wall 5
+layer barrels t .92
+round 9
+poly 58,156 256,156 256,200 58,200
+layer deck t .95
+round 2
+poly 20,150 256,150 258,158 60,158
+layer arm t .9
+round 5
+around 0,152 28,148 50,150 60,190 40,180 0,166
+layer frame t 1.0
+round 3
+poly 0,94 314,94 320,0 320,150 0,150
+layer bars t 1.1
+round 5
+around 20,20 320,20 316,96 20,96

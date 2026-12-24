@@ -1,0 +1,23 @@
+# The gate over the sea
+horizon 84
+front 204
+base 0,100 190,100 205,104 230,112 320,140
+sky 190,0 278,0 274,70 200,80 184,40
+layer ground t .95
+round 9
+poly 0,104 200,102 200,120 192,130 190,200 0,200
+layer spike t 1.0
+round 5
+poly 182,0 204,0 196,44 190,20 184,14
+layer lipR stand 108
+round 5
+poly 174,84 190,64 204,66 194,80 196,108 204,116 190,124
+layer gate t 1.3
+round 0
+poly 76,82 112,26 118,26 156,84
+layer rock t 1.2
+round 8
+poly 0,0 186,0 182,60 170,82 156,84 118,26 76,82 60,104 0,104
+layer cliffR t 2.0
+round 8
+poly 226,118 258,96 274,70 286,0 320,0 320,150 300,150 270,132

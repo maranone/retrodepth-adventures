@@ -1,0 +1,28 @@
+# Edna's bedroom
+horizon 45
+front 128
+base 0,124 38,106 280,106 352,126
+layer plant t .97
+round 5
+mask 2,86 82,86 82,128 2,128
+layer chest t 1.0
+round 3
+mask 276,100 322,100 322,128 276,128
+layer ladder t 1.14
+round 2
+poly 328,0 345,0 345,126 328,126
+layer lamp t 1.1
+round 3
+poly 131,11 148,3 153,0 159,0 164,3 180,11 174,20 159,31 151,31 134,20
+layer bed stand 116
+round 4
+mask 164,74 262,74 262,122 164,122
+layer curtains t 1.26
+round 4
+poly 256,24 302,24 304,116 256,116
+layer dresser stand 109
+round 3
+poly 45,112 45,76 71,74 71,43 78,31 92,25 106,29 114,41 115,74 145,76 145,112
+layer screen t 1.32
+round 3
+poly 182,17 242,17 242,64 182,64

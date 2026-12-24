@@ -1,0 +1,10 @@
+# In the hut of Zanthia
+horizon 44
+front 127
+base 0,96 30,96 100,82 160,72 230,76 320,96
+indoors
+sky 26,42 34,34 40,50 42,96 26,96
+bands all
+layer zanthia stand 88
+round 6
+poly 221,63 231,41 246,44 252,59 259,88 231,91 233,68

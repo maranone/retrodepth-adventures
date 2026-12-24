@@ -1,0 +1,26 @@
+# The room with the red carpet
+horizon 210
+front 486
+indoors
+base 0,370 100,370 200,300 350,280 440,290 540,290 620,320 640,340
+layer chair t .92
+round 9
+mask 0,340 200,340 200,480 0,480
+layer jamb t 1.35
+round 4
+poly 624,0 640,0 640,360 614,320 618,60
+layer nightstand stand 376
+round 4
+poly 80,266 130,240 186,250 164,300 164,374 110,370 100,300
+layer wardrobe stand 296
+round 4
+poly 356,90 450,76 484,90 480,290 460,300 376,280
+layer hallway t 4
+round 0
+poly 540,74 616,56 616,300 550,290
+layer hole t 5
+round 0
+poly 180,100 210,90 230,120 220,190 190,210 184,160
+layer windowPane t 5
+round 0
+poly 10,36 88,36 88,230 18,236

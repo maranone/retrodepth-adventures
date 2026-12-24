@@ -1,0 +1,27 @@
+# Inside the airship, with the truck
+contour 1
+horizon 74
+front 188
+base 0,176 50,150 60,120 120,108 230,112 320,116
+indoors
+layer truck t .84
+round 4
+poly 234,26 260,10 320,0 320,200 238,200 236,150 246,150 246,84 234,82
+layer seat t .86
+round 7
+around 34,190 40,164 46,150 62,152 66,160 92,160 98,200 34,200
+layer hullL t 1.1
+round 8
+around 0,0 30,0 50,40 56,90 40,120 60,170 40,180 0,176
+layer ladder t 1.7
+round 2
+around 168,30 184,24 194,110 176,112
+layer pipes t 1.5
+round 5
+around 190,40 226,44 230,90 200,92
+layer barrel stand 142
+round 9
+around 78,104 92,100 106,106 108,140 80,142
+layer panel t 2.2
+round 2
+around 186,4 222,0 234,30 200,40

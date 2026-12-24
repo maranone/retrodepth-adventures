@@ -1,0 +1,9 @@
+# The keypad
+contour 1
+wall 1.2
+layer plate t .97
+round 3
+poly 80,132 118,80 192,102 162,156
+layer keys t 1.0
+round 2
+poly 72,42 84,20 108,8 160,20 206,26 270,36 268,62 250,94 226,92 160,78 80,56

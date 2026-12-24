@@ -1,0 +1,13 @@
+# Saving and loading
+horizon 45
+front 128
+wall 1.5
+cast 1.0
+layer buttons t 1.08
+round 3
+poly 163,58 297,58 297,73 163,73
+poly 163,82 297,82 297,97 163,97
+poly 163,106 297,106 297,121 163,121
+layer band t 1.2
+round 5
+around 4,2 160,2 160,104 4,104

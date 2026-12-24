@@ -1,0 +1,23 @@
+# Catacombs: roots and bones
+horizon 40
+front 128
+plain 0,0 200,0 200,100 0,100
+base 0,86 100,72 280,70 320,86
+layer skull t 1.0
+round 9
+mask 200,104 244,104 244,128 200,128
+layer bones stand 116
+round 5
+mask 244,64 320,64 320,122 244,122
+layer skullsL t 1.02
+round 4
+poly 0,128 0,100 30,104 60,120 60,128
+layer arch t 1.7
+round 6
+poly 134,66 146,20 158,0 180,0 230,8 270,36 290,66 278,64 250,30 210,14 190,20 160,66
+layer tunL t 2.6
+round 0
+poly 40,64 38,30 50,16 70,24 82,50 84,64
+layer tunR t 3
+round 0
+poly 182,66 196,40 220,20 256,34 276,62

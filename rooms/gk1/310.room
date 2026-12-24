@@ -1,0 +1,19 @@
+# The cemetery, the Wright tomb
+horizon 24
+front 123
+base 0,104 40,102 74,100 150,74 180,80 220,82 260,82 270,76
+sky 60,0 76,0 74,10 60,12 30,14 0,10 0,0
+sky 130,0 150,0 140,12 100,20 96,10
+bands all
+layer left_tomb stand 101
+round 5
+poly 0,27 26,32 38,66 38,104 0,107
+layer dark_tomb stand 98
+round 4
+poly 20,23 72,28 74,100 38,100 34,68 15,59
+layer iron_tomb stand 82
+round 5
+poly 156,21 190,0 238,18 236,80 184,84 158,76
+layer planter stand 82
+round 9
+poly 220,39 229,26 248,26 252,54 248,84 224,84

@@ -1,0 +1,7 @@
+# The hose on the ground
+contour 1
+horizon -80
+front 200
+layer hose t .92
+round 10
+poly 0,86 40,68 80,66 120,80 180,116 192,134 188,144 170,148 100,112 70,100 0,118

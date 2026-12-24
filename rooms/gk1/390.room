@@ -1,0 +1,18 @@
+# The attic
+horizon 18
+front 123
+base 0,118 60,104 100,90 200,88 250,92 320,100
+indoors
+bands all
+layer trunk stand 112
+round 9
+poly 59,90 87,85 101,97 91,117 64,114
+layer bed stand 90
+round 2
+poly 24,64 68,64 68,93 39,86 24,80
+layer lamp stand 88
+round 7
+poly 90,52 105,49 115,70 108,91 90,88
+layer racket stand 94
+round 5
+poly 149,70 164,66 182,66 187,91 168,101 152,94

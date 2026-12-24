@@ -1,0 +1,21 @@
+# Inside the airship
+contour 1
+wall 2.4
+layer lamp t .92
+round 5
+around 210,0 320,0 312,26 290,36 240,16
+layer rail t .95
+round 3
+around 0,96 20,110 60,160 40,164 0,130
+layer deck slant 60,180 .95 320,140 2.0
+round 1
+poly 0,166 70,142 230,136 320,130 320,200 0,200
+layer rib1 t 1.2
+round 4
+poly 40,40 60,18 70,40 100,58 100,142 40,144
+layer rib2 t 1.45
+round 4
+poly 100,30 144,44 148,140 100,140
+layer rib3 t 1.7
+round 4
+poly 148,50 188,46 190,138 148,138

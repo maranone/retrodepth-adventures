@@ -1,0 +1,9 @@
+# The library of the castle
+horizon 40
+front 123
+base 0,96 44,90 80,80 210,80 230,86 262,92 320,100
+indoors
+bands all
+layer left_shelf stand 93
+round 2
+poly 0,33 46,38 46,92 0,97

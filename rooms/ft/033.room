@@ -1,0 +1,21 @@
+# Along the stone wall
+contour 1
+horizon 110
+front 190
+base 0,196 100,186 228,176 236,170 320,170
+sky 190,14 320,0 320,54 280,50 256,60 236,60 210,40
+layer lamp t 1.15
+round 5
+around 188,36 224,26 230,40 244,48 236,56 214,54 212,44 192,42
+layer wall slant 0,100 .86 226,100 2.1
+round 0
+poly 0,0 108,0 226,96 230,180 0,190
+layer roof t 1.3
+round 0
+poly 106,0 124,0 230,104 230,114 220,92
+layer bush t 4
+round 8
+around 234,72 270,56 320,58 320,106 240,116
+layer fence t 2.6
+round 0
+poly 230,160 278,160 278,184 230,180

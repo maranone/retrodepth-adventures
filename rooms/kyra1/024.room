@@ -1,0 +1,11 @@
+# The wood by the rocks
+horizon 20
+front 127
+base 0,40 320,40
+bands all
+layer rocks stand 104
+round 12
+poly 0,0 21,0 42,29 56,49 58,91 41,112 0,112
+layer stone stand 78
+round 10
+poly 86,64 99,54 131,52 143,68 138,80 103,80

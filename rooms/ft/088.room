@@ -1,0 +1,6 @@
+# The road, driving
+contour 1
+horizon 88
+front 196
+base 0,96 200,94 320,96
+sky 0,0 320,0 320,64 200,62 100,72 0,70

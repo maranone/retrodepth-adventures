@@ -1,0 +1,20 @@
+# The radio room
+plain 0,0 320,0 320,128 0,128
+horizon 50
+front 118
+base 104,116 116,104 206,104 216,116
+layer beams t 1.2
+round 3
+poly 104,10 226,30 212,46 160,38 104,22
+layer box t 1.02
+round 4
+poly 204,102 224,102 224,118 206,118
+layer stool stand 108
+round 3
+poly 156,108 158,90 174,88 178,106
+layer desk stand 104
+round 3
+poly 130,104 134,78 144,74 146,64 160,54 172,58 180,78 184,104
+layer locker t 1.5
+round 3
+poly 182,102 184,54 204,52 204,102

@@ -1,0 +1,9 @@
+# The control panel, orange
+wall 1.15
+cast 1.0
+layer small t 1.0
+round 2
+poly 68,88 88,76 106,86 100,104 76,104
+layer lens t 1.0
+round 4
+poly 112,64 150,40 200,14 280,20 314,60 316,120 306,164 232,194 142,170 124,130

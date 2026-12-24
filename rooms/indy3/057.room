@@ -1,0 +1,22 @@
+# The broken bridge
+horizon 40
+front 128
+base 0,116 60,110 110,96 150,86 260,84 320,100
+layer rimL t 1.0
+round 8
+poly 0,0 40,0 20,40 20,90 50,112 110,124 110,128 0,128
+layer rimR t 1.02
+round 7
+poly 282,34 320,20 320,128 300,128 298,80 290,46
+layer bridge t 1.35
+round 2
+poly 104,68 112,60 154,82 136,92
+layer ledge t 1.7
+round 5
+poly 54,42 80,40 100,34 126,34 130,46 100,58 66,54
+layer tunR t 2
+round 0
+poly 278,86 278,44 288,40 296,60 298,88
+layer tunU t 2.8
+round 0
+poly 98,34 98,10 112,4 126,12 126,34

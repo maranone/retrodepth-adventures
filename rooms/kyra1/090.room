@@ -1,0 +1,6 @@
+# The balcony over the hall
+horizon 24
+front 127
+base 0,72 80,62 120,58 200,58 240,62 320,72
+indoors
+bands all

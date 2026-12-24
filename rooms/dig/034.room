@@ -1,0 +1,29 @@
+# The canyon
+horizon 80
+front 204
+open
+base 0,112 100,104 180,104 280,104 370,100 540,104
+layer crystalL t .95
+round 6
+poly 0,200 14,130 100,110 104,92 150,90 176,130 140,170 130,200
+layer rockR t .97
+round 6
+poly 452,200 456,112 540,108 544,200
+layer spikes t 1.35
+round 4
+poly 176,70 190,76 206,30 226,80 228,100 180,104
+layer spikesM t 1.35
+round 4
+poly 240,100 256,60 272,30 290,104
+layer slope t 1.4
+round 4
+poly 280,60 300,50 336,104 288,104
+layer pillarL t 1.2
+round 5
+poly 44,0 100,0 104,92 60,104 46,80
+layer pillarM t 1.25
+round 5
+poly 326,0 352,0 344,40 352,92 328,92
+layer pillarR t 1.2
+round 5
+poly 446,0 510,0 500,90 470,104 444,90

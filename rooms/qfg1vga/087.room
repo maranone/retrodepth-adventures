@@ -1,0 +1,6 @@
+# The lake with the waterfall
+horizon 20
+front 189
+base 0,60 200,58 320,60
+sky 275,0 300,0 300,14 280,14
+bands 190 148 116 106

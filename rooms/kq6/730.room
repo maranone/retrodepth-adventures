@@ -1,0 +1,13 @@
+# The entrance hall of the castle
+horizon 100
+front 189
+base 0,189 20,165 40,148 70,146 90,140 240,140 260,146 285,150 300,165 320,189
+bands 164
+layer chandelier t 1.6
+round 4
+mask 134,20 192,20 192,55 134,55
+layer arcade stand 141
+round 4
+mask 64,64 256,64 256,102 64,102
+mask 122,80 146,80 146,142 122,142
+mask 174,80 198,80 198,142 174,142

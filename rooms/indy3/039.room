@@ -1,0 +1,20 @@
+# The radio corridor of the Zeppelin
+horizon 56
+front 128
+base 0,120 20,114 200,112 262,120 280,112
+layer door t 1.4
+round 0
+poly 78,110 78,60 110,60 110,110
+layer sideL t 1.0
+round 0
+poly 0,46 20,58 20,128 0,128
+layer winR t 5
+round 0
+poly 192,84 206,54 246,50 236,86
+poly 244,86 256,50 280,46 268,86
+layer wallR t 1.12
+round 3
+poly 180,110 190,46 280,40 296,16 300,30 270,110 260,124 200,116
+layer map t 1.42
+round 0
+poly 116,76 116,60 156,60 156,78

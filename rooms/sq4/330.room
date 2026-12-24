@@ -1,0 +1,10 @@
+# The underwater base from a cave, right
+horizon 35
+front 189
+base 0,62 90,58 200,60 260,60 320,60
+layer front t .85
+round 10
+mask 0,0 320,0 320,190 0,190
+layer rail stand 107
+round 1
+mask 115,78 222,78 222,108 115,108

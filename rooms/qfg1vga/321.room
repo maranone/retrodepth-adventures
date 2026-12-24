@@ -1,0 +1,8 @@
+# In the house of the old lady
+horizon 40
+front 189
+base 0,180 62,160 70,140 110,134 200,136 230,140 320,180
+layer rail t 1.6
+round 0
+mask 110,20 236,20 236,60 116,60
+bands 190 164 179

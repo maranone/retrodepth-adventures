@@ -1,0 +1,13 @@
+# In the hole of the leprechaun
+horizon 30
+front 127
+base 0,88 80,80 200,66 280,76 320,90
+indoors
+sky 276,0 320,0 320,24 290,22
+bands all
+layer cup stand 96
+round 7
+poly 9,61 26,64 88,75 71,96 27,98 12,81
+layer candle stand 86
+round 8
+poly 75,60 88,38 97,33 106,48 121,61 118,72 100,74 98,86 84,86 84,71

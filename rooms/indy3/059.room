@@ -1,0 +1,20 @@
+# The shelves in the rock
+horizon 40
+front 128
+base 0,116 40,94 80,80 240,78 280,92 320,104
+layer archL t 1.25
+round 5
+poly 10,104 12,60 24,46 38,50 44,70 44,96 38,94 36,64 26,56 18,64 18,108
+layer archR t 1.35
+round 5
+poly 280,94 280,40 294,24 308,30 314,50 314,96 308,94 306,50 296,36 288,46 288,94
+layer tunL t 2.2
+round 0
+poly 18,104 18,62 26,54 36,62 38,92
+layer tunR t 2.4
+round 0
+poly 288,92 288,44 298,32 308,48 308,90
+layer shelves t 1.75
+round 2
+poly 60,74 60,38 102,36 102,72
+poly 198,76 200,24 246,26 246,74

@@ -1,0 +1,43 @@
+# The beach below the village
+horizon 40
+front 144
+open
+plain 130,130 320,130 320,144 130,144
+sky 30,0 240,0 270,20 230,20 180,10 150,30 150,50 120,60 100,60 40,40
+base 0,70 60,66 120,60 180,66 230,64 270,58 320,62
+layer cliffL t 2.2
+round 8
+poly 0,0 30,0 40,20 50,30 56,66 0,74
+layer treesB t 3.4
+round 4
+mask 24,16 130,16 130,72 24,72
+layer hill t 2.6
+round 9
+poly 96,60 110,36 124,14 146,10 156,30 150,50 170,60 200,62 150,66
+layer hill2 t 3
+round 10
+poly 164,56 170,30 190,14 220,10 246,24 262,40 260,58 220,62
+layer cliffR t 2.4
+round 8
+poly 250,14 290,0 320,0 320,68 270,66 262,40
+layer rockM stand 114
+round 7
+poly 102,112 106,96 112,86 122,84 128,96 134,100 134,113
+layer rock2 stand 106
+round 5
+poly 182,104 186,88 194,86 204,88 208,104
+layer tentA stand 124
+round 5
+poly 210,122 228,104 234,100 254,122
+layer tentB stand 104
+round 5
+poly 254,98 262,84 274,96 282,96 270,104
+layer tentC stand 114
+round 5
+poly 254,112 268,102 290,110
+layer tentD stand 122
+round 5
+poly 272,120 294,102 310,110 318,120
+layer jetty stand 124
+round 2
+poly 50,104 76,102 92,104 90,120 56,124

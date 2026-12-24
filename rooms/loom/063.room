@@ -1,0 +1,11 @@
+# The tent opened at night
+horizon 60
+front 144
+plain 0,0 320,0 320,144 0,144
+base 0,132 320,132
+layer hay stand 114
+round 4
+poly 128,108 150,92 176,88 176,112 140,112
+layer flap t 1.3
+round 3
+poly 60,86 78,50 92,14 104,50 114,70 150,104 130,108 90,94

@@ -1,0 +1,23 @@
+# The hall of the bishop
+horizon 40
+front 144
+plain 16,0 336,0 336,48 16,48
+base 16,120 60,96 280,96 336,112
+layer chainL t .95
+round 4
+mask 16,0 52,0 52,144 16,144
+layer chainR t .95
+round 4
+mask 228,0 262,0 262,144 228,144
+layer chainT t 1.1
+round 3
+poly 16,20 60,14 90,14 100,0 160,0 140,20 100,24 60,34 44,34 16,40
+layer chainM t 1.3
+round 2
+mask 92,14 106,14 106,100 92,100
+layer chainS t 1.3
+round 2
+mask 308,0 324,0 324,126 308,126
+layer altar stand 98
+round 3
+poly 138,98 138,76 144,74 210,74 214,78 214,98

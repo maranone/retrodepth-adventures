@@ -1,0 +1,15 @@
+# The back seat at dusk
+contour 1
+wall 5
+layer seat t .95
+round 8
+poly 0,116 320,116 320,200 0,200
+layer frame t 1.1
+round 2
+poly 0,0 320,0 320,116 0,116 0,108 316,108 314,98 282,52 274,49 48,49 40,52 6,104 8,108 0,108
+layer trunk t 1.8
+round 4
+poly 8,107 14,92 60,88 82,100 146,100 150,107
+layer trunkR t 1.8
+round 4
+poly 194,107 208,96 222,88 302,88 314,107

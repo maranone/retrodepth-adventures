@@ -1,0 +1,17 @@
+# The gap in the cliff
+horizon 20
+front 240
+wall 2.6
+cast 1.0
+layer rock t .97
+round 12
+poly 160,200 170,130 180,90 200,82 220,100 230,140 260,170 276,200
+layer cliffL t 1.05
+round 8
+poly 0,70 60,80 100,66 160,70 164,110 150,150 172,200 0,200
+layer cliffT t 1.15
+round 8
+poly 0,0 134,0 136,60 90,80 40,76 0,76
+layer isle t 2.0
+round 6
+poly 200,110 240,104 276,118 230,130

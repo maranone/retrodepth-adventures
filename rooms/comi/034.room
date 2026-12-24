@@ -1,0 +1,13 @@
+# The bay with the ship
+wall 1.6
+cast 1.05
+painted 0,150 640,150 640,480 0,480
+layer bushes t .9
+round 6
+mask 0,240 640,340 640,480 0,480
+layer ship t 1.12
+round 8
+mask 0,0 330,0 330,280 0,280
+layer shore t 1.2
+round 6
+poly 540,0 640,0 640,480 520,480 500,440 570,380 610,300 630,200 620,100

@@ -1,0 +1,9 @@
+# The balcony
+contour 1
+wall 3
+layer balcony t .95
+round 3
+poly 0,129 320,129 320,200 0,200
+layer top t 1.05
+round 2
+poly 0,0 320,0 320,24 0,24

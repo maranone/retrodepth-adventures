@@ -1,0 +1,10 @@
+# The emerald cavern
+horizon 10
+front 127
+base 0,44 120,40 170,60 320,60
+indoors
+bands all
+layer crystals stand 46
+round 5
+poly 9,28 30,7 49,19 42,38 19,38
+poly 52,42 76,28 86,4 96,28 121,34 118,48 70,48

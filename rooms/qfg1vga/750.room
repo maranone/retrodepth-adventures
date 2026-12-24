@@ -1,0 +1,8 @@
+# The sky over the valley
+horizon 100
+front 189
+wall 5
+sky 0,0 320,0 320,170 0,170
+layer mountains t 4
+round 4
+poly 0,165 30,147 51,158 90,170 130,174 180,168 220,174 259,166 290,157 320,175 320,190 0,190

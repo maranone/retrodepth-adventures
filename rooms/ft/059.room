@@ -1,0 +1,27 @@
+# Out of the truck window
+contour 1
+wall 5
+layer wheel t .84
+round 5
+poly 176,170 220,154 280,150 320,152 320,200 150,200
+layer dash t .92
+round 3
+poly 0,150 170,146 280,140 320,140 320,200 0,200
+layer rail t 1.0
+round 4
+around 286,0 320,0 320,144 290,140 300,60
+layer tickets t .9
+round 0
+poly 4,0 50,0 46,20 6,20
+layer ticket2 t .92
+round 0
+poly 64,18 92,20 88,36 62,34
+layer ticket3 t .9
+round 0
+poly 262,0 290,0 290,20 260,20
+layer pipe t 2.6
+round 2
+poly 86,52 100,52 100,142 90,142 90,100
+layer truckwall t 2.8
+round 0
+poly 14,52 98,46 118,54 286,50 286,142 14,142

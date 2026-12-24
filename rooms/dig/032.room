@@ -1,0 +1,23 @@
+# The tower at dusk
+horizon 78
+front 204
+base 0,110 100,110 180,84 320,84
+sky 136,0 320,0 320,66 200,70 180,76 136,50
+layer ledge t .93
+round 7
+poly 0,152 60,144 160,152 166,162 120,170 60,180 0,190
+layer rockR stand 146
+round 8
+poly 222,136 236,104 250,78 266,80 272,120 290,146 260,148
+layer rocksM stand 116
+round 6
+poly 90,116 130,96 160,82 176,90 180,108 220,104 220,120 170,116 120,124
+layer wallL t 1.35
+round 7
+poly 0,0 132,0 134,60 126,84 60,110 0,116
+layer tower t 3.2
+round 9
+poly 190,82 200,62 212,40 218,0 258,0 270,50 280,82
+layer needle t 3.8
+round 3
+poly 292,82 298,64 304,82

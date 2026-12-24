@@ -1,0 +1,8 @@
+# The forest, the blue rock
+horizon 45
+front 189
+base 0,100 90,100 120,96 200,96 250,94 320,100
+bands 190 169
+layer rock stand 97
+round 9
+poly 200,90 198,65 213,48 241,46 250,57 248,81 233,92

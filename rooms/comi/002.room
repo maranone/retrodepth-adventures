@@ -1,0 +1,8 @@
+# The Monkeys are listening
+wall 1.6
+layer letters t 1.0
+round 5
+around 24,24 616,24 616,350 24,350
+layer words t 1.1
+round 0
+around 90,396 540,396 540,440 90,440

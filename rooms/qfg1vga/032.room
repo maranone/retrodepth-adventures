@@ -1,0 +1,6 @@
+# The maze from above
+horizon -70
+front 189
+base 0,0 320,0
+cast 1.2
+bands all

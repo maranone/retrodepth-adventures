@@ -1,0 +1,6 @@
+# The hatch
+contour 1
+wall 1.4
+layer plate t 1.0
+round 2
+poly 0,0 320,0 320,200 0,200 0,190 244,184 244,56 72,64 72,180 244,184 0,190

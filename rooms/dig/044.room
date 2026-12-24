@@ -1,0 +1,28 @@
+# The dark tunnel
+horizon 100
+front 206
+base 0,140 300,130 504,146
+layer rockL t .95
+round 9
+poly 0,100 50,96 74,150 80,200 0,200
+layer rockM t .95
+round 10
+poly 80,200 84,110 110,94 190,90 210,130 220,150 180,150 150,166 130,190
+layer grate t 1.0
+round 5
+poly 130,170 160,150 220,150 250,170 240,200 80,200 90,180
+layer rockR t .95
+round 10
+poly 290,200 290,140 310,130 400,176 440,160 480,160 504,170 504,200
+layer hangR t 1.1
+round 5
+poly 300,60 350,54 400,76 420,110 380,90 340,80
+layer ceiling t 1.15
+round 5
+poly 80,0 504,0 504,20 420,40 340,30 280,60 240,40 160,46 140,30
+layer exit t 1.7
+round 0
+poly 432,106 440,100 456,120 464,144 438,146
+layer light t 2.2
+round 0
+poly 0,0 78,0 70,30 60,64 0,76

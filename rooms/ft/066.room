@@ -1,0 +1,45 @@
+# The painter's room, the other way
+contour 1
+horizon 88
+front 186
+base 0,166 40,156 70,148 250,150 320,164
+indoors
+layer pipe1 t .82
+round 4
+around 14,146 24,138 100,164 124,200 98,200 80,176
+layer pipe2 t .82
+round 4
+around 6,160 20,152 60,170 78,200 60,200 40,180
+layer machine t 1.02
+round 2
+poly 236,90 282,92 282,156 262,160 236,148
+layer reel t 1.05
+round 5
+around 230,0 264,0 262,60 240,70 232,40
+layer cables t .95
+round 5
+around 286,0 320,0 320,140 300,150 290,96 300,60
+layer stack stand 154
+round 4
+around 188,96 214,94 210,150 194,152
+layer wheel stand 154
+round 4
+around 170,130 188,126 194,150 176,152
+layer paper stand 158
+round 0
+around 134,74 156,74 160,146 172,156 124,158 134,146
+layer stool stand 158
+round 3
+around 88,110 116,110 110,140 120,156 88,156 98,136
+layer bag t 1.25
+round 6
+around 66,118 84,114 90,140 70,150
+layer lamp t 1.3
+round 4
+around 172,38 206,36 208,52 172,54
+layer screen t 1.5
+round 1
+poly 84,62 134,62 134,92 84,92
+layer notes t 1.45
+round 0
+around 154,52 176,52 200,72 200,90 160,92

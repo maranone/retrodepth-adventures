@@ -1,0 +1,16 @@
+# The purple lake
+horizon 90
+front 204
+base 0,120 230,120 320,128
+layer rockR t 1.0
+round 9
+poly 230,130 240,76 246,60 256,100 270,60 320,16 320,128
+layer cliffL t 1.05
+round 9
+poly 0,0 66,0 60,60 40,96 20,118 0,118
+layer vines t 1.3
+round 3
+poly 120,0 136,0 134,60 160,110 146,112 124,60
+layer rocks stand 122
+round 8
+poly 70,106 90,90 116,94 124,118 74,120

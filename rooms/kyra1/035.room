@@ -1,0 +1,12 @@
+# The wood under the cliff, the other side
+horizon 10
+front 127
+base 320,30 160,30 150,70 80,72 20,120 0,128
+bands all
+layer cliff stand 78
+round 13
+poly 163,69 142,38 112,19 112,0 0,0 0,128 31,122 60,92 81,74 110,72 140,83
+layer trees stand 58
+round 8
+poly 233,0 203,0 206,42 230,47
+poly 194,19 158,11 153,31 165,41 159,62 183,60 179,41

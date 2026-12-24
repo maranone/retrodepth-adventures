@@ -1,0 +1,8 @@
+# In the arcade
+horizon 50
+front 189
+base 0,160 40,132 90,112 124,106 196,106 240,112 290,132 320,150
+bands 169 159 148
+layer machine stand 128
+round 8
+poly 118,112 120,29 135,12 160,8 185,14 198,33 200,112

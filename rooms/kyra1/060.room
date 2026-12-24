@@ -1,0 +1,6 @@
+# The caverns, west
+horizon 30
+front 127
+base 0,108 30,100 60,92 84,70 110,58 160,50 225,56 240,66 262,84 290,96 320,92
+indoors
+bands all

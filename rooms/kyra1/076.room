@@ -1,0 +1,12 @@
+# The broken bridge
+horizon 30
+front 127
+base 0,46 80,50 170,70 240,70 300,78 320,80
+sky 12,10 36,6 26,30 14,36
+bands all
+layer bridge stand 92
+round 2
+poly 42,60 61,52 89,43 96,60 170,82 204,79 160,94 102,79 100,97 80,109 66,97 62,70
+layer ledge stand 60
+round 4
+poly 0,40 41,38 67,53 62,69 30,66 0,60

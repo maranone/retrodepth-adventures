@@ -1,0 +1,25 @@
+# The cave behind the temple
+horizon 40
+front 128
+base 0,120 40,112 130,96 340,90 480,96 560,96 640,110
+layer rimL t 1.0
+round 8
+mask 0,0 40,0 40,128 0,128
+layer rocksF t 1.0
+round 7
+mask 160,100 330,100 330,128 160,128
+layer rockR t 1.02
+round 10
+mask 384,40 546,40 546,128 384,128
+layer rimR t 1.02
+round 8
+mask 570,0 640,0 640,128 570,128
+layer rootsA t 1.35
+round 6
+poly 90,24 130,20 170,24 200,16 240,40 270,70 276,100 262,100 250,60 230,40 230,92 220,92 200,40 196,94 160,98 134,98 120,60
+layer sun t 2.6
+round 0
+poly 34,82 36,46 60,28 90,20 104,40 120,60 126,88 100,96 40,100
+layer tunR t 2.4
+round 0
+poly 562,80 562,36 576,32 600,54 584,80

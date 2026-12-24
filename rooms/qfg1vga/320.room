@@ -1,0 +1,12 @@
+# The town, the dry goods store
+horizon 65
+front 189
+base 0,142 60,126 130,140 190,150 240,130 320,130
+sky 248,4 320,0 320,28 264,28 250,20
+layer trough stand 178
+round 3
+poly 204,143 219,130 312,134 318,160 314,181 204,174
+layer barrel stand 168
+round 8
+poly 173,138 197,133 202,144 200,170 176,170
+bands 148 155 190

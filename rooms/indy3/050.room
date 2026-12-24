@@ -1,0 +1,22 @@
+# Catacombs: the wall of skulls
+horizon 34
+front 128
+base 0,120 50,88 120,72 180,72 250,86 320,100
+layer slab stand 128
+round 4
+poly 180,128 200,80 250,86 310,96 310,128
+layer rock stand 94
+round 6
+poly 160,92 160,82 174,82 180,92
+layer dark1 t 3
+round 0
+poly 116,74 116,44 128,36 144,38 152,52 154,82 130,78
+layer dark2 t 2.6
+round 0
+poly 62,88 62,54 72,44 86,50 90,70 90,82
+layer archL t 1.1
+round 5
+poly 18,120 18,74 30,64 42,70 46,100 44,120
+layer yellow t 1.9
+round 0
+poly 162,68 166,30 210,20 230,40 250,80 200,74

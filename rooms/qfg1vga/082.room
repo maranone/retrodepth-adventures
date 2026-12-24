@@ -1,0 +1,7 @@
+# The waterfall and the hermit's cave
+horizon 90
+front 189
+base 0,160 100,150 200,148 230,150 320,160
+layer rocks stand 180
+round 7
+mask 90,150 210,150 210,190 90,190

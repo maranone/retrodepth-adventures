@@ -161,7 +161,8 @@ c = vec4(skyAt(q, a, len / length(d)), 1.0); return;
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, s.w, s.h, 0, GL_RGB, GL_UNSIGNED_BYTE, rgb.data()); glGenerateMipmap(GL_TEXTURE_2D);
     };
-    put(atex_, pic); for (auto &m : s.fixed) if (m.kind == Mesh::Sky) put(asky_, m.tex);
+    if (s.file.local.empty()) { put(atex_, pic); for (auto &m : s.fixed) if (m.kind == Mesh::Sky) put(asky_, m.tex); }
+    else { put(atex_, surroundings(s, pic)); for (auto &m : s.fixed) if (m.kind == Mesh::Sky) put(asky_, surroundings(s, m.tex)); }
 }
 void Renderer::drawAround(const Mat4 &vp, const float cam[3]) {
     if (!aprog_ || ap_.bend <= 0) return;

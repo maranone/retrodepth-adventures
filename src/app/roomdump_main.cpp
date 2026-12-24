@@ -44,7 +44,7 @@ int main(int argc, char **argv) {
     while (host.running() && !late()) {
         auto n = host.room();
         if (n && !jumped && n->frame >= (o.saveSlot >= 0 ? 3u : 1u)) { host.jumpToRoom(room); jumped = true; }
-        else if (n && (play || n->room == room)) { if (!from) from = n->frame; s = n; if (n->frame >= from + frames) break; }
+        else if (n && (play || n->in(room))) { if (!from) from = n->frame; s = n; if (n->frame >= from + frames) break; }
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
     const char *why = !s ? (host.running() ? "timeout" : "engine-stopped") : "ok";
@@ -63,12 +63,13 @@ int main(int argc, char **argv) {
         const std::size_t v = (std::size_t)y * s->viewW + x, d = (std::size_t)y * s->w + x + s->camLeft;
         diff[v] = 0xFF000000u;
         if (!s->text.empty() && s->text[v] != 0xFD) { ++text; continue; }
-        if (shadow[d] || covered(*s, x, y)) continue;
+        if (shadow[d] || covered(*s, x, y + s->viewTop)) continue;
         if (comp[d] != s->native[v]) { ++wrong; diff[v] = 0xFF0000FFu; if (comp[d] == s->picture[d]) ++bg; }
     }
     int smin = 255, smax = 0; for (auto &b : s->boxes) if (!(b.flags & 0x80)) for (int k : b.scale) { smin = std::min(smin, k); smax = std::max(smax, k); }
+    if (!s->maskStand.empty()) std::printf("PICTURE %d stands %s\n", s->room, [&] { std::string t; for (int r : s->maskStand) t += std::to_string(r) + " "; return t; }().c_str());
     std::printf("ROOM %d %dx%d hash=%016llx boxes=%zu slots=%zu scale=%d..%d planes=%zu objects=%zu actors=%zu light=%d cam=%d shadow=%d text=%d wrong=%d\n",
-        s->room, s->w, s->h, (unsigned long long)s->roomHash, s->boxes.size(), s->slots.size(), smin, smax, s->masks.size(), s->objects.size(), s->actors.size(), s->lightsOn, s->camLeft,
+        room, s->w, s->h, (unsigned long long)s->roomHash, s->boxes.size(), s->slots.size(), smin, smax, s->masks.size(), s->objects.size(), s->actors.size(), s->lightsOn, s->camLeft,
         (int)std::count(shadow.begin(), shadow.end(), 1), text, wrong);
     std::fflush(stdout);
 
@@ -76,6 +77,7 @@ int main(int argc, char **argv) {
     save(base + "_picture.png", toRgba(*s, comp), s->w, s->h);
     save(base + "_native.png", toRgba(*s, s->native), s->viewW, s->h);
     if (wrong) save(base + "_wrong.png", diff, s->viewW, s->h);
+    if (!s->maskStand.empty()) { std::vector<std::uint8_t> z(s->picture.size()); for (std::size_t k = 0; k < s->masks.size(); ++k) for (std::size_t i = 0; i < z.size(); ++i) if (s->masks[k][i]) z[i] = (std::uint8_t)std::clamp(s->maskStand[k], 1, 255); stbi_write_png((base + "_prio.png").c_str(), s->w, s->h, 1, z.data(), s->w); }    // where the things stand, by the game's own priorities
     Rgba ov = toRgba(*s, comp);
     static const std::uint32_t tint[4] = {0xFF4040FF, 0xFF40FF40, 0xFFFF8040, 0xFF40FFFF};
     for (std::size_t z = 0; z < s->masks.size(); ++z) for (std::size_t i = 0; i < ov.size(); ++i)

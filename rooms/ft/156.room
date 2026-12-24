@@ -1,0 +1,18 @@
+# Ripburger and the back of a jacket
+contour 1
+wall 1.9
+layer fist t .88
+round 8
+poly 36,176 48,164 70,158 84,166 86,178 60,188 44,190
+layer face t 1.0
+round 9
+poly 72,42 76,12 92,8 112,10 116,40 120,72 110,86 88,86 74,78
+layer jacketL t .97
+round 12
+poly 0,200 10,130 14,90 40,80 70,78 90,104 122,106 128,76 140,84 142,200
+layer jacketR t 1.0
+round 12
+poly 134,80 150,70 200,56 250,44 320,46 320,200 140,200 128,130
+layer arm t 1.05
+round 6
+poly 200,6 212,12 222,34 280,38 280,46 220,58 208,54

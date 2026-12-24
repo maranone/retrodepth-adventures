@@ -1,0 +1,7 @@
+# The ship in the sky
+horizon 100
+front 189
+wall 3
+layer ship t 1.2
+round 16
+around 0,0 320,0 320,190 0,190

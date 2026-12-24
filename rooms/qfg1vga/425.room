@@ -1,0 +1,11 @@
+# A fight in the cave
+horizon 40
+front 189
+base 0,84 320,64
+layer boards t .8
+round 0
+poly 6,1 92,1 92,56 6,56
+poly 227,1 314,1 314,34 227,34
+layer rock t .95
+round 10
+mask 130,115 280,115 280,190 130,190

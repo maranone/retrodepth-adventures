@@ -1,0 +1,11 @@
+# In the laboratory of the wizard
+horizon 60
+front 166
+base 0,98 90,90 150,92 240,96 320,100
+layer cabinet stand 140
+round 2
+poly 0,83 63,90 52,142 0,153
+bands all
+layer table stand 108
+round 3
+poly 94,60 150,58 240,68 302,74 302,86 274,91 294,109 269,115 254,92 213,94 217,101 199,109 193,94 141,88 129,95 122,86 94,74

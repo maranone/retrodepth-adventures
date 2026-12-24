@@ -1,0 +1,29 @@
+# The tower with the ladder
+contour 1
+horizon 250
+front 388
+base 0,284 60,286 190,332 260,350 320,346
+sky 0,0 120,0 116,40 150,70 190,100 210,140 200,200 180,240 100,240 0,232
+layer strut t 1.1
+round 4
+around 230,0 320,0 320,60 260,70 226,40
+layer ladder t 1.12
+round 3
+poly 212,78 230,70 246,76 246,100 224,340 212,342 220,220 206,230 200,240
+layer rungs t 1.14
+round 1
+poly 246,100 270,80 280,90 270,340 226,336
+layer pipeR stand 352
+round 6
+poly 262,50 280,50 278,240 280,350 258,350 266,200
+layer pipes t 1.2
+round 5
+around 282,60 320,50 320,340 290,330 284,200
+layer tower t 1.35
+round 3
+around 156,230 170,190 200,100 220,90 224,240 200,330 184,330 196,260
+layer rock stand 282
+round 6
+around 32,270 46,230 60,230 70,260 80,284
+layer lamp stand 260
+around 78,216 96,216 88,244 80,244

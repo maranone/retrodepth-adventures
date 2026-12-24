@@ -1,0 +1,9 @@
+# Ulence Flats, the desert
+horizon 72
+front 189
+base 0,88 320,88
+sky 0,0 320,0 320,82 300,64 270,64 240,64 186,54 140,60 104,68 86,62 30,72 0,74
+bands all
+layer post stand 114
+round 6
+poly 175,66 194,66 198,90 198,117 178,117 178,88

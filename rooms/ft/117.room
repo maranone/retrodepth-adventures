@@ -1,0 +1,12 @@
+# The vulture's rock over the desert
+contour 1
+horizon 18
+front 200
+base 0,28 320,28
+sky 0,0 320,0 320,16 0,14
+layer rock t .82
+round 14
+poly 104,200 112,184 140,150 172,140 176,118 210,108 250,102 290,104 320,110 320,200
+layer rock2 t .86
+round 10
+poly 0,178 24,174 64,176 74,190 74,200 0,200

@@ -1,0 +1,8 @@
+# Ruins from above, the beams
+horizon -70
+front 189
+base 0,0 320,0
+cast 1.2
+layer beams t 1
+round 0
+mask 0,0 320,0 320,190 0,190

@@ -1,0 +1,6 @@
+# Into the sunset
+wall 6
+cast 1.2
+layer land t 1.6
+round 4
+poly 0,162 60,156 160,160 230,152 280,154 300,144 320,148 320,200 0,200

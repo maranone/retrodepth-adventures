@@ -1,0 +1,8 @@
+# The hut of Zanthia
+horizon 40
+front 127
+base 0,80 100,84 160,92 200,96 320,100
+bands all
+layer hut stand 100
+round 7
+poly 119,60 138,18 169,4 230,0 302,18 302,102 200,100 145,92 128,84

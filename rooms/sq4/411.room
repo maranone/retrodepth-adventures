@@ -1,0 +1,8 @@
+# Under the glass of the dome, right
+horizon 100
+front 189
+wall 3
+cast 1.2
+layer ring t 1.5
+round 2
+poly 0,158 120,158 240,164 320,174 320,190 0,190

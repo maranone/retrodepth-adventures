@@ -1,0 +1,18 @@
+# The cliff with the ladder
+horizon 104
+front 204
+wall 3.4
+cast 1.0
+sky 0,0 56,0 50,60 30,90 0,96
+layer front t .95
+round 7
+poly 26,200 60,170 40,120 80,140 130,146 160,160 150,200
+layer steps t 1.0
+round 5
+poly 150,160 210,110 270,84 320,90 320,200 150,200
+layer cliff t 1.2
+round 8
+poly 60,100 130,100 140,30 170,0 320,0 320,90 270,86 210,112 160,160 60,140
+layer stack t 2
+round 7
+poly 36,110 50,60 60,0 90,0 100,70 90,80 70,110

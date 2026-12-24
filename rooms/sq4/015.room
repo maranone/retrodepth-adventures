@@ -1,0 +1,17 @@
+# In front of the bar
+horizon 80
+front 189
+base 0,140 100,138 230,138 320,140
+sky 0,0 60,0 60,40 80,46 120,40 150,32 180,32 210,42 240,46 280,60 282,50 266,40 262,24 230,46 230,0
+layer plants stand 189
+round 8
+mask 225,0 320,0 320,190 225,190
+layer ship stand 160
+round 9
+mask 0,68 86,68 86,190 0,190
+layer door stand 150
+round 5
+poly 114,137 116,107 131,90 189,90 204,107 208,137 215,154 107,154
+layer tower t 1.75
+round 6
+poly 57,50 60,17 67,7 82,17 82,50

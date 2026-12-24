@@ -7,7 +7,13 @@ Put your games into the "roms" folder (see the note in there), start either prog
 Both share the same games and saves. Quitting a game brings you back to the menu.
 
 GAMES   Day of the Tentacle, The Secret of Monkey Island, Monkey Island 2,
-        Indiana Jones and the Fate of Atlantis, Sam & Max Hit the Road.
+        Indiana Jones and the Fate of Atlantis, Sam & Max Hit the Road, Full Throttle, The Dig,
+        The Curse of Monkey Island, Loom (CD version for DOS),
+        Indiana Jones and the Last Crusade (DOS, 256 or 16 colours), Maniac Mansion (DOS, enhanced version),
+        King's Quest VI (DOS or Windows), Space Quest IV (DOS, 256 colours),
+        Quest for Glory 1 (DOS, the 256 colour version),
+        Gobliiins and Gobliins 2 (DOS, CD or 256 colour version),
+        The Legend of Kyrandia (the first one; DOS, CD or floppy version).
 
         Green card: 3D, made by hand. Yellow: runs on a flat screen, no depth yet. Red: files missing or not supported.
 
@@ -24,7 +30,7 @@ VR
   B / A            move forwards / backwards along the laser
   Left stick       move sideways, up, down          (both sticks only react when pushed all the way)
   Right stick      turn, tilt
-  Trigger          in a cutscene: skip it (no other button does, so you can move, turn and resize)
+  Y, tapped        in a cutscene or film: skip it (no other button does, so you can point, move, turn and resize)
   X, tapped        skip a line of speech (not in cutscenes)
   Y / X, held      the world gets bigger / smaller. It stops at life-size (green mark) and at the normal size
                    (blue mark); press again to go on. It is remembered.
@@ -44,6 +50,70 @@ SAM & MAX has no list of verbs: the picture at the pointer says what a click doe
                    The box (last picture) holds what you carry. A press beside the open box closes it.
   Desktop          right mouse button: next picture. Keys 1 walk, 2 look, 3 pick up, 4 talk, 5 use, 6 what you hold, 7 Max,
                    8 open or close the box (or click on it in the corner)
+
+FULL THROTTLE has a badge with four actions: hold the trigger (or the left mouse button) on a thing, move to the fist, the boot, the eyes or
+  the mouth, and let go.
+  VR               grip: the skull with your things; grip or trigger beside it closes it. Films: tap Y to skip them.
+                   Fights and rides: point where to steer or strike, trigger to strike.
+  Desktop          right mouse button or 5: the skull. Keys on what the pointer is on: 1 fist, 2 boot, 3 eyes, 4 mouth
+  The filmed scenes and the fights are the original films on a big screen; the rooms are 3D.
+
+THE DIG needs no choice of action: a click does what makes sense with the thing or the person.
+  VR               trigger: do it; grip, or the picture below the room: your things. Take one and point away from the box: the box closes
+                   and the thing stays in your hand. A press beside the box closes it, the grip puts the thing back.
+                   Talking: choose a picture from the row; a press beside it ends the talk.
+  Desktop          left mouse button: do it; right mouse button or 8: your things
+
+THE CURSE OF MONKEY ISLAND has a coin with three actions: hold the trigger (or the left mouse button) on a thing, move to the hand, the
+  skull (look) or the parrot (talk), and let go.
+  VR               grip: the chest with your things; grip or trigger beside it closes it. Take a thing and point away from the chest:
+                   it closes and the thing stays in your hand. Answers: point at a line and pull the trigger.
+  Desktop          right mouse button or 4: the chest. Keys on what the pointer is on: 1 look, 2 hand, 3 talk
+
+LOOM has no verbs and no inventory, only the distaff and its threads: a thing you choose appears beside them, four notes are a draft.
+  VR               trigger on a thing: choose it; grip on it: use it (or pull the trigger on its picture beside the distaff).
+                   Trigger on a thread of the distaff: play its note. Write down the drafts you hear.
+  Desktop          left mouse button: choose; right mouse button: use. Notes: click on the threads, or keys 1 to 8.
+                   F9 switches the texts on and off.
+
+THE LAST CRUSADE has the list of verbs, and some fist fights.
+  VR               hold the trigger on a thing: wheel of verbs; grip: look at it. To use one thing on another: choose "Use", then point at the
+                   second thing and pull the trigger.
+                   Fist fights: point at the other one's head, belly or legs. Trigger: punch there; grip: block there. A pull of the
+                   trigger behind Indy: a step back. The biplane: hold the trigger and it flies to where you point.
+  Desktop          left mouse button: click a verb, then the thing twice; right mouse button: look at it.
+                   Fist fights: left mouse button punches, right blocks, at the height you point at; or keys 1 to 9 as on the number pad.
+                   The biplane: hold the left mouse button, or keys 1 to 9.
+  The 16 colour version asks a question from its printed manual at the start. The answer is in your manual, not in this program.
+
+MANIAC MANSION is also hidden in Day of the Tentacle: its MANIAC folder is found by itself. Choose two kids and START, then play with the list of verbs.
+  VR               hold the trigger on a thing: wheel of verbs; grip: what fits the thing (open, close, pick up, read, use ...).
+                   "New kid" shows the three names on the panel; choose one.
+                   To use one thing on another: choose "Use", then pull the trigger on the first and on the second.
+  Desktop          left mouse button: click a verb, then the thing twice; right mouse button: what fits the thing.
+
+KING'S QUEST VI, SPACE QUEST IV and QUEST FOR GLORY 1 have a row of actions: walk, look, use, talk, the thing you hold, your things (the bag). Space Quest IV adds smell and taste, Quest for Glory a menu for running, sneaking and resting, and one for spells once you know some. Its hero needs no name: without a keyboard, click start.
+  VR               a pull of the trigger does the action chosen in the row; hold it on a thing for the wheel. Grip: next action.
+                   Messages stand in the room as boards; the trigger closes them. In the box of your things choose the hand or the arrow
+                   first, then the thing; OK, or a press beside the box, closes it.
+  Desktop          left mouse button: do it; right mouse button: next action. Keys 1 walk, 2 look, 4 talk, 5 use, 6 what you hold, 8 your things;
+                   Space Quest IV: 3 smell, 7 taste; Quest for Glory: 3 run, sneak, rest, 7 spells
+  King's Quest VI: the first and last scenes are films on a big screen.
+
+GOBLIIINS and GOBLIINS 2 have no verbs: a click sends the goblin there, or lets him do what he can do with the thing.
+  VR               trigger: do it; grip: the other mouse button (Gobliins 2: your things; again, or a click beside them, closes them).
+                   Another goblin: point at him and pull the trigger.
+                   Gobliins 2: point at the upper edge of the picture for its row of commands (first picture: save, load).
+                   A saved game gets the date and time as its name; pull the trigger to accept it.
+  Desktop          left mouse button: do it; right mouse button: the same as the grip
+  Gobliiins cannot save: it gives you a word for every level. "Continue" in our menu starts the last level you reached again.
+  CDs with several languages: the one of Windows is used, or English. For another one put an empty file called spanish.txt, english.txt,
+  french.txt, german.txt or italian.txt into the game's folder.
+
+THE LEGEND OF KYRANDIA has no verbs either: a click does what can be done with the thing, or picks it up. Click again to use, give or drop it.
+  VR               trigger: do it. Your things, the amulet and OPTIONS (save, load) are on the panel below the room.
+                   A saved game gets the date and time as its name.
+  Desktop          left mouse button: do it
 
 SOUND   Speech comes from whoever is speaking: turn your head or go closer. Best with headphones.
         (The CD version of Monkey Island 1 has no speech.)

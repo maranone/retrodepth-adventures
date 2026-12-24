@@ -1,0 +1,33 @@
+# The workshop of glass
+horizon 54
+front 144
+plain 0,0 320,0 320,144 0,144
+sky 280,10 320,10 320,60 230,56 200,40 240,20
+base 0,110 50,108 100,120 140,106 200,86 240,84 320,100
+layer pillarL t 1.0
+round 5
+poly 0,0 30,0 40,60 50,120 36,126 28,100 20,70 0,60
+layer block t 1.15
+round 7
+poly 0,66 14,68 26,84 32,122 0,122
+layer slingStand stand 124
+round 7
+poly 268,96 272,90 280,96 292,94 300,100 298,120 288,126 270,122
+layer sling t 1.12
+round 2
+poly 274,72 278,82 284,72 288,76 282,92 278,92 272,76
+layer tableR t 1.25
+round 3
+poly 240,92 244,66 320,66 320,92
+layer arch stand 122
+round 6
+poly 76,120 78,78 88,62 110,56 126,64 136,76 136,84 116,72 104,86 104,120
+layer tower stand 112
+round 3
+poly 134,86 144,36 158,8 170,36 172,110 162,110 158,86
+layer steps stand 118
+round 2
+poly 168,112 196,86 208,86 182,118
+layer obeliskB t 2.6
+round 4
+poly 184,70 190,38 200,34 208,70

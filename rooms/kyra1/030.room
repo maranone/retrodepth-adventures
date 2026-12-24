@@ -1,0 +1,10 @@
+# The scales over the abyss
+horizon 24
+front 127
+base 0,70 100,60 160,64 320,72
+indoors
+bands all
+layer scales t 1.8
+round 3
+poly 175,64 188,39 185,8 194,8 196,39 211,61 201,69
+poly 210,22 223,17 234,28 223,37 210,34

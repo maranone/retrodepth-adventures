@@ -1,0 +1,10 @@
+# The mound, the entrance
+horizon 30
+front 123
+base 0,96 30,92 60,84 130,86 160,96 240,102 320,110
+indoors
+bands all
+layer torch stand 98
+round 3
+poly 26,42 38,42 36,100 26,100
+poly 170,42 182,42 182,100 172,100

@@ -1,0 +1,7 @@
+# Roar
+horizon 100
+front 189
+wall 1.6
+layer letters t 1
+round 3
+around 0,0 320,0 320,190 0,190

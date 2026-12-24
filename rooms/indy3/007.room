@@ -1,0 +1,51 @@
+# Henry's house, turned upside down
+horizon 50
+front 128
+plain 52,0 300,0 300,60 236,60 236,128 146,128 146,60 52,60
+base 0,112 80,108 110,104 290,104 304,118 320,118 330,110 440,108 480,118
+layer tableL stand 124
+round 5
+mask 0,96 50,96 50,128 0,128
+poly 0,110 4,78 24,72 26,100 46,106 46,122 0,124
+layer chair stand 126
+round 5
+mask 88,88 144,88 144,128 88,128
+layer bed stand 126
+round 5
+mask 340,86 446,86 446,128 340,128
+layer bedB stand 116
+round 4
+poly 440,96 444,80 456,76 466,84 470,120 440,122
+layer wallR t 1.0
+round 2
+poly 296,30 310,40 312,128 306,128 294,116
+poly 304,0 322,0 322,128 312,128 312,44
+layer plantR stand 104
+round 5
+poly 218,60 228,48 240,56 242,86 236,104 222,104 224,82
+layer shelfF t 1.5
+round 5
+poly 246,72 252,40 296,46 290,82 270,80
+layer shelfR t 1.55
+round 3
+poly 238,102 238,78 296,84 296,104
+layer desk t 1.65
+round 3
+poly 148,106 148,84 176,76 200,78 216,84 216,106
+layer shelfL t 1.5
+round 3
+poly 70,104 70,50 108,54 108,104
+layer doorO t 1.4
+round 3
+poly 40,112 42,60 72,58 72,72 64,114
+layer cupboard t 1.45
+round 3
+poly 320,96 320,46 340,52 340,78 348,82 348,104 320,108
+layer winA t 5
+round 0
+poly 162,68 162,46 200,46 200,68
+poly 358,90 358,48 392,48 392,90
+poly 402,88 402,46 432,46 432,86
+layer kitchen t 2.6
+round 0
+poly 112,104 112,48 146,48 146,86 146,104

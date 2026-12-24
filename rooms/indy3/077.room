@@ -1,0 +1,20 @@
+# The bushes at the grandstand
+horizon 46
+front 128
+open
+base 0,60 60,52 200,48 280,56 360,60 480,40
+layer bushF t 1.0
+round 6
+mask 0,0 166,0 166,128 0,128
+layer bushM t 1.02
+round 7
+mask 186,10 380,10 380,128 186,128
+layer bike stand 110
+round 6
+mask 380,64 460,64 460,114 380,114
+layer bushC t 1.6
+round 5
+poly 362,76 364,50 380,42 400,50 426,42 428,70 400,78
+layer drapes t 2.4
+round 3
+poly 0,50 0,0 480,0 480,44 430,50 270,56 200,48 60,50

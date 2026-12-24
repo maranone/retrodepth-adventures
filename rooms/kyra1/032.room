@@ -1,0 +1,14 @@
+# The wood above the cliff
+horizon 0
+front 127
+base 0,20 320,20
+open
+bands all
+layer edge stand 128
+round 7
+poly 0,83 40,86 60,84 92,87 62,112 51,128 0,128
+poly 188,108 229,92 270,88 320,83 320,128 188,128
+layer trees stand 44
+round 7
+poly 58,18 93,14 83,39 92,49 58,53
+poly 181,0 211,0 208,32 186,35

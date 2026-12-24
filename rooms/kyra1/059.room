@@ -1,0 +1,6 @@
+# The caverns, east
+horizon 30
+front 127
+base 0,92 30,96 58,84 80,66 95,56 160,50 210,58 236,70 260,92 290,100 320,108
+indoors
+bands all

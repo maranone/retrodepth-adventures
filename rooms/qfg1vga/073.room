@@ -1,0 +1,5 @@
+# The wall with the door knocker
+horizon 40
+front 189
+base 0,110 56,110 60,108 110,106 140,118 320,108
+bands 190 150 143 131 140 123

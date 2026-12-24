@@ -1,0 +1,13 @@
+# The dunes
+horizon 40
+front 206
+base 0,56 36,54 140,76 320,76
+layer thornR stand 126
+round 5
+poly 160,124 190,104 200,60 206,62 220,96 236,66 246,64 234,96 276,112 220,128
+layer thornL stand 104
+round 5
+poly 54,104 90,84 110,70 114,74 106,90 140,100 100,106
+layer thorn0 stand 122
+round 4
+poly 0,74 24,74 10,88 40,100 74,112 40,120 0,114

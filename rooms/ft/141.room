@@ -1,0 +1,22 @@
+# The cockpit of the truck
+contour 1
+wall 6
+tunnel 160,82 210
+sky 0,46 80,46 100,100 0,108
+sky 112,48 208,48 198,82 122,82
+sky 220,48 320,46 320,84 214,84
+layer pedals t .84
+round 5
+poly 100,160 130,146 190,146 224,160 236,200 88,200
+layer dash slant 160,120 1.05 160,190 .86
+round 3
+poly 0,112 104,106 124,106 212,106 320,116 320,200 0,200
+layer top slant 160,0 .9 160,46 1.1
+round 2
+poly 0,0 320,0 320,46 218,46 214,44 104,44 84,46 0,46
+layer pillarL t 1.0
+round 3
+poly 80,44 114,44 124,106 104,108
+layer pillarR t 1.0
+round 3
+poly 208,44 228,44 214,106 198,106

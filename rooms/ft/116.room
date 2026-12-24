@@ -1,0 +1,29 @@
+# The backyard with the dumpster, at night
+contour 1
+horizon 24
+front 165
+base 0,90 165,92 242,92 290,84 320,102
+layer boxes t .84
+round 3
+around 0,134 28,136 60,150 88,150 112,162 188,174 180,200 0,200
+layer grass t .86
+round 8
+around 236,192 262,172 320,162 320,200 236,200
+layer pallet stand 152
+round 2
+poly 5,108 66,108 68,140 60,150 5,151
+layer bush2 stand 148
+round 8
+around 68,138 80,134 86,150 72,152
+layer stump stand 111
+round 8
+around 286,110 298,90 304,60 312,62 320,108
+layer bush stand 112
+round 8
+around 158,94 180,90 192,102 188,112 160,112
+layer dumpster stand 130
+round 4
+poly 0,37 70,36 132,34 163,46 166,60 163,96 157,108 158,126 80,134 60,130 0,108
+layer pile stand 97
+round 1
+poly 241,2 278,2 278,84 262,86 262,90 242,94

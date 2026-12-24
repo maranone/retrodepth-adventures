@@ -1,0 +1,28 @@
+# The pantry
+horizon 210
+front 486
+base 0,330 80,330 200,340 280,300 380,310 470,330 500,340 640,330
+layer front t .9
+round 9
+mask 0,240 640,240 640,480 0,480
+layer cheese stand 330
+round 18
+poly 76,170 120,130 190,120 240,140 276,200 280,270 240,310 180,320 120,300 80,250
+layer safe stand 350
+round 5
+poly 474,250 480,220 540,110 610,110 620,140 600,250 500,340 460,338
+layer door stand 326
+round 3
+poly 390,130 490,80 480,130 450,320 384,300
+layer hall t 3.4
+round 0
+poly 280,130 330,100 380,110 384,300 280,300
+layer window t 2.9
+round 2
+poly 300,90 310,50 340,38 380,50 396,90
+layer barrels t 1.9
+round 10
+poly 60,0 380,0 370,60 300,80 130,80 80,60
+layer flag t 1.6
+round 5
+poly 0,60 40,70 100,140 80,160 0,120

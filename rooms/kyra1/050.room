@@ -1,0 +1,10 @@
+# The lagoon
+horizon 20
+front 127
+base 0,84 60,84 130,82 270,82 320,80
+sky 126,0 230,0 236,14 214,26 150,28 126,18
+contour 2
+bands all
+layer boat stand 98
+round 3
+poly 135,80 266,81 251,94 200,100 160,98 138,92

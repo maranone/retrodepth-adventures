@@ -1,0 +1,11 @@
+# The bench of the wise tree
+horizon 16
+front 127
+base 0,40 110,60 240,60 320,46
+bands all
+layer bench stand 102
+round 2
+poly 135,74 192,74 197,102 138,104
+layer bath stand 127
+round 5
+poly 25,100 68,100 68,112 55,116 61,128 37,128 41,116 28,112

@@ -5,6 +5,18 @@ Put each game's folder in here, unpacked (not as a zip), for example:
   roms\Monkey Island 2\MONKEY2.000, MONKEY2.001, MONSTER.SOU
   roms\Fate of Atlantis\ATLANTIS.000, ATLANTIS.001, MONSTER.SOU (or .SO3, .SOF, .SOG)
   roms\Sam and Max\SAMNMAX.000, SAMNMAX.001, MONSTER.SOU
+  roms\Full Throttle\FT.LA0, FT.LA1, MONSTER.SOU, and its DATA and VIDEO folders
+  roms\The Dig\DIG.LA0, DIG.LA1, DIGMUSIC.BUN, DIGVOICE.BUN, LANGUAGE.BND (translations), and its VIDEO folder
+  roms\Curse of Monkey Island\COMI.LA0, COMI.LA1, COMI.LA2, and its RESOURCE folder
+  roms\Loom\000.LFL, 901.LFL ... 904.LFL, DISK01.LEC, Track1 (the CD version for DOS; all voices and music are in that track)
+  roms\The Last Crusade\00.LFL, 01.LFL ... 99.LFL (the DOS versions; the FM-Towns version runs on a flat screen)
+  roms\Maniac Mansion\00.LFL ... 53.LFL (the enhanced version for DOS, also in the MANIAC folder of Day of the Tentacle; others run on a flat screen)
+  roms\King's Quest VI\RESOURCE.MAP, RESOURCE.000, RESOURCE.AUD (voices), and everything else in its folder
+  roms\Space Quest IV\RESOURCE.MAP, RESOURCE.000 ..., and everything else in its folder (the 16 colour version runs on a flat screen)
+  roms\Quest for Glory 1\RESOURCE.MAP, RESOURCE.000, and everything else in its folder (the 256 colour version)
+  roms\Gobliiins\INTRO.STK, Track1 (the CD version; or the 256 colour floppy version with all its files)
+  roms\Gobliins 2\INTRO.STK, Track1 (the same)
+  roms\Kyrandia\GEMCUT.PAK, STARTUP.PAK, CHAPTER1.VRM (voices), and everything else in its folder (or the floppy version: DAT.PAK, GEMCUT.EMC ...)
 
 Any language works. Several versions of a game can sit side by side.
 Voices and music may be in the original format, FLAC, OGG or MP3.

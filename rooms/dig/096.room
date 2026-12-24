@@ -1,0 +1,12 @@
+# The brown wall
+wall 1.4
+cast 1.0
+layer edge t 1.0
+round 6
+poly 0,60 14,80 24,120 60,150 130,200 0,200
+layer top t 1.1
+round 4
+poly 0,0 80,0 40,30 10,64 0,60
+layer right t 1.1
+round 4
+poly 280,0 320,0 320,70 300,30

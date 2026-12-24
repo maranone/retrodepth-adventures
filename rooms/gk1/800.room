@@ -1,0 +1,17 @@
+# The snake mound corridor
+horizon 40
+front 105
+base 40,100 60,90 84,80 210,80 236,90 280,104
+indoors
+bands all
+layer stone t 1.45
+round 5
+poly 107,34 140,30 182,34 185,58 160,58 110,60
+layer posts stand 82
+round 2
+poly 116,8 126,8 126,84 116,84
+poly 170,8 180,8 180,84 170,84
+layer lamps stand 82
+round 4
+poly 85,26 103,26 100,42 98,84 88,84 88,42
+poly 193,26 213,26 208,42 208,84 198,84 198,42

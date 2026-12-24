@@ -1,0 +1,29 @@
+# The rocky slope by the pipes
+contour 1
+horizon 54
+front 184
+base 0,112 60,104 110,120 220,130 320,138
+layer tent stand 178
+round 12
+around 98,160 110,140 130,122 148,116 166,122 184,142 192,178 168,188 130,184 104,172
+layer planks stand 170
+round 2
+around 186,160 206,152 220,162 206,170
+layer pipeR t 1.6
+round 8
+around 196,24 220,14 234,40 246,80 222,84 210,60 196,44
+layer pipeL t 1.65
+round 8
+around 104,76 116,44 134,34 142,42 132,70 126,84
+layer tank t 1.9
+round 10
+around 166,34 200,30 204,76 166,76
+layer lights t 2.2
+round 4
+around 6,10 52,10 56,70 28,84 6,70
+layer mast t 1.45
+round 1
+poly 140,0 146,0 146,84 140,84
+layer mast2 t 1.45
+round 1
+poly 64,0 68,0 68,96 64,96

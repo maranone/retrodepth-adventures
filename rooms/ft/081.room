@@ -1,0 +1,12 @@
+# The jacket
+contour 1
+wall 1.1
+layer tag t .97
+round 2
+poly 14,38 30,0 50,0 36,46
+layer buttons t 1.0
+round 4
+poly 126,10 142,10 142,26 126,26
+layer button2 t 1.0
+round 4
+poly 102,80 118,80 118,96 102,96

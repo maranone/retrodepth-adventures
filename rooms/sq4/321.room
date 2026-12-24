@@ -1,0 +1,8 @@
+# The submarine
+horizon 100
+front 189
+wall 3
+sky 0,0 320,0 320,190 0,190
+layer ship t 1.1
+round 14
+around 50,36 260,36 260,112 300,146 262,176 236,130 150,130 118,166 74,144 56,120

@@ -1,0 +1,46 @@
+# The temple hall with the lions
+horizon 40
+front 128
+base 0,112 90,100 180,96 300,104 380,102 500,98 520,100 640,98 752,104
+layer rockL t 1.0
+round 14
+poly 0,42 30,54 40,68 52,60 66,66 80,96 90,128 0,128
+layer rocks stand 114
+round 12
+poly 176,100 182,84 200,70 230,62 260,66 280,60 310,80 310,96 290,108 260,112 240,108 230,112 200,106
+layer pillarA t 1.5
+round 8
+poly 358,0 392,0 390,104 360,104
+layer pillarB t 1.5
+round 7
+poly 488,0 516,0 516,100 490,100
+layer pillarC t 1.35
+round 7
+poly 694,0 716,0 718,100 696,100
+layer pillarD t 1.15
+round 6
+poly 726,0 752,0 752,112 728,106
+layer lionL t 1.4
+round 8
+poly 530,102 532,78 536,56 536,28 552,20 568,30 576,46 592,56 596,78 570,82 570,102
+layer lionR t 1.32
+round 8
+poly 638,102 640,78 646,56 644,28 660,18 678,28 684,44 694,56 696,102
+layer steps t 1.6
+round 2
+poly 584,100 590,78 640,78 640,100
+layer door t 2.6
+round 0
+poly 598,78 602,20 640,16 650,56 640,78
+layer column1 t 1.8
+round 6
+poly 156,90 156,16 180,16 180,94
+layer column2 t 2.2
+round 6
+poly 214,66 216,18 236,18 236,62
+layer bridge t 1.35
+round 4
+poly 24,44 120,0 150,8 100,28 26,62
+layer outside t 4
+round 0
+poly 60,90 60,50 100,24 122,20 122,84

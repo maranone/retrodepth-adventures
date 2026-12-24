@@ -1,0 +1,10 @@
+# The title
+horizon 45
+front 128
+open
+wall 5
+cast 1.0
+sky 0,0 960,0 960,128 0,128
+layer name t 1.3
+round 4
+around 326,0 720,0 720,120 326,120

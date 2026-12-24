@@ -1,0 +1,7 @@
+# The trap
+horizon 88
+front 134
+base 0,134 96,127 122,118 196,118 222,127 320,134
+layer stone t .9
+round 3
+mask 0,0 320,0 320,190 0,190

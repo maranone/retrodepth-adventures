@@ -15,6 +15,8 @@ struct ShelfGame {
     int slot = -1;                             // newest saved position, or -1
 };
 
+std::string speaks(const std::string &dir); bool manyLanguages(const std::string &dir);      // discs with several languages: which one to use
+
 class Shelf {
 public:
     Shelf(std::string romDir, std::string saveRoot);

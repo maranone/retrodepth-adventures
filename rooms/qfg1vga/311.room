@@ -1,0 +1,8 @@
+# In the guild hall
+horizon 70
+front 189
+base 0,130 60,122 140,110 200,120 320,124
+layer chandelier t 1.3
+round 3
+poly 126,49 148,39 145,0 178,0 184,39 201,49 191,65 133,58
+bands all

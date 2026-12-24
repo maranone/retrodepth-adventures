@@ -1,0 +1,9 @@
+# The bottom of the canyon
+horizon 5
+front 189
+wall 5
+sky 30,0 110,0 96,60 60,70 40,60
+layer left t 1
+round 10
+poly 0,0 36,0 38,40 28,80 32,109 47,130 36,146 0,159
+bands all

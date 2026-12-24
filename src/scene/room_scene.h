@@ -8,6 +8,7 @@
 #include "bridge/snapshot.h"
 #include <array>
 #include <string>
+#include <memory>
 #include <vector>
 
 namespace rds {
@@ -25,11 +26,17 @@ struct Mesh {
     std::vector<Vtx> v;                        // triangles
     int texW = 0, texH = 0;
     std::vector<std::uint8_t> tex;             // palette indices
+    std::vector<std::pair<int, int>> under;    // props: pixels where it goes on behind nearer ones, and the pixels of its own shown there
 };
 
+// How deep rooms are: 1 = as the room files say, less = shallower. The old games shrink their characters less than a true
+// view would, so what stands at the back is really too big when one goes there; a shallower room has less of that.
+// 1/t is mixed with 1: planes stay planes, and from home nothing changes.
+float deep(float t);
 struct Perspective {
     float eyeX = 160, horizon = 50;            // home eye: room column and row
-    float dist = 300;
+    float vanish = 50;                         // row the floor runs towards: the eye's row, or higher where the picture looks down (the floor slopes)
+    float dist = 300; int scale = 1;           /* 2: the picture has twice the dots each way */
     float frontRow = 143;                      // floor row where t = 1
     bool fromScale = false;                    // horizon calculated from the game's actor scaling
     float bend = 0;                            // > 0: the picture is bent around the viewer, this many radians per column
@@ -39,9 +46,10 @@ struct Perspective {
 
 // Hand-made description of a room (rooms/<game>/<number>.room, see docs/ROOM_FILES.md).
 struct RoomFile {
-    struct Outline { std::vector<Pt> q; bool loose = false; };   // loose: background inside the outline is peeled away
+    struct Outline { std::vector<Pt> q; bool loose = false, masked = false; };   // loose: background inside the outline is peeled away; masked: only what one of the game's masks covers
     struct Layer { std::string name; float t = 0, stand = -1; bool slant = false; int object = 0; float round = -1; Pt a, b; float ta = 1, tb = 1; std::vector<Outline> polys; std::vector<Pt> keep, drop; };
     bool present = false, hasHorizon = false, hasFront = false;
+    bool hasEye = false; float eye = 0;        // row of the eyes, if not the horizon
     float horizon = 0, front = 0, wall = 0;    // wall: fixed depth for everything above `base`; 0 = where the floor ends
     std::vector<Pt> base;
     bool tunnel = false; Pt centre; float radius = 0;
@@ -49,11 +57,14 @@ struct RoomFile {
     float titleHue = -1, titleT = 1; std::vector<Pt> title;   // lettering the game paints into the picture: its hue (degrees) and outline
     float thick = .055f;                       // of the layers
     float round = 5;                           // layers swell towards the viewer over this many pixels from their edge; 0 = flat
+    std::vector<int> bands; bool allBands = false;   // SCI: the game's own zones of priority that are things of their own, by the row they stand on
     int contour = 0;                           // layers take the drawn line around them along, at most this many pixels wide
     bool open = false;                         // no ground around the picture (roofs, masts)
     bool indoors = false;                      // the sky is only seen through windows
     float cast = 0;                            // > 0: characters are at this depth, for scenes without a floor (cutaways, views from above)
+    std::vector<std::vector<Pt>> local;        // outlines of what must not go on in the surroundings (a moon at the edge); the first corner has the colour that does
     std::vector<std::vector<Pt>> plain;        // outlines where the game's own masks are ignored (light on the floor)
+    std::vector<std::vector<Pt>> painted;      // moving pictures whose middle is inside lie on whatever is behind them (mist, glitter on water)
     std::vector<std::vector<Pt>> sky;          // outlines of sky and sea: far behind everything
     std::vector<std::string> errors;
 };
@@ -77,7 +88,13 @@ struct RoomScene {
     std::vector<Mesh> fixed;                   // background and props
     std::vector<Mesh> actors;
     std::vector<Mesh> text;                    // speech, floating in front of the room
+    // What shows behind cut-out things: at first the nearest pixels, a moment later matching pieces of the picture, searched on another
+    // thread. [0] background, [1] sky.
+    struct Behind { std::size_t key = 0, asked = 0; std::shared_ptr<const std::vector<int>> map; std::shared_ptr<struct FillJob> job; };
+    Behind behind[2];
+    std::vector<std::uint8_t> lastPalette; int steady = 0;   // the search waits until fading in is over
 };
+extern bool fillAtOnce;                        // tools: wait for that search
 
 // The room pixel seen at a 3D point (inverse of the projection from home).
 void roomPixel(const Perspective &p, const float pos[3], float &col, float &row);
@@ -99,9 +116,11 @@ Glow outline(const RoomScene &scene, const RoomSnapshot &s, int object, int acto
 
 // Pictures that lie over the room or make up a button, as solid things: one mesh each, in pixels, x right, y up, z towards the viewer,
 // seen straight on from far away. `centred`: every one around 0,0; else where they are on the screen.
-std::vector<Mesh> pieces(const std::vector<UiPiece> &l, bool centred);
+std::vector<Mesh> pieces(const std::vector<UiPiece> &l, bool centred, int screenW = 320, int screenH = 200);
 
 // Rebuilds only what changed since `prev` (may be null or another room).
 void updateScene(RoomScene &scene, const RoomSnapshot &s, const RoomSnapshot *prev, const std::string &roomDir);
 
+// The picture the surroundings are made of.
+std::vector<std::uint8_t> surroundings(const RoomScene &s, const std::vector<std::uint8_t> &picture);
 } // namespace rds

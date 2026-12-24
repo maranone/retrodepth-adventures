@@ -1,0 +1,6 @@
+# The cave of the frost giant
+horizon 40
+front 189
+base 0,118 60,112 130,98 200,98 270,120 320,120
+sky 200,0 320,0 320,42 284,50 262,42 240,42 226,36 220,16 204,4
+bands all

@@ -1,0 +1,12 @@
+# The flying lessons
+wall 1.2
+cast .96
+layer pageR t 1.0
+round 6
+poly 60,14 80,8 200,10 300,4 304,60 300,184 160,180 58,184
+layer pageL t 1.0
+round 6
+poly 0,4 40,2 58,14 58,184 30,176 0,174
+layer edges t 1.06
+round 3
+poly 0,200 0,174 60,184 160,180 304,186 302,10 310,16 310,200

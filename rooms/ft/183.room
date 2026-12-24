@@ -1,0 +1,11 @@
+# The safe's door
+contour 1
+horizon 80
+front 190
+wall 1.15
+layer frame t .86
+round 2
+poly 0,0 320,0 320,24 286,16 28,14 28,180 288,182 288,16 320,20 320,200 0,200
+layer room t 2.6
+round 0
+poly 44,26 274,26 274,166 40,166

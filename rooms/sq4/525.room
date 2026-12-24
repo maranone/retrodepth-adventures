@@ -1,0 +1,17 @@
+# The supercomputer, the crossing
+horizon 100
+front 189
+wall 3
+cast 1.25
+layer low t 1.1
+round 0
+poly 0,70 90,70 121,82 211,158 320,158 320,188 179,188 115,106 0,106
+layer left t 1.05
+round 0
+poly 0,118 57,118 95,176 80,190 49,139 0,143
+layer core t 1.4
+round 14
+poly 175,111 188,59 214,41 233,48 262,81 298,58 320,26 320,162 219,162
+layer high t 1.7
+round 0
+poly 0,20 230,24 230,46 0,46

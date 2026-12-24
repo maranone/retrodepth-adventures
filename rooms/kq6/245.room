@@ -1,0 +1,7 @@
+# The rack of the shop
+horizon 100
+front 189
+wall 1.8
+layer sheet t 1
+round 1
+poly 86,48 238,48 238,140 86,140

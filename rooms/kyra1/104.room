@@ -1,0 +1,6 @@
+# The great hall
+horizon 24
+front 127
+base 0,70 80,62 120,58 200,58 240,62 320,70
+indoors
+bands all

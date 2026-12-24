@@ -1,0 +1,46 @@
+# The hall of the glassmakers
+horizon 58
+front 144
+plain 0,0 320,0 320,144 0,144
+base 0,90 60,84 150,82 180,80 250,84 320,90
+layer throneL t 1.0
+round 4
+poly 0,74 24,74 20,96 30,128 24,136 0,136
+layer statue stand 130
+round 11
+poly 26,60 32,50 46,46 60,50 68,64 64,82 58,88 70,112 70,128 60,134 34,134 26,128 38,100 44,88 30,78
+layer seat t .98
+round 4
+poly 264,134 282,100 290,94 320,104 320,136
+layer obelisk stand 136
+round 5
+poly 210,130 220,120 224,60 236,36 244,60 250,120 262,130 260,136 214,136
+layer bench stand 124
+round 3
+poly 86,118 90,104 128,106 126,122 92,124
+layer dome stand 112
+round 9
+poly 162,110 172,98 190,92 206,98 214,108 200,114 172,114
+layer deskA stand 92
+round 3
+poly 80,92 88,66 104,66 108,86 134,92
+layer obeliskS stand 90
+round 3
+poly 108,86 114,56 120,56 124,86
+layer deskB stand 94
+round 3
+poly 134,84 160,76 184,74 184,84 162,96 146,90
+layer boothR stand 88
+round 3
+poly 256,84 258,60 282,58 296,66 290,86 264,90
+layer portL t 2.2
+round 0
+poly 52,22 60,12 74,14 76,24 66,32 54,30
+poly 118,24 128,18 138,22 138,30 126,34 118,30
+layer portR t 2.2
+round 0
+poly 186,16 200,12 206,24 198,32 188,28
+poly 248,16 260,12 268,22 260,30 250,26
+layer doorway t 4.5
+round 0
+poly 148,82 148,48 160,42 170,50 172,80

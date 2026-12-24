@@ -11,6 +11,7 @@ whatever the depths are.
 |---|---|
 | `# text` | comment |
 | `horizon ROW` | eye height; the floor runs towards it |
+| `eye ROW` | the eyes are level with this row, not with the horizon: for pictures that look down, where the horizon is far above the picture |
 | `front ROW` | floor row where t = 1 (default: the last row) |
 | `base x,y x,y ...` | where the floor ends and the walls start |
 | `wall T` | everything above `base` (or everything, without `base`) at depth T |
@@ -23,6 +24,9 @@ whatever the depths are.
 | `thick X` | thickness of the layers (default 0.055; above 0.058 the room is a title scene with raised lettering) |
 | `round R` | before the first layer: how far, in pixels from the edge, layers swell towards the viewer (default 5, 0 = flat). After a `layer` line: only that layer. Flat things such as walls and signs want 0, trunks, barrels and rocks 8 or more |
 | `plain x,y ...` | outline where the game's own masks are ignored (light or a carpet on the floor) |
+| `local x,y ...` | what stands in this outline does not go on in the surroundings (a moon cut by the edge of the picture); the colour at the first corner does |
+| `painted x,y ...` | moving pictures whose middle lies inside this outline (never the hero) lie on what is behind them (mist, glitter on water, a cinema screen) |
+| `bands ROW ... \| all` | Sierra's games: the priority zones of the picture that begin at these rows become cut-outs standing there (`python tools/sci_sheet.py` shows them). Without it they only hide characters |
 | `tunnel x,y R` | a tunnel towards x,y; t = 1 at radius R |
 | `layer NAME t T` | a cut-out at depth T |
 | `layer NAME stand ROW` | a cut-out standing on the floor at ROW |
@@ -34,6 +38,7 @@ A layer is followed by its shape. Layers are listed front to back.
 |---|---|
 | `poly x,y ...` | exact outline |
 | `around x,y ...` | loose outline; background colours are peeled away from the outside in |
+| `mask x,y ...` | what one of the game's own masks covers inside this loose outline: exact edges, with a depth of our own |
 | `object ID` | instead of an outline: what the game draws for its object ID, as long as it is switched on (a parked car) |
 | `keep x,y ...` | `poly`: only the colours at these pixels. `around`: never peel these colours |
 | `drop x,y ...` | the colours at these pixels are not part of the object |

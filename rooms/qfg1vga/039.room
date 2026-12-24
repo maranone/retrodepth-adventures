@@ -1,0 +1,13 @@
+# The yard of the castle
+horizon 30
+front 189
+base 0,60 90,64 130,66 180,66 320,58
+layer bench stand 131
+round 4
+poly 33,98 62,90 86,92 86,108 66,114 64,132 46,132
+layer bench2 stand 112
+round 4
+poly 231,86 262,84 301,96 320,100 320,117 299,114 275,100 236,100
+layer cart stand 112
+round 4
+poly 0,82 52,80 57,97 31,112 0,115

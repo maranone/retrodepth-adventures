@@ -1,0 +1,9 @@
+# The chamber of the Kyragem
+horizon 14
+front 127
+base 0,64 60,56 260,56 320,64
+indoors
+bands all
+layer gem stand 106
+round 12
+poly 73,79 99,62 134,58 180,58 211,70 229,81 222,98 180,108 150,112 82,102

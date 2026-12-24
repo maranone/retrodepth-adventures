@@ -1,0 +1,16 @@
+# The derby track by the boards
+contour 1
+horizon 30
+front 188
+base 0,146 60,136 160,118 260,98 320,88
+layer lamps t 5
+around 126,18 180,16 184,34 130,34
+layer stairs t 1.85
+round 1
+around 98,30 142,24 136,50 110,60
+layer ledge slant 20,104 1.35 80,100 1.6
+round 1
+poly 20,60 78,60 80,100 20,106
+layer sacks t 1.75
+round 5
+around 84,120 100,108 160,104 250,88 256,96 180,116 100,126

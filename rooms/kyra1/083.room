@@ -1,0 +1,5 @@
+# The dragon gate
+horizon 16
+front 127
+base 0,36 60,38 170,40 320,60
+bands all

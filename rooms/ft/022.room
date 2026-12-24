@@ -1,0 +1,15 @@
+# The hook
+contour 1
+wall 3
+layer hook t .92
+round 3
+around 264,38 284,38 284,62 266,62
+layer post t 1.0
+round 4
+poly 231,0 320,0 320,200 231,200
+layer pipe t 1.4
+round 8
+poly 196,0 226,0 226,150 212,164 198,160 196,146
+layer pipe2 t 1.7
+round 6
+poly 180,0 196,0 196,122 180,122

@@ -1,0 +1,17 @@
+# The corridor of doors
+horizon 45
+front 128
+base 0,124 92,104 556,104 640,127
+layer trees t .98
+round 4
+mask 182,38 236,38 236,128 182,128
+mask 298,34 352,34 352,128 298,128
+mask 418,38 472,38 472,128 418,128
+layer devil t 1.16
+round 6
+poly 34,4 48,11 64,5 65,21 55,35 45,35 33,21
+layer spots t 1.35
+round 3
+poly 183,0 217,0 217,21 183,21
+poly 303,0 337,0 337,21 303,21
+poly 423,0 457,0 457,21 423,21

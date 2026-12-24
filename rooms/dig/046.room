@@ -1,0 +1,15 @@
+# The pyramid
+wall 2.2
+cast 1.0
+layer floor t 1.0
+round 2
+poly 0,112 80,128 160,142 220,166 288,200 0,200
+layer key t .97
+round 4
+poly 204,108 212,94 234,102 226,116
+layer pyramid t 1.05
+round 0
+poly 50,104 176,6 240,100 246,150 160,142 80,126
+layer side t 1.15
+round 0
+poly 176,4 240,100 270,100 300,148 320,156 320,200 288,200 242,176

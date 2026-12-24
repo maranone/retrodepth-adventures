@@ -1,0 +1,20 @@
+# The studio
+horizon 40
+front 128
+base 0,110 32,88 282,88 320,110
+layer basket t 1.0
+round 5
+mask 14,86 62,86 62,128 14,128
+layer pot stand 121
+round 4
+mask 84,102 108,102 108,122 84,122
+layer easel stand 122
+round 2
+mask 116,12 198,12 198,126 116,126
+layer lamps t 1.45
+round 3
+poly 100,18 109,7 109,0 121,0 121,7 130,18
+poly 226,18 235,7 235,0 249,0 249,7 258,18
+layer crate stand 97
+round 4
+poly 215,62 274,62 274,97 215,97

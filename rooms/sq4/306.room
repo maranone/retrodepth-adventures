@@ -1,0 +1,15 @@
+# The canyon, the stairs around the rock
+horizon 5
+front 189
+wall 5
+sky 0,0 320,0 320,190 0,190
+layer left t .95
+round 10
+poly 0,0 22,0 24,30 16,70 16,130 32,169 49,190 0,190
+layer upper t 1.1
+round 4
+poly 212,0 320,0 320,48 291,48 279,40 255,36 234,20
+layer column stand 75
+round 14
+poly 97,0 188,0 197,20 182,41 174,66 183,102 118,102 112,60 106,31
+bands 74 64 53 138 95

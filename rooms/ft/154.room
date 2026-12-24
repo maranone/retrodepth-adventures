@@ -1,0 +1,6 @@
+# The desert
+contour 1
+horizon 130
+front 204
+base 0,136 320,136
+sky 0,0 320,0 320,96 0,96

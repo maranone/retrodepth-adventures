@@ -1,0 +1,12 @@
+# A fight in the forest
+horizon 40
+front 189
+base 0,90 100,60 320,76
+layer boards t .8
+round 0
+poly 6,1 92,1 92,56 6,56
+poly 227,1 314,1 314,34 227,34
+layer bushes t .92
+round 6
+poly 0,138 61,138 92,169 92,190 0,190
+poly 277,129 299,108 320,97 320,190 288,190

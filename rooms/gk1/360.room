@@ -1,0 +1,15 @@
+# The library of the mansion
+horizon 30
+front 123
+base 0,124 30,116 70,100 230,94 280,104 320,120
+indoors
+bands all
+layer fireplace stand 97
+round 3
+poly 86,60 98,56 98,10 160,10 162,56 174,60 174,100 86,100
+layer left_shelf stand 112
+round 4
+poly 22,12 36,9 40,40 40,114 22,114
+layer right_shelf stand 112
+round 4
+poly 259,12 278,12 278,63 262,58

@@ -1,0 +1,19 @@
+# The sea chart
+wall 1.15
+cast 1.0
+painted 0,0 640,0 640,480 0,480
+layer ship t 1.0
+round 5
+mask 520,30 640,30 640,290 520,290
+layer pistol t 1.0
+round 6
+mask 0,170 130,170 130,290 0,290
+layer compasses t 1.02
+round 4
+poly 66,160 76,90 92,90 120,160 96,170 88,130 76,170
+layer title t 1.0
+round 5
+poly 236,350 280,336 330,330 390,350 404,370 400,410 330,424 250,416 236,390
+layer chart t 1.08
+round 3
+poly 120,20 520,12 540,60 580,300 640,440 580,420 400,440 200,440 0,430 60,320

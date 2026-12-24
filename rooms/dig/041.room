@@ -1,0 +1,19 @@
+# The lagoon
+horizon 70
+front 204
+base 0,110 90,120 150,122 230,122 320,102
+layer rockR t .95
+round 9
+poly 110,170 200,160 216,134 260,116 320,96 320,200 130,200
+layer rockL t .97
+round 9
+poly 0,74 30,100 60,128 100,130 116,166 140,200 0,200
+layer gate t 1.5
+round 0
+poly 90,60 112,26 134,60
+layer cliffL t 1.35
+round 7
+poly 0,0 140,0 140,60 110,72 150,72 130,90 100,130 60,130 30,96 0,74
+layer fall t 1.8
+round 4
+poly 254,38 256,0 300,0 290,42 280,100 262,100

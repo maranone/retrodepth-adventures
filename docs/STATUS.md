@@ -27,7 +27,7 @@
   with the blurred colours of the picture fills the rest (`Renderer::drawAround`).
 - **Far sky and ground**: `sky` outlines in the room files (62 rooms) put sky and sea far away, filled in behind roofs
   and trees; the ground goes on under the player at the floor's height; indoors the glow stays on the walls.
-- **VR controls**: B / A move along the laser (up to the walls indoors), sticks move (left) and turn / tilt (right) at 100 % only, trigger or grip skips a scene that
+- **VR controls**: B / A move along the laser (up to the walls indoors), sticks move (left) and turn / tilt (right) at 100 % only, a tap of Y skips a scene that
   the game allows to skip (`RoomSnapshot::skippable`), once it has run for 0.7 s.
 - Checks: `tools/check_game.py GAME [--right] [rooms]` (all rooms from a save, both ends of wide rooms), `rds_play --selftest`
   (609 clicks, 0 wrong in all three games), `tools/vrtest.sh`; with `--room N --slot 1` it needs a save in `<prefix>_data`.
@@ -58,7 +58,7 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - Rounded fronts: `swell()` in `room_scene.cpp`; over 9 px for characters, 5 px for layers (`round` in room files), flattened by `kSwell` = 0.5 (1 was too round for the owner). `RDS_ROUND=0` turns it off for comparisons.
 - Voices: `src/bridge/voice.h` places speech at the speaker's mouth (time, loudness and dullness per ear). Music and effects as before.
 - Speech text (`placeText` in `vr_main.cpp`): stays where the game wrote it while the player can see it from near the home position, else it comes to the player, towards the speaker. On the desktop it keeps its place on the screen.
-- World size: hold Y / X, stops at life-size and at the normal size; a tap of X skips a line; only the trigger skips scenes; `vr-size.txt` next to the saves.
+- World size: hold Y / X, stops at life-size and at the normal size; a tap of X skips a line; a tap of Y skips scenes and films (the trigger no longer does, 2026-12-24); `vr-size.txt` next to the saves.
 - Hand-made layers for most rooms of the three games (`# Things in the room`). Tools: `work.py` (sheet with grid and outlines), `addrooms.py`, `lean.py`.
 - The automatic wall is always behind what stands in the room (`stand`), and slanted layers never go through the floor.
 - Known: DOTT 26 (18, 47), 32 (0, 18) and 53 (0, 28) wrong pixels from home; the others as before.
@@ -84,3 +84,102 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - Black-and-white mode (film noir) works: the palette is turned grey.
 - Developer tool `rds_probe`: plays a list of commands without a window. VR: `RDS_BOXES=1 ... --room 7` checks the box and a conversation.
 - Home view: 0 wrong except 1, 68, 77 (moving writing, counted by the check), 9 (Max at the very edge), 48, 83, 85, 87, 88, 89 (2 to 52, at an edge). Walk check: room 30 hides Sam completely behind the glass tank, the original shows him through it.
+
+## Full Throttle (24 December 2026)
+- Game folder `gamedata/ft-es` (CD, Spanish text, English voices); also `ft-en`. SCUMM 7: `build_scummvm.sh` now builds `scumm-7-8`. 187 rooms captured; `rooms/ft`: hand-made files for every picture that is played. Black rooms (music) have none. Room 2 (320x1200, a flight of the camera) and all films are shown on the flat screen, in VR 1.8 times as big (`flatScreen`).
+- The badge (character 27), the skull (29) and its things (23 to 26) are taken out of the room (`ftState` in `capture.cpp`, page `Badge` / `Box`). In VR the badge opens where the hand points. Wide rooms: the game opens it only inside its own 320 pixels; `ftWide` does it for the rest of the room.
+- A character that fills the whole picture (the road running past) is painted into the room picture.
+- Fights and rides are the game's own (`video()` = Fight): the pointer steers, the trigger strikes. Tested by starting script 83; not played to the end.
+- Home view: 0 wrong in every background; characters 19 (11), 37 (16), 38 (4), 174 (4). Walk check: 593 places, a few pixels (up to 56) in rooms 6, 19, 23, 37, 38, 54, 100, 174.
+- Tests: `RDS_WATCH=ms` also photographs films, `RDS_PULL=1` pulls the trigger after each picture, `RDS_SCRIPT=1083012` starts script 83 with argument 12 (a fight).
+
+## The Dig (24 December 2026)
+
+- All 104 pictures have a hand-made file in `rooms/dig`. Films (SMUSH) run on the big screen; a tap of Y skips them.
+- One click does it all, so there is no wheel: the trigger clicks, the grip opens the box (var 261 = 1). The game closes the box when the mouse touches the edge of the picture; in VR pointing away with a thing in the hand (var 243) does that. The strip of a talk is the blast picture 618, its subjects come after it.
+- New for all games: see-through dots know which of the eight shading tables they use (glass in room 25, coloured shadows); sprites wider than the screen are captured whole; a sky that is a character behind everything (room 34) becomes the far backdrop, with its real picture behind the rocks; `cast 1.0` in pictures with a far wall and no floor.
+- Home view: 0 wrong in every background, also from the far side of the 24 wide rooms, except 26 and 30 (water and camera moving while the picture is taken). Walk check: 352 places, usually under 25 pixels where anything differs; more in 82 (97), 30 (72) and 34 (46).
+- Tests: `RDS_TALK=1` (a talk only), `FROM=6 GAMES=7 bash tools/menutest.sh` (the menu from the seventh card on).
+- Not tried: playing it through; the lander game (room 103) shows its big number signs below the picture.
+
+## The Curse of Monkey Island (24 December 2026)
+
+- All 86 pictures have a hand-made file in `rooms/comi`. The game draws 640x480: `RoomSnapshot::scale()` is 2 and everything measured in dots follows it.
+- Coin: actor 50, var 320 says which part (7 hand, 8 skull, 9 parrot). Chest: var 312 = 3, blast 1114, things are blasts from 1000 on; the game closes it when a thing is carried over its rim. Answers: verbs 500 to 539. Keys: e look, u hand, t talk, i chest.
+- New for all games: `mask` (a layer takes exactly what the game's own masks cover inside a loose outline), `painted` (mist and glitter lie on what is behind them), layers go on a little behind nearer ones, and what shows behind cut-out things is now searched from matching pieces of the picture (`src/scene/fill.cpp`, on another thread, a moment after entering a room; until then the nearest dots are shown as before).
+- Checks: capture 0 wrong; home view: up to about 170 dots in rooms 11, 18, 32, 33, 38, 56, 63, each with the colour of the dot beside it. Walk check: 525 places, at most 395 dots of 307200 (room 86). Desktop and VR self-tests ok, films play and are skipped by the trigger, menu with eight games ok.
+- Not tried: playing it through; the ship battles and the banjo duel beyond their first picture. Only an English copy was at hand.
+
+## Loom (24 December 2026)
+
+- The CD version for DOS (SCUMM 4, 256 colours, voices). 76 pictures have a hand-made file in `rooms/loom`; 61 and 65 are black. The capture takes version 4 only for Loom: Monkey Island 1 on floppy disks stays flat until somebody checks it.
+- Room 69 (skill level) is drawn on an empty screen and stays flat. A dark cave (30) is black until there is light.
+- The things have no names the engine knows of: usable is what has class 1 (129 in the scripts) or a script for being clicked (55) or reached (56). One click chooses, a second within 40 ticks uses: the grip and the right mouse button send both, two game frames apart.
+- The distaff is verbs 1 to 8, the chosen thing verb 54, the draft is played again by verb 53. Keys 1 to 8 on the desktop send q w e r t y u i. A draft is given up three seconds after its last note.
+- Test saves: start a chapter with scripts 1125110, then 1120110 (`rds_probe`, `room:`).
+- Not tried: playing it through; the EGA versions (they stay flat).
+
+## Indiana Jones and the Last Crusade (24 December 2026)
+
+- The DOS versions, 256 and 16 colours (SCUMM 3); FM-Towns stays flat. 88 pictures have a hand-made file in `rooms/indy3`, shared by both; room 92 (the question from the manual) exists only in 16 colours.
+- Speech is written in a strip above the picture: `speechStrip()` moves it over the speaker's head. Dark rooms show only the spot of the lamp.
+- A verb needs the thing clicked twice (`RoomSnapshot::verbOn`): wheel, grip and right mouse button do that. Travel and the two "to Indy / Henry" need no thing.
+- Fist fights (verb script 19, the other fighter in var 219) and the biplane (room 70) only listen to the digits: `fightKey()` turns a place in the room into one. Test: `RDS_FIGHT=1` with a save in the middle of a fight, or `--room 70`.
+- Checks: capture 0 wrong in both; home view 0 wrong except 94, where the checking tool does not draw the writing. Walk check: 307 places, at most 54 dots. Desktop and VR self-tests ok, whole opening in depth.
+- Not tried: playing it through; the real manual question; loading and saving with the game's own page (room 14 wants a name typed on a keyboard: use the menu instead).
+
+## Maniac Mansion (24 December 2026)
+
+- The enhanced DOS version (SCUMM 2, 16 colours); the other versions stay flat. 52 of 53 pictures have a hand-made file in `rooms/maniac`, written by one script; 53 is black. `RDS_LIGHT=1` shows the dark rooms (5, 8, 9, 15, 22, 23) lit, for work on them.
+- The sentence is in var 26 (verb), 27, 28 (things), 29 (preposition). `RoomSnapshot::ready` says it is complete; only then the wheel, the grip and the right mouse button send the second click. The Last Crusade uses the same.
+- `RoomSnapshot::usual`: the verb the grip chooses, from the verb scripts the thing has.
+- The things carried are drawn by the engine itself: they are handed over as buttons 101 to 104, with 107 and 108 for the arrows.
+- New for all games: an empty panel is not there (it stood in the way of the pointer); the wheel grows with the number of verbs; `local` in room files (a moon at the edge does not colour the surroundings).
+- Checks: capture and home view 0 wrong, but for 222 dots in room 12: there the engine itself shifts a mirrored figure by one dot when the edge of the screen cuts it. Both languages alike. Desktop and VR self-tests ok, choice of kids and opening in VR ok.
+- Not tried: playing it through; the number locks and the game's own page for saving in VR.
+
+## King's Quest VI (24 December 2026)
+
+- First game of Sierra's SCI engine: `src/bridge/capture_sci.cpp`, with small hooks in `engines/sci`. Picture, priority and control screens are copied when a picture is drawn; each member of the cast is drawn alone; what neither explains is a window, shown as a solid board.
+- A room file is named after the picture; rooms that add pieces to a shared picture (the catacombs, 405 to 435) and 781 have their own number.
+- The bar of icons is replaced by our row of buttons (`barOf()` per game). An action is chosen as a player would, with the right mouse button. The inventory is the game's own window.
+- 77 rooms have a hand-made file in `rooms/kq6`. Checks: capture 0 wrong in 149 rooms, home view 0 wrong but for 8 dots in 680 and 1 in 710; about 4000 places of the hero, none wrong except those 8 dots in 680 (four rooms ran out of time). Desktop and VR self-tests ok.
+- Entering 455 to 458 by number stops the game's own script (they need what happened before): not checked.
+- Not tried: playing it through; the floppy version (it starts, looks and points the same). Voices come from the middle of the room, not from the speaker. Only films can be skipped.
+- Pictures no room number leads to (close-ups, letters, the map): `rds_probe ... pic:N` draws one, `--room 100000+N` in `rds_view` shows it in depth. Colours are wrong there, the palette is that of the room before.
+
+## Space Quest IV (24 December 2026)
+
+- Same bridge. The bar has two more actions, smell and taste. The floppy version keeps bar and player elsewhere: `bar()` and `player()` find them by what they have.
+- Heads are drawn on their own: the capture joins them to the body. Things have a text (`lookStr`) instead of a number; their shape is rectangle and polygon or colour of the control screen together.
+- New for Sierra's games: the eyes are level with row 48 or lower down, also where the picture looks down from above (`horizon` negative); the floor slopes instead. `eye ROW` sets it.
+- 108 room files in `rooms/sq4`; flat: advertisements, box covers and the page after dying. Checks: capture 0 wrong in 118 rooms, home view 0 wrong but for 8 and 6 dots on figures in 16 and 510; about 4400 places of the hero, at most 23 dots in 12 rooms. Desktop and VR self-tests ok, CD and floppy.
+- The test tools run the game's clock fast; it now also drives the time of day, which this game waits for.
+- Not tried: playing it through; the arcade games; the 16 colour version (flat).
+
+## Quest for Glory 1, VGA (24 December 2026)
+
+- Same bridge. Two buttons more open menus of their own (`ActDeeds`, `ActMagic`). The bar is global 69; global 63 is the save panel, of the same class. No buttons on the title, the hero's page and in fights: there the game's own pad is used.
+- The text layer keeps colour 253 for "nothing"; this game writes with it, so those dots get the nearest other colour.
+- 81 room files in `rooms/qfg1vga`, named by picture; one forest picture serves up to 9 rooms. Checks: capture 0 wrong in 143 rooms, home view 0 wrong but for 7 dots on figures in 202; 8716 places of the hero, wrong in rooms 37 and 40 only (31 dots at most); 204 (hero's page) gave no result there. Desktop, VR and bag self-tests ok.
+- Not tried: playing it through, spells (needs a magic user), a whole fight.
+
+## Gobliiins and Gobliins 2 (24 December 2026)
+
+- New bridge `src/bridge/capture_gob.*`, called at the end of `Video::retrace`. The empty room is `_animSurf`; what moves is drawn once more alone. Only the first game has pieces of scenery in front (masks).
+- Things to click: the first game's map of tiles; in the second the areas that react to the pointer. The strip of commands and the bag of the second are scripts of their own (`menu.tot`): the room keeps its number while they are open.
+- The first game cannot save: the host writes `level.NNN` beside the saves, "Continue" jumps there. The second asks for a name: date and time are typed in, a click is Return.
+- Exact cut-outs: `drop` with one dot of every colour of the sky (`output/gobkeep.py` made the lists). So these files fit the 256 colour versions only; the 16 colour version is not in the launcher.
+- `rooms/gob1` 22 files, `rooms/gob2` 24. Checks: capture 0 wrong in both; home view 0 wrong but for 14 dots on figures in room 17 of the second. VR self-test (things, trigger, grip) ok.
+- Not tried: playing them through; the floppy versions; other languages than English and Spanish.
+
+## The Legend of Kyrandia (24 December 2026)
+
+- New bridge `src/bridge/capture_kyra.*`, called at the end of `Screen::updateScreen`. Page 2 is the room with everything painted in; each moving thing keeps what it covers, so the empty room is known. Seven layers of scenery in front come from the mask page, the row where each begins from `_drawLayerTable`.
+- `kyra.dat` of ScummVM is needed: in `engine-data` beside the program.
+- Room files are named by picture (81 in `rooms/kyra1`), 246 scenes share them. The frame's 8 columns at either side are the room mirrored.
+- Things to click: characters, things on the ground, and the rectangles the click script of the scene asks for (read out of its code: four numbers, then a call of its own routine at 0).
+- The options menu is shown as a flat picture. A saved game gets date and time as its name (`g_rdsKyraName`).
+- CD and floppy version share all numbers; both are in the launcher. Languages other than English were not tried.
+- Checks: capture 0 wrong in all 236 scenes there are, also from the right; home view at most 3 dots; hero at 4786 places, wrong at two in 209 (31 dots) and by 4 dots in 44. VR and desktop self-tests ok, taking a thing, menu, save name, Continue ok.
+- Not tried: playing it through; the second and third game (their engine shares little of this).

@@ -1,0 +1,9 @@
+# The town, the tavern and the baker
+horizon 55
+front 189
+base 0,138 60,136 130,136 240,136 320,150
+sky 4,0 60,0 44,16 30,24 4,24
+bands 190
+layer awning stand 150
+round 4
+poly 227,80 232,62 296,60 317,64 308,87

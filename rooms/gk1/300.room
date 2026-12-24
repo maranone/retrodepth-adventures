@@ -1,0 +1,15 @@
+# The cemetery
+horizon 20
+front 123
+base 0,78 60,70 180,66 230,58 270,56 320,70
+sky 70,0 88,0 86,8 100,12 100,4 118,0 140,0 140,6 110,16 80,12
+bands all
+layer left_tomb stand 80
+round 5
+poly 0,11 24,14 26,50 22,80 0,85
+layer cross_tomb stand 68
+round 5
+poly 24,23 39,5 62,16 68,40 62,73 24,66
+layer red_tomb stand 74
+round 5
+poly 174,12 208,7 208,57 199,77 176,72

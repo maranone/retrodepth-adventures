@@ -1,0 +1,10 @@
+# The street over the manhole
+horizon 40
+front 189
+base 0,74 100,68 210,60 320,55
+layer machine stand 73
+round 4
+mask 0,0 222,0 222,74 0,74
+layer rim stand 150
+round 3
+poly 19,126 61,138 110,144 170,142 217,126 205,144 160,152 110,154 59,150 24,138

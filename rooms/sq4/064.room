@@ -1,0 +1,11 @@
+# The hall of the underwater base
+horizon 5
+front 189
+base 0,78 40,72 160,60 270,72 320,78
+bands 190 159
+layer chair stand 176
+round 6
+poly 111,128 128,128 130,139 138,138 150,139 152,128 167,128 164,147 154,163 145,178 133,178 122,163 114,149
+layer bottles stand 154
+round 4
+mask 196,126 222,126 222,156 196,156

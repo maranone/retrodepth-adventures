@@ -1,0 +1,29 @@
+# Behind the waterfall
+horizon 80
+front 200
+base 0,128 140,128 260,126 300,140 424,138
+sky 336,0 424,0 424,76 340,78
+layer rockF t .92
+round 9
+poly 0,136 60,136 100,160 140,190 140,200 0,200
+layer fallfoot stand 172
+round 5
+poly 296,164 320,146 350,160 380,142 400,160 380,180 310,172
+layer fall t 1.15
+round 6
+poly 300,0 334,0 334,100 344,140 330,160 304,160 306,80
+layer archR t 1.2
+round 5
+poly 240,0 290,0 300,20 300,150 280,150 270,60 256,20
+layer rocksR stand 124
+round 6
+poly 340,124 370,108 400,108 414,118 380,126
+layer ray t 1.6
+round 0
+poly 112,0 160,0 240,80 246,116 206,116 190,90
+layer archglow t 1.8
+round 0
+poly 70,128 76,90 100,84 120,110 118,128
+layer cliffR t 3
+round 5
+poly 382,84 410,40 412,0 424,0 424,84

@@ -1,0 +1,24 @@
+# Inside the airship
+contour 1
+horizon 100
+front 188
+base 0,162 160,152 270,142 320,144
+indoors
+layer hoop t 1.15
+round 4
+around 270,0 306,0 302,30 288,36 272,20
+layer lights t 1.2
+round 2
+around 212,0 320,30 320,60 280,40 210,14
+layer handrail t 1.25
+round 2
+around 20,144 100,140 320,132 320,140 100,148 20,152
+layer rib1 t 1.35
+round 5
+around 84,54 104,52 106,140 100,158 80,160 88,120
+layer rib2 t 1.5
+round 5
+around 132,58 150,56 152,146 134,154
+layer rib3 t 1.65
+round 4
+around 176,56 188,54 188,146 172,150 180,110

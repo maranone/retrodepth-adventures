@@ -1,0 +1,21 @@
+# The desert with the bones
+contour 1
+horizon 90
+front 190
+plain 0,0 320,0 320,200 0,200
+base 0,124 80,138 300,136 320,126
+sky 0,0 320,0 320,90 240,100 220,60 60,60 0,90
+layer bones t 1.2
+round 4
+around 274,0 320,0 320,60 306,30 300,60 300,92 282,88 280,40
+layer totems stand 166
+round 3
+around 0,120 14,118 26,112 48,96 64,112 62,170 12,170
+layer hill stand 140
+round 9
+around 70,136 120,110 140,90 120,50 104,40 140,24 180,36 200,60 240,70 240,100 226,120 244,140 160,142
+layer dune t .9
+round 10
+poly 0,164 60,170 160,180 300,200 0,200
+layer rock2 stand 116
+around 248,110 256,96 280,104 282,118 250,118

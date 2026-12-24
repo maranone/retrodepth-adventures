@@ -1,0 +1,22 @@
+# The crystals
+horizon 40
+front 200
+base 0,110 320,100
+layer front t 1.0
+round 5
+poly 28,184 40,150 44,120 60,94 78,120 78,170 86,184
+layer frontR stand 176
+round 5
+poly 154,170 160,130 170,90 184,78 200,86 196,130 180,176
+layer rubble stand 156
+round 4
+poly 80,150 100,130 110,110 140,106 150,130 146,140 120,126 110,150 90,156
+layer backL stand 120
+round 5
+poly 8,110 8,50 24,32 38,46 44,120 24,116
+layer backM stand 96
+round 5
+poly 74,60 74,20 90,6 106,26 108,80 116,96 80,84
+layer backR stand 104
+round 5
+poly 168,80 178,30 186,18 204,24 200,80 180,86

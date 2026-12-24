@@ -1,0 +1,6 @@
+# Clouds above the road
+contour 1
+horizon 140
+front 200
+base 0,150 60,150 180,166 320,190
+sky 0,0 320,0 320,176 180,154 60,140 0,140

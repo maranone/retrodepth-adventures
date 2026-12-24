@@ -1,0 +1,15 @@
+# The road with the limousine
+contour 1
+horizon 78
+front 190
+base 0,92 40,96 140,108 230,118 320,132
+sky 0,0 320,0 320,70 240,56 130,70 60,76 0,66
+layer edge t .9
+round 6
+poly 0,64 10,78 22,110 28,132 14,152 0,156
+layer car stand 150
+round 5
+around 200,146 206,126 236,118 270,120 320,126 320,150 220,152
+layer rocks t 2.8
+round 7
+around 40,100 110,72 150,86 200,84 230,58 250,60 260,80 320,88 320,128 230,118 140,108

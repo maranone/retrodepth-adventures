@@ -1,0 +1,25 @@
+# The crystal lamps
+horizon 100
+front 204
+base 0,140 110,138 250,138 400,146
+layer vines t .97
+round 3
+around 110,0 130,30 170,90 200,60 210,40 200,110 150,110 120,110 120,60 100,20
+layer lampM t 1.0
+round 5
+poly 104,30 160,12 210,34 200,70 196,130 134,132 120,80
+layer lampL t 1.1
+round 5
+poly 10,72 46,60 78,74 72,136 28,138
+layer lampR t 1.15
+round 5
+poly 234,72 270,60 308,74 296,120 280,136 250,130
+layer lampS stand 140
+round 4
+poly 76,100 94,92 114,100 104,138 86,138
+layer lampS2 stand 140
+round 4
+poly 200,100 220,94 240,102 230,136 210,134
+layer exit t 1.7
+round 0
+poly 318,150 334,110 346,150

@@ -1,0 +1,14 @@
+# Ruins from above, the pillar and the red tanks
+horizon -70
+front 189
+base 0,0 320,0
+cast 1.25
+layer tanks t .95
+round 12
+mask 236,0 320,0 320,190 236,190
+layer foot t 1.05
+round 3
+mask 118,84 190,84 190,170 118,170
+layer beam t .9
+round 2
+mask 105,0 272,0 272,150 105,150

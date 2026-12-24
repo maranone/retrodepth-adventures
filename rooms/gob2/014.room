@@ -1,0 +1,37 @@
+# The kitchen
+horizon 20
+front 164
+base 0,76 110,80 130,104 210,96 270,84 320,92
+layer low stand 160
+round 3
+poly 116,141 143,128 167,123 162,160 133,162
+layer pot stand 144
+round 7
+poly 169,124 213,122 210,132 196,136 192,147 172,144
+layer steps stand 162
+round 2
+poly 196,150 230,129 252,138 252,151 231,165 213,165
+layer chest stand 145
+round 5
+poly 0,116 21,116 33,129 30,146 0,149
+layer counter stand 118
+round 3
+poly 0,82 25,80 57,102 82,121 85,134 59,139 33,120 0,97
+layer shelf stand 110
+round 2
+poly 60,47 120,44 202,50 207,62 142,68 138,106 118,113 116,83 85,66
+layer kettle stand 88
+round 8
+poly 191,40 206,35 220,43 220,77 194,74
+layer oven stand 106
+round 3
+poly 192,76 220,63 271,76 266,98 246,109 210,102 208,85
+layer pump stand 102
+round 5
+poly 270,66 288,53 302,65 300,102 282,102 282,77
+layer cupboard t 1.35
+round 2
+poly 272,27 320,30 320,61 272,58
+layer fish t 1.4
+round 4
+poly 131,28 146,13 161,26 200,34 171,42 156,53 144,44

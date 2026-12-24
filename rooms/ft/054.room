@@ -1,0 +1,20 @@
+# The souvenir stand
+contour 1
+horizon 88
+front 192
+base 0,170 170,152 190,128 320,130
+indoors
+layer stand slant 20,170 1.18 170,152 1.55
+round 1
+poly 14,36 44,36 164,38 170,48 174,84 168,84 176,156 26,172
+layer neon slant 24,20 1.1 162,20 1.45
+round 1
+poly 22,0 166,0 162,34 24,24
+layer edge t .84
+poly 0,128 48,200 0,200
+layer door slant 250,60 2.0 290,60 2.6
+round 1
+poly 248,46 288,42 290,134 270,136
+layer panels t 2.4
+round 0
+poly 170,98 206,96 206,132 176,134

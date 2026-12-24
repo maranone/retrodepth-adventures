@@ -1,0 +1,10 @@
+# On the winged horse
+horizon 150
+front 400
+base 0,153 320,153
+open
+painted 0,0 320,0 320,190 0,190
+sky 0,0 320,0 320,150 0,150
+layer horse t .85
+round 14
+mask 0,0 320,0 320,190 0,190

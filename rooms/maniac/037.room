@@ -1,0 +1,18 @@
+# The dining room
+horizon 45
+front 128
+base 0,120 62,96 908,96 960,118
+layer table t .98
+round 5
+mask 138,48 822,48 822,128 138,128
+layer chairs t 1.04
+round 4
+mask 92,46 137,46 137,128 92,128
+mask 823,46 872,46 872,128 823,128
+layer lamps t 1.45
+round 4
+poly 197,3 275,3 275,21 263,35 209,35 197,21
+poly 701,3 779,3 779,21 767,35 713,35 701,21
+layer picture t 1.55
+round 2
+poly 419,0 556,0 556,54 419,54

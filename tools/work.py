@@ -3,11 +3,11 @@
 import sys, os, subprocess, glob, shutil, concurrent.futures as cf
 from PIL import Image, ImageDraw
 g, out, sc, rooms = sys.argv[1], sys.argv[2], int(sys.argv[3]), [int(r) for r in sys.argv[4:]]
-os.environ["RDS_DEPTH"] = "1"; os.environ["RDS_SLOT"] = "1"; d = f"output/{g}/work"; os.makedirs(d, exist_ok=True)
-save = glob.glob(f"output/{g}/play_data/*.s01")
+os.environ["RDS_DEPTH"] = "1"; g.startswith(("gob", "kyra")) or os.environ.update(RDS_SLOT="1"); d = f"output/{g}/work"; os.makedirs(d, exist_ok=True)
+save = glob.glob(f"output/{g}/play_data/*.s01") + glob.glob(f"output/{g}/play_data/*.001")
 def one(r):
     os.makedirs(f"{d}/w{r:03d}_data", exist_ok=True); [shutil.copy(f, f"{d}/w{r:03d}_data") for f in save]
-    try: p = subprocess.run([os.path.abspath("output/bin/rds_view.exe"), f"gamedata/{g}", "--slot", "1", "--room", str(r), "--shot", f"{d}/w{r:03d}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, text=True, errors="replace")
+    try: p = subprocess.run([os.path.abspath("output/bin/rds_view.exe"), f"gamedata/{g}", *([] if g.startswith(("gob", "kyra")) else ["--slot", "1"]), "--room", str(r), "--shot", f"{d}/w{r:03d}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, text=True, errors="replace")
     except subprocess.TimeoutExpired: print("room", r, "TIMEOUT"); return
     bad = [l for l in p.stderr.splitlines() if "cannot read" in l]; v = [l for l in p.stdout.splitlines() if l.startswith("VIEW")]
     print(v[0][:110] if v else f"room {r}: nothing", *bad, sep="\n  ")
@@ -16,8 +16,9 @@ ims = []
 for r in rooms:
     im = Image.open(f"output/{g}/room{r:03d}_clean.png").convert("RGB"); w, h = im.size; m = max(sorted(v for p in im.resize((64, 64)).getdata() for v in p)[-600], 1); im = im.point(lambda v: min(255, int(255 * (v / m) ** .75))) if m < 110 else im; q = Image.open(f"{d}/w{r:03d}_depth.png").load()
     im = im.resize((w * sc, h * sc), 0); D = ImageDraw.Draw(im)
-    for x in range(0, w, 20): D.line([(x * sc, 0), (x * sc, h * sc)], fill=(200, 200, 200) if x % 100 == 0 else (105, 105, 105)); D.text((x * sc + 2, 0), str(x), fill=(255, 255, 0))
-    for y in range(0, h, 20): D.line([(0, y * sc), (w * sc, y * sc)], fill=(200, 200, 200) if y % 100 == 0 else (105, 105, 105)); D.text((2, y * sc + 1), str(y), fill=(0, 255, 255))
+    G = 20 if h < 400 else 40
+    for x in range(0, w, G): D.line([(x * sc, 0), (x * sc, h * sc)], fill=(200, 200, 200) if x % (5 * G) == 0 else (105, 105, 105)); D.text((x * sc + 2, 0), str(x), fill=(255, 255, 0))
+    for y in range(0, h, G): D.line([(0, y * sc), (w * sc, y * sc)], fill=(200, 200, 200) if y % (5 * G) == 0 else (105, 105, 105)); D.text((2, y * sc + 1), str(y), fill=(0, 255, 255))
     seen = {}
     for y in range(h):
         for x in range(w):

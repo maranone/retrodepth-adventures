@@ -1,0 +1,17 @@
+# At the conveyor belt
+horizon -90
+front 189
+base 0,0 320,0
+cast 1.0
+layer machine t .92
+round 8
+mask 0,55 40,55 40,130 0,130
+layer tray t 1.02
+round 2
+poly 33,110 303,110 282,153 277,162 55,162 48,151
+layer belt t 1.06
+round 0
+poly 28,68 302,68 302,116 28,116
+layer table t 1.05
+round 3
+poly 104,0 320,0 320,46 121,46 104,25

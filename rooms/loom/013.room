@@ -1,0 +1,11 @@
+# The whirlwind over the sea
+horizon 74
+front 144
+open
+sky 0,6 320,6 320,74 0,74
+base 0,74 320,74
+cast 1.7
+painted 0,90 320,90 320,144 0,144
+layer wind stand 110
+round 10
+poly 60,16 90,8 140,8 170,16 160,34 128,42 126,56 108,74 98,98 88,98 88,78 98,56 90,36 66,30

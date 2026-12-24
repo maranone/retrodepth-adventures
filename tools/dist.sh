@@ -1,7 +1,8 @@
 # Puts the shareable folder together: bash tools/dist.sh          (games in dist/roms and saves in dist/saves are never touched)
 set -e; cd "$(dirname "$0")/.."; d=dist; mkdir -p $d/roms $d/saves $d/licenses
 cp output/bin/rds_vr.exe $d/retrodepth-vr.exe; cp output/bin/rds_play.exe $d/retrodepth-desktop.exe; /c/msys64/mingw64/bin/strip $d/*.exe
-rm -rf $d/rooms; cp -r rooms $d/rooms
+rm -rf $d/rooms; cp -r rooms $d/rooms; rm -rf $d/rooms/gk1      # Gabriel Knight: not finished
+mkdir -p $d/engine-data; cp third_party/scummvm/dists/engine-data/{kyra.dat,sky.cpt} $d/engine-data/
 cp LICENSE $d/LICENSE.txt; cp docs/PLAYER_README.txt $d/README.txt; cp docs/CONTROLS.pdf $d/CONTROLS.pdf; cp docs/ROMS_README.txt "$d/roms/PUT GAMES HERE.txt"
 cp third_party/scummvm/COPYRIGHT $d/licenses/ScummVM-authors.txt; cp -r third_party/scummvm/LICENSES/* $d/licenses/ 2>/dev/null || true
 for l in SDL2 libvorbis libogg libpng zlib; do s=$(ls -d /c/msys64/mingw64/share/licenses/$l 2>/dev/null) && mkdir -p $d/licenses/$l && cp -r $s/* $d/licenses/$l/; done

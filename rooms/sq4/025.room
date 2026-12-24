@@ -1,0 +1,8 @@
+# Under the green tanks
+horizon -60
+front 189
+base 0,0 320,0
+cast 1.1
+layer tanks t .8
+round 22
+mask 0,0 320,0 320,190 0,190

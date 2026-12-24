@@ -16,3 +16,14 @@
 /dist/
 /saves/
 /roms/
+*.la[0-9]
+*.LA[0-9]
+*.san
+*.SAN
+*.bun
+*.BUN
+*.bnd
+*.BND
+*.nut
+*.NUT
+__pycache__/

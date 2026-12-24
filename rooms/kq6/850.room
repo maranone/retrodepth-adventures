@@ -1,0 +1,8 @@
+# A corridor of the castle
+horizon 88
+front 189
+base 0,165 48,142 78,122 100,110 140,110 176,122 205,140 250,178 320,182
+layer column stand 181
+round 10
+poly 247,46 301,46 296,61 288,67 286,182 258,182 258,67
+bands 135 159

@@ -1,0 +1,32 @@
+# The library, stained window
+horizon 46
+front 128
+plain 0,0 320,0 320,128 0,128
+base 0,118 44,102 64,96 256,96 286,104 320,120
+layer shelfL t 1.02
+round 4
+poly 0,0 26,0 26,110 0,118
+layer shelfR t 1.02
+round 4
+poly 294,0 320,0 320,120 294,110
+layer shelfL2 t 1.25
+round 4
+poly 30,0 54,4 54,100 30,106
+layer shelfR2 t 1.25
+round 4
+poly 264,4 288,0 288,106 264,100
+layer gargL t 1.32
+round 8
+poly 76,2 100,0 106,24 100,40 80,40 72,20
+layer pillarL t 1.4
+round 4
+poly 80,40 100,40 100,96 80,96
+layer gargR t 1.32
+round 8
+poly 216,2 242,0 246,24 240,40 220,40 212,20
+layer pillarR t 1.4
+round 4
+poly 220,40 240,40 240,96 220,96
+layer window t 1.75
+round 0
+poly 130,72 130,0 188,0 188,72

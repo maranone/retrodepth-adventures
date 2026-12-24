@@ -1,0 +1,18 @@
+# The end of the road
+contour 1
+horizon 114
+front 190
+base 0,130 320,128
+sky 0,0 320,0 320,100 260,110 0,100
+layer sign stand 164
+round 1
+around 52,122 64,116 72,126 68,136 68,160 62,160 62,138
+layer fenceL t 1.5
+round 1
+around 0,134 40,138 76,150 76,162 20,160 0,164
+layer fenceR t 1.4
+round 1
+around 196,156 240,142 320,124 320,154 260,154 210,162
+layer hills t 6
+round 5
+around 0,100 60,98 120,104 200,100 260,108 320,104 320,118 0,120

@@ -1,0 +1,9 @@
+# The dragons in the frame
+horizon 100
+front 189
+wall 2.6
+painted 0,0 320,0 320,190 0,190
+layer dragons t 1
+round 0
+poly 0,0 84,0 84,190 0,190
+poly 236,0 320,0 320,190 236,190

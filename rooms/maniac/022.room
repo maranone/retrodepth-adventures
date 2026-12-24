@@ -1,0 +1,16 @@
+# The examination room
+horizon 45
+front 128
+base 0,112 40,92 378,92 480,127
+layer table stand 122
+round 4
+mask 164,92 268,92 268,128 164,128
+layer skeleton stand 122
+round 4
+mask 330,30 380,30 380,128 330,128
+layer cupboard stand 119
+round 3
+poly 381,114 381,35 455,35 455,122 424,125
+layer desk stand 105
+round 3
+poly 42,108 42,69 56,68 58,56 82,53 84,67 164,69 164,108

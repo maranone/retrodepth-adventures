@@ -1,0 +1,12 @@
+# The hold of the shuttle
+wall 1.4
+cast 1.0
+layer frame t 1.0
+round 3
+poly 0,76 276,76 280,70 280,52 320,56 320,150 288,150 274,144 274,78 40,78 38,144 276,146 288,152 272,196 0,196
+layer lid t .92
+round 3
+poly 6,14 300,14 280,72 34,74
+layer bottom t 1.3
+round 0
+poly 38,78 272,78 272,144 38,144

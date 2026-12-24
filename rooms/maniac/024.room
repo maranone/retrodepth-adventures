@@ -1,0 +1,16 @@
+# The bathroom
+horizon 40
+front 128
+base 0,104 38,87 290,87 320,102
+layer toilet t 1.0
+round 6
+mask 0,86 60,86 60,128 0,128
+layer tank t 1.04
+round 4
+poly 0,24 24,26 22,58 6,60 4,88 0,88
+layer tub stand 105
+round 5
+mask 162,0 306,0 306,108 162,108
+layer sink t 1.62
+round 4
+poly 50,50 92,50 88,64 92,72 86,84 66,76 56,66

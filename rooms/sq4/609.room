@@ -1,0 +1,6 @@
+# Ulence Flats, the used space ships
+horizon 42
+front 189
+base 0,60 320,60
+sky 0,0 320,0 320,46 260,46 220,38 170,46 130,44 90,40 30,46 0,46
+bands all

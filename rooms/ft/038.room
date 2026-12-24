@@ -1,0 +1,6 @@
+# Smoke and the moon, right
+contour 1
+wall 6
+layer smoke t 1.4
+round 10
+around 0,150 100,146 180,112 200,60 220,20 250,0 320,0 320,30 290,60 270,140 220,200 0,200

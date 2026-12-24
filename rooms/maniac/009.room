@@ -1,0 +1,13 @@
+# Behind the wall
+horizon 45
+front 128
+base 0,124 60,103 258,103 320,126
+layer lamp t 1.12
+round 3
+poly 157,27 161,23 161,0 170,0 171,25 177,31 174,52 157,44
+layer window t 3
+round 0
+poly 26,28 44,32 44,86 26,84
+layer table stand 114
+round 1
+poly 126,114 145,97 177,97 196,114

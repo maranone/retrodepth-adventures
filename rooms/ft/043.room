@@ -1,0 +1,28 @@
+# The mink ranch, from above
+contour 1
+horizon 34
+front 188
+base 0,46 320,48
+sky 0,0 130,0 124,18 90,22 80,34 0,30
+layer rail t .82
+round 2
+poly 0,140 124,200 0,200
+layer shack stand 172
+round 1
+poly 216,112 228,104 262,106 290,124 290,176 276,176 272,150 238,158 222,148
+layer barn stand 100
+round 1
+poly 166,48 196,38 250,38 320,48 320,120 288,118 240,80 210,100 168,100
+layer sign t 2.0
+round 0
+poly 186,36 230,34 232,40 254,42 254,56 188,54
+layer house stand 150
+round 1
+poly 222,96 282,66 320,80 320,150 296,146 282,112
+layer wheel stand 100
+around 86,60 104,46 130,44 166,46 166,98 88,98
+layer rock stand 130
+round 10
+around 88,126 104,90 120,82 136,120 130,130
+layer mesa t 6
+around 92,22 108,12 122,20 138,26 156,6 216,4 220,34 140,36 92,34

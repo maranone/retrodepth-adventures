@@ -1,0 +1,15 @@
+# Ruins from above, the red tanks
+horizon -70
+front 189
+base 0,0 320,0
+cast 1.2
+layer front t .9
+round 6
+poly 0,184 39,174 71,165 83,179 110,172 160,168 190,164 230,158 320,158 320,190 0,190
+layer tanks t 1
+round 14
+mask 100,0 320,0 320,170 100,170
+layer far_tanks t 1.3
+round 12
+poly 23,0 86,0 86,41 79,50 54,54 30,44 26,35
+poly 86,0 114,0 114,45 153,71 150,91 137,102 116,106 94,98 86,79

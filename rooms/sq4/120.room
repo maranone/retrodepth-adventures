@@ -1,0 +1,8 @@
+# In the cockpit of the time pod
+horizon 100
+front 189
+wall 1
+painted 0,0 320,0 320,190 0,190
+sky 48,56 102,56 104,84 46,84
+sky 122,56 196,56 196,84 122,84
+sky 214,56 278,56 282,84 214,84

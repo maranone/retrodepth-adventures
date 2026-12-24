@@ -1,0 +1,6 @@
+# The broken bridge
+contour 1
+wall 3
+layer deck t 1.8
+round 1
+poly 34,96 60,88 124,82 320,14 320,22 150,96 60,112

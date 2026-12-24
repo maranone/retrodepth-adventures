@@ -1,0 +1,30 @@
+# The great pipes
+wall 5
+cast 1.0
+plain 0,0 320,0 320,144 0,144
+sky 0,10 64,10 64,60 10,60 10,120 0,120
+sky 130,10 180,10 180,90 130,70
+layer drum t 1.0
+round 24
+poly 166,98 180,88 230,86 290,88 312,98 312,140 166,140
+layer pipeL t 1.15
+round 20
+poly 12,68 30,64 64,66 64,136 12,136
+layer pipeA t 1.1
+round 22
+poly 62,0 130,0 130,144 62,144
+layer pipeC t 1.6
+round 14
+poly 132,76 146,72 162,76 164,134 132,134
+layer pipeB t 2
+round 16
+poly 182,22 220,20 222,88 184,90
+layer pipeD t 2.6
+round 6
+poly 154,40 168,38 168,84 156,84
+layer pipeE t 2.4
+round 5
+poly 234,54 244,52 246,86 234,86
+layer wall_ t 1.7
+round 5
+poly 276,10 320,10 320,100 278,88

@@ -1,0 +1,6 @@
+# The purple chamber
+horizon 26
+front 127
+base 0,100 60,66 130,58 200,60 270,68 320,84
+indoors
+bands all

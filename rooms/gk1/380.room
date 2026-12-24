@@ -1,0 +1,21 @@
+# The grandmother's parlour
+horizon 24
+front 123
+base 0,112 40,98 80,88 180,88 212,92 250,88 320,100
+indoors
+bands all
+layer sofa stand 90
+round 9
+poly 81,71 97,56 130,48 163,54 183,71 178,90 88,90
+layer armchair stand 98
+round 8
+poly 177,66 202,60 220,57 222,72 210,98 180,101
+layer table stand 84
+round 4
+poly 177,44 198,44 201,68 180,75
+layer plant stand 90
+round 5
+poly 70,38 86,33 103,45 100,66 94,92 77,92 80,69 70,59
+layer lamp t 1.5
+round 5
+poly 124,19 132,2 140,20 140,40 121,40

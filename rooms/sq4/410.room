@@ -1,0 +1,5 @@
+# The skating dome, right
+horizon -10
+front 189
+base 0,52 160,60 270,76 320,88
+bands 190

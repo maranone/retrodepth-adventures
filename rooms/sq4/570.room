@@ -1,0 +1,7 @@
+# In the droid shop
+horizon 60
+front 189
+base 0,150 90,124 240,124 320,180
+layer robots stand 152
+round 5
+poly 106,152 106,110 110,82 130,82 135,96 149,82 166,82 174,104 174,152 146,152 132,154

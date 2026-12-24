@@ -1,0 +1,15 @@
+# The road with the wreck
+contour 1
+horizon 78
+front 190
+base 0,92 60,94 140,106 240,118 320,126
+sky 0,0 320,0 320,56 260,66 140,76 60,76 0,66
+layer edge t .9
+round 6
+poly 0,60 20,76 28,130 20,200 0,200
+layer rocks t 2.6
+round 7
+around 230,110 260,80 300,62 320,60 320,128 260,122
+layer rocks2 t 3.6
+round 7
+around 40,98 100,84 170,78 250,78 230,112 140,106

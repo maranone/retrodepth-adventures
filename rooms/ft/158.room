@@ -1,0 +1,6 @@
+# The slope at night
+contour 1
+wall 1.6
+layer grass t 1.05
+round 8
+poly 0,0 320,0 320,172 200,150 90,132 0,116

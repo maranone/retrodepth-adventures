@@ -1,0 +1,11 @@
+# Ruins from above, the bikes
+horizon -70
+front 189
+base 0,0 320,0
+cast 1.2
+layer houses t .95
+round 3
+mask 0,0 280,0 280,172 0,172
+layer wreck t 1.1
+round 8
+poly 228,117 249,102 274,85 287,91 283,106 305,110 298,131 281,154 249,165 228,145

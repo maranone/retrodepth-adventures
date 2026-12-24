@@ -1,0 +1,11 @@
+# The hall of the baron
+horizon 40
+front 189
+base 0,110 60,96 150,120 230,130 260,90 320,110
+bands 190
+layer newel stand 148
+round 8
+poly 230,112 232,102 245,99 252,109 252,150 232,153
+layer chair stand 132
+round 5
+poly 24,100 24,84 46,81 50,98 69,102 62,132 34,137

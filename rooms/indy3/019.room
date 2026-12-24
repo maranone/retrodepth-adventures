@@ -1,0 +1,6 @@
+# The brazier rock
+wall 1.4
+cast 1.0
+layer rock t 1.0
+round 14
+around 120,28 206,28 206,108 128,108

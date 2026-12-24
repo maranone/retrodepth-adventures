@@ -1,0 +1,12 @@
+# The kitchen
+horizon 16
+front 127
+base 0,60 80,58 110,54 236,54 320,56
+indoors
+bands all
+layer barrel stand 88
+round 9
+poly 0,11 42,18 46,49 53,62 42,98 0,101
+layer chopping_block stand 70
+round 7
+poly 51,56 58,44 86,25 96,29 83,44 95,53 92,70 58,73

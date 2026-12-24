@@ -1,0 +1,6 @@
+# The blue chamber
+horizon 26
+front 127
+base 0,84 60,68 110,58 220,58 270,70 320,90
+indoors
+bands all

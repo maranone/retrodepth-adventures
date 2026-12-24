@@ -1,0 +1,18 @@
+# At the cliffs of the Isle of the Sacred Mountain
+horizon 60
+front 189
+base 0,160 60,126 62,118 100,110 215,107 232,118 236,150 320,165
+layer front stand 189
+round 7
+mask 36,154 80,154 80,190 36,190
+mask 265,134 320,134 320,190 265,190
+layer wet stand 170
+round 7
+mask 2,84 44,84 44,168 2,168
+mask 244,156 276,156 276,180 244,180
+layer left stand 154
+round 10
+poly 0,0 24,6 47,69 70,109 65,155 0,163
+layer right stand 156
+round 10
+poly 227,118 248,61 284,30 320,5 320,168 275,160 238,154

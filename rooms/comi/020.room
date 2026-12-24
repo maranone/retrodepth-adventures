@@ -1,0 +1,22 @@
+# The stage from the lights
+horizon 130
+front 486
+base 0,190 100,190 200,180 460,190 480,250 560,270 640,300
+layer lamps t .92
+round 14
+mask 0,0 640,0 640,480 0,480
+layer dirt stand 280
+round 8
+poly 200,240 230,210 290,196 360,220 380,260 340,280 250,276
+layer stone stand 226
+round 5
+poly 254,190 250,150 280,130 300,140 310,190 290,210
+layer pyramid t 3
+round 0
+poly 330,130 386,70 440,130
+layer colosseum t 2.3
+round 4
+poly 234,170 244,90 300,74 350,100 350,170
+layer palm t 2.0
+round 4
+poly 390,160 420,140 460,160 450,180 430,170 430,210 416,210 416,170

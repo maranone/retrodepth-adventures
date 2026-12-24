@@ -1,0 +1,9 @@
+# The hand with the rod
+wall 1.6
+cast 1.0
+layer hand t .95
+round 9
+poly 30,150 40,130 70,106 100,110 120,130 122,150 116,200 60,200 66,164
+layer rod t .97
+round 6
+poly 6,186 130,98 144,114 20,200

@@ -23,6 +23,9 @@
 #include "engines/engine.h"
 #include "scumm/bomp.h"
 #include "capture.h"
+#include "capture_sci.h"
+#include "capture_gob.h"
+#include "capture_kyra.h"
 #include "voice.h"
 #include "name.h"
 
@@ -32,6 +35,7 @@
 #include <mutex>
 #include <thread>
 #include <filesystem>
+#include <fstream>
 #include <ctime>
 
 namespace Scumm {
@@ -39,6 +43,8 @@ class ScummEngine; class Actor;
 extern void (*g_rdsFrameHook)(ScummEngine *);
 extern void (*g_rdsActorHook)(ScummEngine *, Actor *);
 extern void (*g_rdsBlastHook)(ScummEngine *, const BompDrawData &, int);
+extern void (*g_rdsStageHook)(ScummEngine *, int);
+extern void (*g_rdsVideoHook)(bool);
 extern bool g_rdsWideMouse;
 }
 
@@ -48,8 +54,8 @@ namespace {
 struct Shared {
     HostOptions opt; bool fromMenu = false;
     std::thread thread;
-    std::atomic<bool> running{false}, quit{false}, close{false}, menu{false}, ran{false}, menuThing{false}, vars{false};   // close: the whole program; ran: a game engine has started
-    std::atomic<int> code{0}, jump{0}, save{-1}, place{-1}, act{0};
+    std::atomic<bool> sierra{false}, running{false}, quit{false}, close{false}, menu{false}, ran{false}, menuThing{false}, vars{false}; std::atomic<bool> naming{false};   // close: the whole program; ran: a game engine has started
+    std::atomic<int> video{0}, code{0}, jump{0}, save{-1}, place{-1}, act{0};
     mutable std::mutex m;
     std::shared_ptr<const RoomSnapshot> room;
     std::shared_ptr<const ScreenFrame> screen, card;      // card: the last picture with the player in control
@@ -106,6 +112,7 @@ public:
 };
 
 class Gfx final : public GraphicsManager {
+public: inline static Gfx *one = nullptr; private:
     Graphics::Surface scr, ovl;
     byte pal[768]{}, cpal[768]{};
     bool useCpal = false, overlay = false, cursorOn = false;
@@ -114,8 +121,12 @@ class Gfx final : public GraphicsManager {
     int change = 0;
     const Graphics::PixelFormat ofmt{2, 5, 6, 5, 0, 11, 5, 0, 0};
 public:
-    Gfx() { ovl.create(640, 400, ofmt); }
-    ~Gfx() override { scr.free(); ovl.free(); }
+    Gfx() { ovl.create(640, 400, ofmt); one = this; }
+    ~Gfx() override { scr.free(); ovl.free(); one = nullptr; }
+    bool pointer(UiPiece &p) const {
+        p = {}; if (!cursorOn || cur.empty() || cbpp != 1 || !cw || !ch) return false;
+        p.x = hx; p.y = hy; p.w = cw; p.h = ch; p.pixels = cur; p.alpha.resize(cur.size()); bool any = false; for (std::size_t i = 0; i < cur.size(); ++i) any |= (p.alpha[i] = cur[i] == key ? 0 : 255) != 0; if (!any) p = {}; return any;
+    }
     bool hasFeature(OSystem::Feature f) const override { return f == OSystem::kFeatureCursorPalette; }
     void setFeatureState(OSystem::Feature f, bool on) override { if (f == OSystem::kFeatureCursorPalette) useCpal = on; }
     bool getFeatureState(OSystem::Feature f) const override { return f == OSystem::kFeatureCursorPalette && useCpal; }
@@ -232,6 +243,7 @@ public:
         // Here, not earlier: loading the config clears it, and the engine sets its own default later.
         // The original menu needs a keyboard; ScummVM's works with a pointer.
         ConfMan.set("original_gui", "false", Common::ConfigManager::kSessionDomain);
+        ConfMan.set("enable_high_resolution_graphics", "false", Common::ConfigManager::kSessionDomain);      // Sierra: only doubles every dot
         ConfMan.set("autosave_period", "60", Common::ConfigManager::kSessionDomain);      // "Continue" in the menu
         BaseBackend::initBackend();
         if (!g.opt.fast) ticker = std::thread([this] { tick(); });
@@ -247,11 +259,11 @@ public:
         return true;
     }
     Common::MutexInternal *createMutex() override { return new MutexImpl; }
-    uint32 getMillis(bool) override { return g.opt.fast ? (uint32)fake : (uint32)std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - t0).count(); }
+    uint32 getMillis(bool) override { return g.opt.fast ? (uint32)(fake += .002) : (uint32)std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - t0).count(); }
     uint32 getMillis() { return getMillis(true); }
     void delayMillis(uint ms) override { if (g.opt.fast) advance(ms ? ms : 1); else std::this_thread::sleep_for(std::chrono::milliseconds(ms)); }
     void getTimeAndDate(TimeDate &td, bool) const override {
-        const time_t c = time(nullptr); const tm t = *localtime(&c);
+        static const time_t began = time(nullptr); const time_t c = g.opt.fast ? began + (time_t)(fake / 1000) : time(nullptr); const tm t = *localtime(&c);
         td.tm_sec = t.tm_sec; td.tm_min = t.tm_min; td.tm_hour = t.tm_hour; td.tm_mday = t.tm_mday; td.tm_mon = t.tm_mon; td.tm_year = t.tm_year; td.tm_wday = t.tm_wday;
     }
     void quit() override { g.quit = true; }
@@ -260,7 +272,7 @@ public:
 };
 
 void onFrame(Scumm::ScummEngine *e) {
-    g.ran = true;
+    g.ran = true; g.video = 0;
     if (g.vars.exchange(false)) printVars(*e);
     if (int a = g.act; a && chooseAct(*e, a)) g.act.compare_exchange_strong(a, 0);      // else as soon as the player is in control
     if (const int k = g.save.exchange(-1); k >= 0) saveGame(*e, k);
@@ -269,15 +281,82 @@ void onFrame(Scumm::ScummEngine *e) {
     std::shared_ptr<const RoomSnapshot> prev;
     { std::lock_guard<std::mutex> l(g.m); prev = g.room; }
     auto s = captureRoom(*e, prev.get());
+    if (s && s->h > (s->viewW > 320 ? 960 : 400)) s = nullptr;          // a flight of the camera down a very high picture (Full Throttle): it is film
     if (s) s->frame = ++g.frame;
     std::lock_guard<std::mutex> l(g.m);
-    if (s && s->inputOn && s->h < 200 && g.screen && !g.screen->overlay) g.card = g.screen;
+    if (s && s->inputOn && (s->h < 200 || (s->pointer && !s->page)) && g.screen && !g.screen->overlay) g.card = g.screen;
+    g.room = std::move(s);
+}
+
+// The same for Sierra's engine.
+void onSci(SciEvent what) {
+    g.ran = g.sierra = true;
+    if (what != SciEvent::Frame) { g.video = what == SciEvent::Movie ? 1 : 0; std::lock_guard<std::mutex> l(g.m); g.room = nullptr; return; }
+    if (g.vars.exchange(false)) sciVars();
+    if (int a = g.act; a && sciChooseAct(a)) g.act.compare_exchange_strong(a, 0);
+    if (const int k = g.save.exchange(-1); k >= 0) sciSave(k);
+    if (const int p = g.place.exchange(-1); p >= 0) sciPlace(p >> 12, p & 4095);
+    if (const int r = g.jump.exchange(0)) { sciJump(r); std::lock_guard<std::mutex> l(g.m); Common::Event e; e.type = Common::EVENT_MOUSEMOVE; e.mouse = Common::Point(g.mx = 100, g.my = 101); g.events.push_back(e); return; }      // King's Quest VI changes the room only after the mouse has moved once
+    std::shared_ptr<const RoomSnapshot> prev;
+    { std::lock_guard<std::mutex> l(g.m); prev = g.room; }
+    auto s = sciCapture(prev.get()); if (s) s->frame = ++g.frame;
+    std::lock_guard<std::mutex> l(g.m);
+    if (s && s->inputOn && !s->page && g.screen && !g.screen->overlay) g.card = g.screen;
+    g.room = std::move(s);
+}
+
+// The same for Coktel Vision's.
+void onGob() {
+    g.ran = true;
+    if (g.vars.exchange(false)) gobVars();
+    g.act = 0;
+    {   // The name of a saved game: a hand controller has no letters, so the date and the time are written there, and a click accepts them. Whoever has a keyboard may change them.
+        static int since = 0; const bool now = gobNaming(); since = now ? since + 1 : 0; g.naming = since > 14;
+        if (since == 12) { char t[24]; const std::time_t c = std::time(nullptr); std::strftime(t, sizeof t, "%d%b %H%M", std::localtime(&c)); std::lock_guard<std::mutex> l(g.m); for (char *p = t; *p; ++p) { Common::Event e; const char a = *p >= 'A' && *p <= 'Z' ? *p + 32 : *p; e.kbd = Common::KeyState((Common::KeyCode)a, (uint16)*p); e.type = Common::EVENT_KEYDOWN; g.events.push_back(e); e.type = Common::EVENT_KEYUP; g.events.push_back(e); } }
+    }
+    if (const int k = g.save.exchange(-1); k >= 0) gobSave(k);
+    if (const int p = g.place.exchange(-1); p >= 0) gobPlace(p >> 12, p & 4095);
+    if (const int r = g.jump.exchange(0)) { gobJump(r); return; }
+    std::shared_ptr<const RoomSnapshot> prev;
+    { std::lock_guard<std::mutex> l(g.m); prev = g.room; }
+    auto s = gobCapture(prev.get()); if (s) s->frame = ++g.frame;
+    // The first game cannot save, it gives out words for its levels instead. We remember the level by a file, and go on from there.
+    if (s && s->game == "gob1") {
+        static int kept = 0; if (g.frame < 40) kept = 0;
+        if (g.opt.saveSlot > 0 && g.opt.saveSlot < 100 && s->room == 900) { kept = g.opt.saveSlot; g.opt.saveSlot = -1; gobJump(kept); return; }
+        if (s->inputOn && s->room > 0 && s->room < 100 && s->room != kept) { kept = s->room; char n[16]; std::snprintf(n, sizeof n, "/level.%03d", kept); std::ofstream(std::filesystem::u8path(g.opt.dataDir + n)) << kept; }
+    }
+    std::lock_guard<std::mutex> l(g.m);
+    if (s && s->inputOn && g.screen && !g.screen->overlay) g.card = g.screen;
+    g.room = std::move(s);
+}
+
+// The same for Westwood's.
+void onKyra() {
+    g.ran = true; g.act = 0;
+    if (g.vars.exchange(false)) kyraVars();
+    if (const int k = g.save.exchange(-1); k >= 0) kyraSave(k);
+    if (const int p = g.place.exchange(-1); p >= 0) kyraPlace(p >> 12, p & 4095);
+    g.video = kyraIntro() ? 1 : 0;
+    { static int n = 0; if ((g.jump || kyraWaits()) && ++n % 20 == 0) { Common::Event e; e.kbd = Common::KeyState(Common::KEYCODE_ESCAPE, Common::ASCII_ESCAPE); std::lock_guard<std::mutex> l(g.m); e.type = Common::EVENT_KEYDOWN; g.events.push_back(e); e.type = Common::EVENT_KEYUP; g.events.push_back(e); } }
+    if (g.video || kyraMenu()) { std::lock_guard<std::mutex> l(g.m); g.room = nullptr; return; }      // the menu lies over room and inventory: a flat picture
+    if (const int r = g.jump.exchange(0)) { kyraJump(r); return; }
+    std::shared_ptr<const RoomSnapshot> prev;
+    { std::lock_guard<std::mutex> l(g.m); prev = g.room; }
+    auto s = kyraCapture(prev.get()); if (s) s->frame = ++g.frame;
+    std::lock_guard<std::mutex> l(g.m);
+    if (s && s->inputOn && g.screen && !g.screen->overlay) g.card = g.screen;
     g.room = std::move(s);
 }
 
 void push(const Common::Event &e) { std::lock_guard<std::mutex> l(g.m); g.events.push_back(e); }
 
 } // namespace
+void hostMouse(int x, int y, int click) {
+    std::lock_guard<std::mutex> l(g.m); Common::Event e; if (x >= 0) { g.mx = x; g.my = y; e.type = Common::EVENT_MOUSEMOVE; e.mouse = Common::Point(x, y); g.events.push_back(e); } if (!click) return;
+    e.mouse = Common::Point(g.mx, g.my); e.type = click == 2 ? Common::EVENT_RBUTTONDOWN : Common::EVENT_LBUTTONDOWN; g.events.push_back(e); e.type = click == 2 ? Common::EVENT_RBUTTONUP : Common::EVENT_LBUTTONUP; g.events.push_back(e);
+}
+bool gamePointer(UiPiece &p) { return Gfx::one && Gfx::one->pointer(p); }
 
 ScummHost::ScummHost(HostOptions o) { g.opt = std::move(o); }
 ScummHost::~ScummHost() { quit(); if (g.thread.joinable()) g.thread.join(); }
@@ -293,6 +372,7 @@ void ScummHost::jumpToRoom(int r) { g.jump = r; }
 void ScummHost::placeHero(int x, int y) { g.place = x << 12 | y; }
 void ScummHost::save(int slot) { g.save = slot; }
 void ScummHost::act(int a) { g.act = a; }
+int ScummHost::video() const { return g.menu ? 0 : (int)g.video; }
 void ScummHost::debugVars() { g.vars = true; }
 std::shared_ptr<const RoomSnapshot> ScummHost::room() const { std::lock_guard<std::mutex> l(g.m); return g.room; }
 std::shared_ptr<const ScreenFrame> ScummHost::screen() const { std::lock_guard<std::mutex> l(g.m); return g.screen; }
@@ -300,7 +380,10 @@ std::shared_ptr<const ScreenFrame> ScummHost::screen() const { std::lock_guard<s
 static int runGame() {
     std::vector<std::string> a = {"rdscumm", "--path=" + g.opt.gameDir, "--savepath=" + g.opt.dataDir, "--subtitles"};
     if (g.opt.saveSlot >= 0) a.push_back("--save-slot=" + std::to_string(g.opt.saveSlot));
+    { std::error_code e; for (const char *d : {"engine-data", "third_party/scummvm/dists/engine-data"}) if (std::filesystem::exists(std::filesystem::path(d) / "kyra.dat", e)) { a.push_back("--extrapath=" + std::filesystem::absolute(d, e).string()); break; } }      // tables ScummVM needs for some engines
+    if (manyLanguages(g.opt.gameDir)) a.push_back("--language=" + speaks(g.opt.gameDir));
     for (auto &x : g.opt.extraArgs) a.push_back(x);
+    if (const char *k = getenv("RDS_BOOT")) a.push_back(std::string("--boot-param=") + k);        // tools: the makers' own way to start somewhere else
     // Not Windows' own synthesizer, ScummVM's first choice: the sound cards of the time. The MT-32 needs its ROMs in the game's folder.
     int roms = 0; std::error_code err;
     for (auto &f : std::filesystem::directory_iterator(std::filesystem::u8path(g.opt.gameDir), err)) { std::string n = f.path().filename().string(); for (auto &c : n) c = (char)toupper((unsigned char)c); roms += n == "MT32_CONTROL.ROM" || n == "MT32_PCM.ROM"; }
@@ -308,15 +391,19 @@ static int runGame() {
     a.push_back("--auto-detect");
     std::vector<char *> v; for (auto &x : a) v.push_back(x.data());
     v.push_back(nullptr);
-    g.ran = false;
+    g.ran = g.sierra = false; g.video = 0;
     auto *sys = new System;
     g_system = sys;
     Scumm::g_rdsWideMouse = g.opt.wideMouse;
     Scumm::g_rdsFrameHook = onFrame;
     Scumm::g_rdsActorHook = [](Scumm::ScummEngine *e, Scumm::Actor *a) { captureActor(*e, *a); };
     Scumm::g_rdsBlastHook = [](Scumm::ScummEngine *e, const Scumm::BompDrawData &d, int id) { captureBlast(*e, d, id); };
+    Scumm::g_rdsStageHook = [](Scumm::ScummEngine *e, int part) { captureStage(*e, part); };
+    Scumm::g_rdsVideoHook = [](bool fight) { g.ran = true; g.video = fight ? 2 : 1; std::lock_guard<std::mutex> l(g.m); g.room = nullptr; };      // a video is a flat picture
+    sciStart(onSci); gobStart(onGob); kyraStart(onKyra);
     const int code = scummvm_main((int)a.size(), v.data());
-    Scumm::g_rdsFrameHook = nullptr; Scumm::g_rdsActorHook = nullptr; Scumm::g_rdsBlastHook = nullptr;
+    Scumm::g_rdsFrameHook = nullptr; Scumm::g_rdsActorHook = nullptr; Scumm::g_rdsBlastHook = nullptr; Scumm::g_rdsStageHook = nullptr; Scumm::g_rdsVideoHook = nullptr;
+    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr);
     sys->stop();
     g_system->destroy(); g_system = nullptr;
     return code;
@@ -370,9 +457,11 @@ void ScummHost::voiceNow(float o[3]) const { o[0] = g_voice.side; o[1] = g_voice
 void ScummHost::voicePlain() { g_voice.side = 0; g_voice.behind = 0; g_voice.gain = 1; }
 void ScummHost::mouseMove(int x, int y) {
     Common::Event e; e.type = Common::EVENT_MOUSEMOVE; e.mouse = Common::Point(x, y);
-    std::lock_guard<std::mutex> l(g.m); g.mx = x; g.my = y; g.events.push_back(e);
+    std::lock_guard<std::mutex> l(g.m); if (g.room && g.room->game == "gob2" && y < 8) e.mouse.y = y = 0;      // its strip of commands opens in the topmost row only
+    g.mx = x; g.my = y; g.events.push_back(e);
 }
 void ScummHost::mouseButton(bool right, bool down) {
+    if (g.naming) { if (down) key(right ? Key::Escape : Key::Return); return; }
     Common::Event e;
     e.type = right ? (down ? Common::EVENT_RBUTTONDOWN : Common::EVENT_RBUTTONUP) : (down ? Common::EVENT_LBUTTONDOWN : Common::EVENT_LBUTTONUP);
     std::lock_guard<std::mutex> l(g.m); e.mouse = Common::Point(g.mx, g.my); g.events.push_back(e);
@@ -381,8 +470,10 @@ void ScummHost::key(Key k, char letter) {
     const struct { Common::KeyCode c; uint16 a; } t[] = {
         {Common::KEYCODE_ESCAPE, Common::ASCII_ESCAPE}, {Common::KEYCODE_RETURN, Common::ASCII_RETURN}, {Common::KEYCODE_PERIOD, '.'},
         {Common::KEYCODE_SPACE, ' '}, {Common::KEYCODE_F5, Common::ASCII_F5}, {Common::KEYCODE_UP, 0}, {Common::KEYCODE_DOWN, 0},
-        {Common::KEYCODE_LEFT, 0}, {Common::KEYCODE_RIGHT, 0}, {(Common::KeyCode)letter, (uint16)letter}};
-    Common::Event e; e.kbd = Common::KeyState(t[(int)k].c, t[(int)k].a);
+        {Common::KEYCODE_LEFT, 0}, {Common::KEYCODE_RIGHT, 0}, {(Common::KeyCode)letter, (uint16)letter}, {Common::KEYCODE_F9, Common::ASCII_F9}};
+    Common::Event e;
+    if (auto s = room(); (s && (s->where || s->game.rfind("gob", 0) == 0)) || g.sierra || kyraMenu()) { if (k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; } if (k == Key::Period) k = Key::Escape; }     // Sierra: Escape puts a message away
+    e.kbd = Common::KeyState(t[(int)k].c, t[(int)k].a);
     e.type = Common::EVENT_KEYDOWN; push(e); e.type = Common::EVENT_KEYUP; push(e);
 }
 

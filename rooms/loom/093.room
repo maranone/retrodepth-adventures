@@ -1,0 +1,17 @@
+# The meadow after the hole
+horizon 30
+front 144
+open
+base 0,110 60,108 100,96 160,80 200,60 320,60
+layer hillF stand 112
+round 7
+poly 0,48 40,56 80,70 100,80 100,94 60,106 0,114
+layer hillB stand 84
+round 8
+poly 0,34 20,28 60,20 100,20 140,34 164,44 178,84 150,86 100,80 80,70 40,56
+layer hillR stand 74
+round 6
+poly 220,70 230,40 260,32 300,32 320,44 320,68 280,76
+layer trees t 3.6
+round 6
+poly 60,8 320,8 320,44 260,32 230,40 200,56 170,60 164,44 140,34 100,20

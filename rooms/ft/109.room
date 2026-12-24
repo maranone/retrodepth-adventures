@@ -1,0 +1,15 @@
+# The car window
+contour 1
+wall 4
+layer mirror t .84
+round 5
+poly 236,96 244,86 270,86 296,96 306,108 300,116 256,122 244,114
+layer door t .95
+round 7
+poly 0,176 80,154 240,118 320,98 320,200 0,200
+layer roof t 1.0
+round 2
+poly 48,0 88,0 200,26 280,46 304,74 320,98 312,104 296,80 278,50 200,32
+layer inside t 1.6
+round 0
+poly 0,0 48,0 200,32 278,50 312,102 240,120 0,186

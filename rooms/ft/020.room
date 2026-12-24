@@ -1,0 +1,25 @@
+# The junkyard, the whole of it
+contour 1
+horizon 8
+front 190
+base 0,22 320,22
+sky 0,0 320,0 320,2 0,2
+layer hut stand 196
+round 2
+around 184,192 196,168 200,148 238,130 238,118 254,118 258,140 268,166 250,192
+layer slab stand 200
+poly 105,192 142,168 154,169 154,174 112,198
+layer cars t 1.0
+round 5
+around 0,190 24,162 44,154 70,168 78,184 60,200 0,200
+layer wreck stand 154
+round 4
+around 292,156 298,144 318,140 320,150 300,160
+layer tower stand 40
+around 248,18 276,10 278,20 268,26 268,40 250,40
+layer plane stand 74
+round 3
+around 52,72 80,60 96,58 112,70 100,76 80,90 54,92
+layer houses stand 54
+round 3
+poly 0,22 30,18 100,20 102,50 60,58 0,56

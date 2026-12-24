@@ -1,0 +1,6 @@
+# The healer's tree in Erana's garden, in winter
+horizon 62
+front 189
+base 0,98 100,84 300,84 320,98
+sky 100,0 320,0 320,50 286,50 200,20 160,20 110,30 90,14
+bands all

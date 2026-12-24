@@ -1,0 +1,17 @@
+# The ruins with the statues
+horizon 100
+front 189
+wall 4
+sky 0,0 190,0 186,40 178,12 48,10 46,30 0,36
+layer block t .95
+round 3
+poly 97,148 224,146 224,190 100,190
+layer slab t 1
+round 3
+poly 0,64 106,31 110,69 174,141 102,152 102,190 0,190
+layer arch t 1.2
+round 6
+poly 190,0 320,0 320,190 188,190 174,130 184,60
+layer statues t 3
+round 4
+poly 43,8 180,10 189,92 129,92 104,61 102,39 46,53

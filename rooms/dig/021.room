@@ -1,0 +1,22 @@
+# The valley at dusk
+horizon 90
+front 204
+base 0,128 100,120 320,124
+layer plantL t .93
+round 7
+poly 0,160 20,150 30,144 60,146 70,144 78,160 100,140 110,152 90,190 90,200 0,200
+layer plantR t .97
+round 7
+poly 216,166 236,160 260,176 272,190 262,196 236,186
+layer log stand 160
+round 4
+poly 120,158 150,146 190,136 210,142 196,150 150,162
+layer slope t 1.7
+round 3
+poly 100,118 240,20 276,0 320,0 320,124 180,124
+layer bush stand 130
+round 4
+poly 210,110 234,106 234,124 216,130
+layer bushL stand 132
+round 4
+poly 26,132 34,118 76,118 78,132

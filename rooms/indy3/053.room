@@ -1,0 +1,25 @@
+# The sewer below the library
+horizon 50
+front 128
+base 0,112 40,100 90,94 200,96 280,104 320,110
+layer pipeL t 1.0
+round 5
+mask 0,44 50,44 50,128 0,128
+layer railF t 1.12
+round 2
+mask 190,68 282,68 282,124 190,124
+layer platform t 1.2
+round 2
+poly 196,112 200,70 206,60 280,76 270,92 200,120
+layer ladder t 1.6
+round 2
+poly 204,62 206,20 222,20 224,64
+layer pipesT t 1.25
+round 5
+poly 0,8 60,18 70,30 180,34 178,46 60,40 50,30 0,24
+layer pipesM t 1.3
+round 4
+poly 90,56 170,48 172,84 190,84 190,94 142,94 160,80 162,60 92,66
+layer valve t 1.6
+round 9
+poly 86,76 92,54 112,44 130,52 138,74 134,96 114,108 94,98

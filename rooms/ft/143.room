@@ -1,0 +1,6 @@
+# The cliff at night
+contour 1
+wall 4
+layer rock t 1.0
+round 14
+poly 0,0 156,0 174,40 172,90 200,110 226,150 248,200 0,200

@@ -1,0 +1,9 @@
+# The diary: the paths below the city
+wall 1.15
+cast 1.0
+layer pageL t 1.0
+round 5
+poly 32,20 60,6 160,4 240,10 262,20 270,60 266,182 180,186 40,186 30,120
+layer pageR t 1.03
+round 5
+poly 270,20 286,8 320,4 320,184 270,184

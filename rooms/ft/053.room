@@ -1,0 +1,23 @@
+# The wreck of the airship
+contour 1
+horizon 79
+front 180
+base 0,122 320,122
+layer rocksR t .86
+round 8
+poly 150,200 176,160 220,146 280,150 320,140 320,200
+layer rocksR2 t 1.7
+round 8
+poly 262,36 320,30 320,96 268,102 254,66
+layer rocksL t 1.9
+round 8
+around 0,40 26,56 40,90 40,116 0,120
+layer hull stand 132
+round 8
+poly 80,112 92,96 90,60 100,38 124,24 160,20 188,30 206,60 210,96 200,120 176,130 110,130 84,122
+layer inside t 3.4
+round 0
+poly 96,60 168,60 184,70 186,104 178,112 116,104 96,90
+layer frame t 2.9
+round 3
+around 20,20 70,0 250,0 250,40 212,56 190,30 120,20 60,60 30,56

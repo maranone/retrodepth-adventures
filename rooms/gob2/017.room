@@ -1,0 +1,34 @@
+# The desk of the wizard
+horizon -10
+front 164
+base 0,64 70,72 170,70 230,82 320,80
+layer jug stand 164
+round 10
+poly 7,165 21,143 17,120 42,120 44,145 66,165
+layer paper stand 163
+round 1
+poly 254,131 262,133 320,117 320,165 286,154 306,150
+layer glasses stand 138
+round 2
+poly 89,111 103,103 112,115 124,107 137,117 132,138 113,138 98,130
+layer box stand 131
+round 4
+poly 178,110 206,104 241,106 236,124 210,132 178,128
+layer books stand 134
+round 2
+poly 0,69 82,100 85,118 0,135
+layer letter stand 84
+round 1
+poly 229,40 298,35 303,78 282,84 232,84
+layer skull stand 78
+round 14
+poly 162,35 175,16 210,8 252,12 266,38 242,44 234,61 221,80 170,78 164,56
+layer ink stand 63
+round 5
+poly 115,42 134,36 140,12 175,0 162,19 149,36 160,45 160,64 118,64
+layer bottle stand 74
+round 9
+poly 288,34 294,14 312,14 320,33 320,72 294,72
+layer candle stand 72
+round 6
+poly 0,47 13,43 29,58 34,28 60,28 60,60 82,68 60,74 23,72

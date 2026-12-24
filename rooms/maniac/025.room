@@ -1,0 +1,13 @@
+# The mummy's room
+horizon 45
+front 128
+base 0,122 56,104 418,104 480,122
+layer mummy stand 111
+round 9
+poly 146,114 140,92 142,62 139,45 148,31 162,25 176,31 183,47 183,64 181,92 178,114
+layer weights stand 110
+round 3
+poly 215,113 219,39 227,30 256,30 263,39 265,113
+layer shelf stand 109
+round 3
+poly 66,74 121,74 121,109 66,109

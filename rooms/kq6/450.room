@@ -1,0 +1,6 @@
+# The beach of the Isle of Wonder
+horizon 60
+front 189
+base 0,84 85,75 240,73 320,75
+sky 0,0 320,0 320,10 250,30 220,20 190,24 150,22 95,20 50,12 30,18 0,12
+bands all

@@ -1,0 +1,13 @@
+# The observatory
+horizon 45
+front 128
+base 0,118 44,108 160,103 280,107 320,114
+layer telescope stand 121
+round 8
+mask 106,0 256,0 256,126 106,126
+layer pipes t 1.2
+round 4
+poly 1,9 17,12 29,27 30,52 35,54 35,92 30,119 9,119 9,94 5,92 5,54 15,52 14,40 4,36
+layer window t 5
+round 0
+poly 231,38 254,32 254,55 231,55

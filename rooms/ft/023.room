@@ -1,0 +1,23 @@
+# Inside the trailer
+contour 1
+horizon 62
+front 184
+base 0,176 40,150 74,126 140,126 224,136 262,170 320,182
+indoors
+layer pipes t .95
+poly 256,28 320,20 320,200 292,190 260,184 256,120
+layer bed stand 180
+round 6
+around 20,150 48,122 104,122 106,150 100,178 40,180
+layer antlers t 1.5
+round 5
+around 36,24 62,30 76,62 78,100 62,116 44,110 36,70
+layer chest stand 146
+round 1
+poly 140,100 168,100 196,104 196,146 168,148 140,132
+layer wheel t 2.0
+round 3
+around 190,98 216,98 218,136 192,134
+layer lamp t 1.4
+round 0
+poly 84,42 150,42 156,51 90,51

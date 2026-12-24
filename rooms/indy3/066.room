@@ -1,0 +1,4 @@
+# The catacombs, third level
+wall 1.0
+cast .99
+plain 0,0 960,0 960,184 0,184

@@ -1,0 +1,34 @@
+# The chapel hall
+horizon 180
+front 486
+base 0,300 160,300 280,290 520,300 560,360 640,400
+layer bottles t .9
+round 8
+mask 0,330 180,330 180,480 0,480
+layer deskR t .9
+round 4
+mask 460,300 640,300 640,480 460,480
+layer goblet t .95
+round 6
+mask 360,400 460,400 460,480 360,480
+layer stool stand 446
+round 4
+mask 220,270 350,270 350,460 220,460
+layer wallR t 1.05
+round 0
+mask 450,20 640,20 640,380 500,380 540,200
+layer curtain stand 390
+round 6
+poly 372,170 420,150 430,200 424,380 380,390 366,260
+layer column stand 316
+round 6
+poly 480,200 530,180 540,220 530,300 480,310
+layer alcove t 2.3
+round 0
+poly 166,316 166,210 190,170 230,160 262,190 264,300 240,320
+layer still t 1.9
+round 5
+poly 184,310 190,230 210,216 250,240 262,300 240,316
+layer ceiling t 1.25
+round 0
+poly 0,0 640,0 640,20 440,70 60,120 0,130

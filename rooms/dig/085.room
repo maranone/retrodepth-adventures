@@ -1,0 +1,6 @@
+# The web in the frame
+wall 1.4
+cast 1.0
+layer hole t 1.5
+round 0
+poly 16,60 26,14 100,8 290,16 306,96 302,186 200,190 24,184

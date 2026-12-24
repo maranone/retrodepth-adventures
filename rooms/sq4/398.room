@@ -1,0 +1,12 @@
+# The bargain bin
+horizon 100
+front 189
+wall 1.35
+painted 0,0 320,0 320,190 0,190
+cast 1.2
+layer front t .95
+round 1
+mask 0,0 320,0 320,190 0,190
+layer sign t .9
+round 1
+poly 0,18 9,5 20,8 128,0 137,26 104,34 120,42 97,60 57,60 59,47 18,59 14,41

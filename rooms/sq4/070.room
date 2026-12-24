@@ -1,0 +1,12 @@
+# The hiding place under the street
+horizon 20
+front 189
+base 34,160 100,108 118,98 160,74 280,70 304,100
+bands 159
+plain 0,163 320,163 320,190 0,190
+layer pipes stand 175
+round 5
+poly 246,190 244,134 262,130 306,130 306,168 248,168
+layer machine stand 162
+round 10
+poly 0,64 29,52 66,41 92,54 104,82 102,109 62,138 41,169 30,163 30,129 0,81

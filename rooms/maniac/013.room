@@ -1,0 +1,20 @@
+# The third landing
+horizon 45
+front 128
+base 0,128 40,108 80,104 500,104 602,127 640,128
+layer statue t .98
+round 8
+mask 0,42 124,42 124,128 0,128
+layer banister slant 588,118 1.12 550,5 1.45
+round 3
+mask 534,0 606,0 606,122 534,122
+layer stairs slant 620,114 1.16 575,5 1.5
+round 1
+poly 554,2 588,2 636,108 636,114 592,117
+layer candles t 1.32
+round 3
+poly 97,111 101,99 100,31 113,31 113,99 117,111
+poly 375,112 381,101 380,31 393,31 393,101 400,112
+layer door t 1.38
+round 3
+poly 113,14 184,14 184,104 113,104

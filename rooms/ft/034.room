@@ -1,0 +1,28 @@
+# Through the camera's eye, at the wall
+contour 1
+horizon 92
+front 190
+base 0,164 60,160 136,150 320,144
+layer frame t .82
+round 0
+poly 12,8 306,8 306,10 14,10 14,190 306,190 306,10 308,10 308,192 12,192
+layer weedsL t .9
+round 4
+around 0,140 30,150 60,170 80,200 0,200
+layer weedsR t .9
+round 4
+around 230,190 270,160 320,140 320,200
+layer man stand 168
+around 114,110 146,110 146,170 118,170
+layer wall slant 0,100 1.0 140,100 1.9
+round 0
+poly 0,64 100,80 136,84 142,150 60,160 0,164
+layer roof slant 0,40 1.0 140,80 1.8
+round 0
+poly 0,8 140,66 148,84 100,82 0,60
+layer lamp t 1.5
+round 4
+around 138,50 166,50 166,66 138,66
+layer fence t 2.4
+round 0
+poly 144,114 290,116 290,142 148,142

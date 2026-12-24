@@ -1,0 +1,39 @@
+# The bar of the Kickstand
+contour 1
+horizon 77
+front 187
+base 0,146 125,134 142,141 290,141 320,154
+indoors
+layer crate stand 210
+poly 281,200 290,158 303,124 311,124 320,200
+layer chair stand 187
+round 2
+around 158,138 172,136 180,158 196,162 196,192 164,188 164,162
+layer chair2 stand 184
+round 2
+around 252,152 256,140 266,136 275,144 273,166 271,184 257,186 250,166
+layer table stand 180
+round 2
+around 182,150 198,143 258,142 262,158 244,162 243,198 235,198 234,162 214,162 212,176 206,176 196,160
+layer table2 stand 152
+round 2
+around 188,128 214,130 216,122 230,122 234,130 246,130 246,134 234,148 214,150 194,146
+layer stools stand 172
+round 2
+around 58,136 90,132 94,164 68,176 60,176
+layer stools2 stand 150
+round 2
+around 98,132 126,127 128,150 118,154 98,158
+layer counter slant 0,170 1.0 124,138 1.75
+poly 0,130 62,123 125,122 125,148 80,166 0,191
+layer screen t 2.0
+round 0
+poly 209,0 269,0 269,43 210,42
+layer lamps t 1.5
+around 94,0 146,0 142,30 124,84 116,84 98,40
+layer truss t 1.2
+around 0,0 66,0 82,26 80,56 0,30
+layer shelf slant 0,80 1.05 44,80 1.5
+poly 0,44 38,50 40,74 50,104 34,126 0,128
+layer still t 1.8
+around 276,30 296,30 306,54 312,96 288,108 276,72

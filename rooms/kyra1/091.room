@@ -1,0 +1,15 @@
+# The red chamber
+horizon 26
+front 127
+base 0,80 60,66 130,58 200,60 240,68 300,96 320,110
+indoors
+bands all
+layer bed stand 88
+round 4
+poly 88,45 98,18 138,18 138,60 141,74 82,74 82,60
+layer desk stand 104
+round 3
+poly 261,60 291,62 306,81 304,109 274,106
+layer chair stand 82
+round 2
+poly 28,63 55,66 52,87 28,84

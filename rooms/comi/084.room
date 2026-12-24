@@ -1,0 +1,37 @@
+# The ride through the jungle
+horizon 160
+front 486
+base 0,360 100,280 280,250 480,250 540,310 640,330
+layer rockR t .92
+round 14
+mask 320,200 640,200 640,480 320,480
+layer rockT t 1.1
+round 12
+mask 430,0 640,0 640,130 430,130
+layer curtainL t 1.1
+round 9
+poly 0,0 70,0 40,60 10,110 0,140
+layer pillarL t 1.15
+round 8
+poly 0,150 20,160 20,260 70,330 0,380
+layer track t 1.2
+round 5
+poly 140,460 200,430 330,390 460,330 470,340 340,410 220,450 150,480
+layer stage t 1.35
+round 0
+poly 0,350 240,250 480,270 480,300 80,420 0,390
+layer ferns t 1.6
+round 5
+poly 290,250 270,200 330,160 350,190 400,190 440,230 480,220 490,270 400,260
+layer log t 1.55
+round 7
+poly 106,270 160,262 160,284 116,280
+layer waterfall t 2.2
+round 9
+poly 170,110 210,40 260,60 260,230 170,240
+layer cliff t 2.6
+round 9
+poly 60,60 120,20 160,110 160,240 70,240
+layer trees t 2.0
+round 6
+poly 280,40 440,20 450,190 380,160 320,150 270,120

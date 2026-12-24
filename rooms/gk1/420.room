@@ -1,0 +1,15 @@
+# Jackson Square, north east
+horizon -60
+front 123
+base 0,0 320,0
+open
+bands all
+layer lamp stand 72
+round 2
+poly 13,22 29,22 26,72 16,72
+layer bin stand 84
+round 5
+poly 11,66 28,66 28,86 14,86
+layer monument stand 100
+round 3
+poly 292,84 320,84 320,108 292,108

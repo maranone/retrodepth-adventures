@@ -1,0 +1,16 @@
+# The cave of the dragon
+horizon 60
+front 166
+base 0,150 320,150
+layer teeth t .95
+round 8
+mask 80,0 240,0 240,64 80,64
+layer rock stand 163
+round 8
+poly 38,109 59,93 91,98 110,111 122,96 133,112 121,126 150,148 131,162 59,167 38,141
+layer dragon stand 158
+round 9
+poly 196,157 212,138 235,122 271,115 288,137 278,110 281,90 302,129 309,147 270,160 220,162
+layer upper t 1.5
+round 0
+poly 0,42 320,42 320,90 190,86 150,78 90,92 0,92

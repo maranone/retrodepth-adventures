@@ -1,0 +1,4 @@
+# The map of Europe
+wall 1.0
+cast .96
+plain 0,0 320,0 320,200 0,200

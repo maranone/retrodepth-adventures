@@ -1,0 +1,6 @@
+# The road at night
+contour 1
+horizon 94
+front 196
+base 0,100 320,100
+sky 0,0 320,0 320,70 0,70

@@ -1,0 +1,19 @@
+# The trailer and the pool
+contour 1
+horizon 14
+front 193
+base 0,22 320,22
+sky 70,0 320,0 320,6 280,10 200,2 140,14 70,10
+layer pump stand 178
+round 8
+around 32,160 32,140 40,134 50,142 56,150 58,120 66,106 76,118 76,164 84,176 70,180 50,176
+layer poles stand 60
+poly 214,14 217,14 218,56 214,56
+layer pole2 stand 74
+poly 302,16 305,16 306,74 302,74
+layer ramp slant 160,70 2.3 236,86 2.0
+round 1
+poly 150,64 168,43 186,42 238,88 212,92
+layer trailer stand 84
+round 4
+around 28,0 130,0 150,8 184,14 192,38 186,62 158,62 130,76 118,80 84,86 72,66 58,40 56,18

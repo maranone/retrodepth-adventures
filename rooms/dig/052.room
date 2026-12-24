@@ -1,0 +1,14 @@
+# The cliff over the sea
+horizon 148
+front 234
+base 0,200 120,184 200,170 300,190 352,226
+sky 130,0 352,0 352,140 140,140
+layer pyramid t 1.0
+round 0
+poly 0,0 20,0 132,190 90,200 90,214 0,230
+layer cliff t 1.6
+round 9
+poly 20,0 122,0 130,60 136,130 160,170 124,178
+layer rockF t 1.02
+round 7
+poly 100,230 130,190 190,174 214,168 260,180 310,200 350,230

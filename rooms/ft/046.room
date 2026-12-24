@@ -1,0 +1,27 @@
+# The museum sign
+contour 1
+horizon 70
+front 196
+base 0,164 320,176
+sky 0,0 320,0 320,2 0,14
+layer rock t .82
+round 9
+around 270,200 284,184 304,184 320,190 320,200
+layer stone t .86
+round 8
+poly 18,166 34,160 44,166 42,188 22,186
+layer roof t .9
+round 2
+poly 0,30 30,16 150,20 160,6 320,6 320,36 40,38
+layer rail t 1.0
+round 4
+poly 44,126 140,126 304,138 304,164 200,154 44,140
+layer postL t .98
+round 3
+poly 32,38 44,38 44,162 32,160
+layer postR t .98
+round 3
+poly 304,36 320,36 320,186 304,186
+layer board t 1.1
+round 1
+poly 44,40 304,36 304,140 44,128

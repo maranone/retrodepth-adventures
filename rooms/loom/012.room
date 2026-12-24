@@ -1,0 +1,6 @@
+# The sea at night
+horizon 74
+front 144
+open
+sky 0,6 320,6 320,74 0,74
+base 0,74 320,74

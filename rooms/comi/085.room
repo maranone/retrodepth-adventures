@@ -1,0 +1,36 @@
+# The ride with the volcano
+plain 80,0 640,0 640,480 80,480
+horizon 160
+front 486
+plain 0,0 180,0 180,60 0,60
+base 0,380 60,300 200,280 480,270 540,310 640,330
+layer rockR t .9
+round 14
+mask 320,190 640,190 640,480 320,480
+layer rockT t 1.1
+round 12
+mask 410,0 640,0 640,200 410,120
+layer junkL t 1.0
+round 6
+mask 0,200 80,200 80,420 0,420
+layer rack t 1.25
+round 4
+poly 0,130 90,110 230,250 220,280 170,280 110,310 40,270
+layer track t 1.12
+round 5
+poly 200,450 300,390 440,330 450,340 300,420 220,470
+layer stage t 1.3
+round 0
+poly 0,350 200,280 480,276 490,300 300,350 100,410 60,410 60,360
+layer volcano t 1.5
+round 8
+poly 250,260 280,210 330,196 400,200 440,260 340,276
+layer lamp t 1.6
+round 8
+poly 420,130 450,110 480,130 460,160 430,150
+layer cloth t 1.9
+round 8
+poly 170,20 280,40 250,130 266,240 200,220 170,190
+layer wheel t 2.0
+round 5
+poly 290,0 400,0 400,90 340,110 290,90

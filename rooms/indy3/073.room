@@ -1,0 +1,43 @@
+# The gymnasium
+horizon 30
+front 128
+base 0,116 40,94 80,80 120,76 390,76 440,98 480,112
+layer doorL t 1.02
+round 2
+poly 0,60 40,64 64,48 64,96 40,102 0,124
+layer ring stand 122
+round 3
+poly 152,68 158,68 172,50 174,60 314,58 312,50 318,52 336,70 336,122 330,122 154,122
+layer hoopL t 1.25
+round 2
+poly 52,40 58,8 78,12 84,30 90,34 90,50 78,52 76,40
+layer hoopR t 1.25
+round 2
+poly 384,48 384,34 392,32 394,8 412,6 420,20 416,40 400,50
+layer man stand 94
+round 5
+poly 76,92 78,60 86,54 92,62 94,80 98,92
+layer sign t 1.6
+round 0
+poly 134,20 136,0 206,0 206,18
+layer bench stand 100
+round 4
+poly 384,100 382,86 400,84 440,96 440,108 420,108
+layer bucket stand 126
+round 4
+poly 308,126 308,112 322,110 326,124
+layer bell stand 112
+round 4
+poly 158,112 160,96 172,96 176,112
+layer locker t 1.7
+round 0
+poly 118,80 118,30 142,30 142,78
+layer stands t 1.6
+round 2
+poly 142,76 142,20 380,20 390,76
+layer girl t 1.5
+round 5
+poly 340,28 342,10 354,8 358,20 360,40 350,44
+layer scoreR t 1.2
+round 2
+poly 442,0 480,0 480,50 444,44

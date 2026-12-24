@@ -1,0 +1,12 @@
+# The rock slab
+contour 1
+wall 1.5
+layer top t .95
+round 8
+poly 0,0 180,0 120,26 70,46 30,54 8,64 0,64
+layer side t 1.25
+round 3
+poly 0,64 10,64 26,104 30,130 44,170 52,200 0,200
+layer right t 1.2
+round 3
+poly 236,0 320,0 320,108 296,84 270,46

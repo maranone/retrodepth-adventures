@@ -1,0 +1,34 @@
+# The crypt with the coffin
+horizon 150
+front 486
+base 0,250 180,236 200,186 280,176 420,204 540,204 640,240
+layer front t .9
+round 6
+mask 0,260 640,360 640,480 0,480
+layer arch t 1.25
+round 6
+mask 460,0 640,0 640,140 460,40
+layer coffinTop stand 392
+round 3
+poly 316,220 330,210 360,212 540,270 540,300 500,304 330,250
+layer coffin stand 392
+round 3
+mask 210,200 640,200 640,400 210,400
+layer coffinL t .95
+round 4
+poly 0,274 60,270 110,320 130,380 0,400
+layer skulls stand 262
+round 6
+poly 130,250 170,196 200,196 240,230 230,256 140,264
+layer column stand 210
+round 12
+poly 150,30 190,10 190,60 200,180 160,190 170,70
+layer column2 stand 206
+round 12
+poly 310,30 350,30 350,190 310,200 320,90
+layer plants t 1.9
+round 2
+poly 540,60 640,70 640,240 560,230 500,220 560,170
+layer niche t 2.7
+round 0
+poly 380,130 400,70 450,60 500,90 510,130

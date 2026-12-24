@@ -1,0 +1,23 @@
+# The ruined vault with the chains
+horizon 46
+front 144
+plain 0,0 320,0 320,144 0,144
+base 0,96 70,92 100,84 150,84 210,76 260,90 320,120
+layer chainF t .95
+round 4
+poly 216,0 236,0 262,20 290,36 304,50 320,60 320,76 296,70 270,50 250,36 230,20
+layer chest stand 118
+round 5
+poly 182,88 204,82 250,86 250,116 200,118
+layer pillar stand 96
+round 6
+poly 70,10 94,10 92,40 100,90 84,94 76,50
+layer chainL t 1.5
+round 3
+poly 0,24 30,32 50,40 90,34 130,16 150,0 154,6 130,28 90,44 50,48 20,40 0,34
+layer window t 3.5
+round 0
+poly 274,90 270,40 284,28 306,40 306,90 290,94
+layer slab t 1.7
+round 4
+poly 194,54 200,10 240,10 240,40 246,80 196,86

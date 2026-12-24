@@ -1,0 +1,5 @@
+# The tower with the stairs
+horizon 70
+front 189
+base 0,150 60,118 100,116 150,114 220,118 268,132 320,150
+bands 173 190

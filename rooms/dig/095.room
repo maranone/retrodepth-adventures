@@ -1,0 +1,22 @@
+# The museum, orange
+horizon 70
+front 204
+base 0,120 60,88 180,86 250,94 540,94 620,86 720,90 840,130
+layer pit t 1.02
+round 0
+poly 60,200 66,150 130,106 220,144 340,160 440,160 580,130 650,104 716,146 720,200
+layer spike stand 118
+round 3
+poly 386,116 396,78 408,116
+layer slab t 1.35
+round 1
+poly 250,96 300,42 480,42 532,94
+layer gateL t 1.5
+round 0
+poly 174,82 236,46 262,80 250,84
+layer gateR t 1.5
+round 0
+poly 528,92 554,60 566,64 576,90
+layer backwall t 1.7
+round 1
+poly 316,0 316,42 470,42 520,0

@@ -1,0 +1,16 @@
+# The way into the cathedral in the void
+wall 6
+cast 1.4
+plain 0,0 320,0 320,144 0,144
+layer pillarR t 1.3
+round 6
+poly 260,30 268,10 276,14 282,30 290,60 290,110 280,132 264,132 262,60
+layer pillarM t 1.6
+round 5
+poly 234,50 244,40 254,50 254,116 238,116
+layer pillarL t 1.5
+round 5
+poly 166,50 176,40 184,52 186,116 172,116
+layer arch t 1.45
+round 2
+poly 160,120 162,60 168,30 186,14 208,8 236,14 256,30 262,60 264,136 168,136

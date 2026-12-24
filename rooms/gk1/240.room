@@ -1,0 +1,18 @@
+# The detective's office
+horizon 8
+front 123
+base 0,80 20,78 60,88 92,78 112,64 140,60 200,72 270,78 320,84
+indoors
+bands all
+layer desk stand 98
+round 4
+poly 144,83 155,70 200,66 238,53 241,77 207,100 168,112 146,108
+layer shelves stand 70
+round 3
+poly 144,0 202,0 202,72 144,74
+layer microwave stand 88
+round 4
+poly 268,52 306,47 308,70 302,88 268,97
+layer files stand 86
+round 4
+poly 13,64 39,54 94,45 97,80 62,90 16,82

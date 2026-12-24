@@ -1,0 +1,20 @@
+# The basement
+horizon 45
+front 128
+base 0,120 52,103 616,103 656,122
+plain 540,0 614,0 614,106 540,106
+layer furnace t 1.14
+round 6
+mask 409,0 512,0 512,122 409,122
+layer grate t 1.18
+round 4
+mask 326,80 408,80 408,122 326,122
+layer tube t 1.2
+round 4
+poly 506,70 524,66 532,46 546,42 560,46 558,58 542,56 530,76 508,79
+layer pipes t 1.27
+round 6
+mask 108,0 409,0 409,110 108,110
+layer stairs t 1.75
+round 0
+poly 561,2 592,2 609,107 561,107

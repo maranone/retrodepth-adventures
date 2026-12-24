@@ -1,0 +1,24 @@
+# The scrap heap
+contour 1
+wall 1.5
+layer discs t 1.1
+round 6
+poly 176,64 184,46 226,38 240,46 236,66 206,84 184,80
+layer frame t .97
+round 4
+around 188,92 306,34 304,60 288,94 290,110 200,106
+layer axle t 1.0
+round 6
+poly 204,130 230,120 290,116 296,140 270,156 220,150
+layer beam t 1.05
+round 3
+poly 74,66 84,60 142,130 144,150 128,150
+layer wheel t 1.0
+round 6
+around 56,176 70,166 92,170 100,186 84,200 64,196
+layer wheelR t 1.05
+round 6
+around 72,110 84,94 100,104 110,130 90,146 74,136
+layer cam t 1.0
+round 6
+poly 182,130 196,124 212,136 212,150 196,158 184,148

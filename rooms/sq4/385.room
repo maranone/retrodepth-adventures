@@ -1,0 +1,8 @@
+# The mall, the burger shop
+horizon -10
+front 189
+base 0,88 130,92 190,92 320,98
+bands 116 127
+layer front stand 180
+round 3
+mask 0,130 320,130 320,190 0,190

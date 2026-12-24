@@ -1,0 +1,7 @@
+# The magic map
+horizon 100
+front 189
+wall 1.4
+layer map t 1
+round 2
+poly 10,18 40,6 120,10 250,6 280,0 314,0 318,172 270,182 150,178 40,186 4,178

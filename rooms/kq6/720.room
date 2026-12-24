@@ -1,0 +1,8 @@
+# The hall with the coloured windows
+horizon 85
+front 189
+base 0,142 80,138 210,138 320,142
+bands 190
+layer armour stand 145
+round 5
+poly 6,146 6,132 16,108 16,89 26,79 47,94 36,111 38,132 38,146

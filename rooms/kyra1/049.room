@@ -1,0 +1,8 @@
+# The willow by the edge of the wood
+horizon 60
+front 127
+base 0,104 140,100 200,104 320,104
+bands all
+layer willow stand 112
+round 9
+poly 139,0 179,0 172,50 174,83 193,106 151,104 133,114 117,120 130,102 148,91 146,60

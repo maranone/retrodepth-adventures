@@ -1,0 +1,12 @@
+# The hall of the castle
+horizon 40
+front 123
+base 0,112 80,86 120,84 150,82 200,82 250,84 290,84 320,88
+indoors
+bands all
+layer lion stand 101
+round 8
+poly 24,66 41,59 55,73 52,92 50,105 33,102 22,85
+layer right_arch stand 90
+round 4
+poly 293,9 309,0 320,0 320,93 300,90 298,40

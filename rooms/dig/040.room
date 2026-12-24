@@ -1,0 +1,15 @@
+# The parchment frame
+wall 1.4
+cast 1.0
+layer top t 1.0
+round 6
+poly 0,16 40,20 80,0 110,0 60,30 44,70 36,56 0,60
+layer leavesL t .97
+round 6
+poly 0,80 44,76 40,90 28,96 60,104 56,150 44,186 0,186
+layer leavesR t .97
+round 6
+poly 226,200 236,160 280,164 262,110 300,104 312,80 320,80 320,200
+layer corner t .97
+round 5
+poly 236,0 320,0 320,50 290,14 286,50 264,24

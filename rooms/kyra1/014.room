@@ -1,0 +1,9 @@
+# The pool of sorrow
+horizon 20
+front 127
+base 0,52 60,48 140,46 220,48 320,46
+bands all
+layer stones stand 60
+round 9
+poly 101,42 116,18 139,6 171,8 186,29 193,44 150,46
+poly 0,28 21,23 42,38 49,56 0,59

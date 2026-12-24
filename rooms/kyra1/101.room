@@ -1,0 +1,14 @@
+# The library
+horizon 40
+front 127
+base 0,116 34,90 80,76 240,76 290,90 320,102
+indoors
+layer fireplace stand 86
+round 10
+poly 95,29 113,11 134,14 180,16 209,18 203,32 222,38 225,61 197,74 177,76 167,89 157,86 145,76 117,74 104,61
+layer shelves slant 0,60 1.02 44,60 1.5
+round 0
+poly 0,0 40,0 44,92 0,118
+layer shelves_right slant 320,60 1.02 270,60 1.5
+round 0
+poly 320,0 280,0 270,92 320,104

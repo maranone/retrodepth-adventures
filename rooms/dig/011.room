@@ -1,0 +1,16 @@
+# The beach
+horizon 86
+front 206
+base 0,98 100,98 150,99 320,97
+layer rock t .95
+round 10
+poly 34,200 70,150 90,134 124,130 142,140 144,160 124,186 116,200
+layer rock2 t 1.0
+round 7
+poly 140,172 152,170 162,190 160,200 142,200
+layer rockL stand 144
+round 7
+poly 2,138 20,126 50,110 58,116 40,136 14,146
+layer rockR stand 138
+round 7
+poly 246,120 268,120 280,96 296,92 298,130 280,138 250,136

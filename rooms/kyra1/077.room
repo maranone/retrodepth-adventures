@@ -1,0 +1,6 @@
+# The lake of lava
+horizon 36
+front 127
+base 0,76 80,80 200,70 320,80
+indoors
+bands all

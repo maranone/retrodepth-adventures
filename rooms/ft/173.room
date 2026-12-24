@@ -1,0 +1,27 @@
+# The ore truck in the airship
+contour 1
+horizon 90
+front 190
+base 0,150 100,140 320,140
+indoors
+layer hoop t 1.15
+round 4
+around 270,0 306,0 302,30 288,36 272,20
+layer lights t 1.2
+round 2
+around 212,0 320,30 320,60 280,40 210,14
+layer stool t .84
+round 6
+poly 90,178 110,170 180,166 210,174 212,184 200,200 100,200
+layer truck stand 172
+round 3
+poly 108,140 122,134 120,96 144,90 146,74 178,68 178,48 186,48 186,66 224,68 226,50 230,50 232,80 280,86 290,110 290,160 242,166 180,166 114,168
+layer rear stand 166
+round 3
+around 290,80 320,80 320,168 296,160
+layer rib t 1.4
+round 5
+around 84,54 104,52 106,140 96,150 88,120
+layer rails t 1.25
+round 2
+around 0,90 40,120 70,136 70,146 20,130 0,110

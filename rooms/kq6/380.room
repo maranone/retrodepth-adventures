@@ -1,0 +1,13 @@
+# The oracle
+horizon 90
+front 189
+wall 2.4
+layer alexander t .9
+round 12
+mask 0,0 320,0 320,190 0,190
+layer basin t 1.12
+round 6
+poly 15,190 32,139 38,120 100,108 130,116 200,116 292,120 303,190
+layer oracle t 1.6
+round 10
+poly 101,114 106,69 118,39 134,26 155,18 176,28 192,44 209,79 209,120 130,120

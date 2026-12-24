@@ -1,0 +1,27 @@
+# The truck from behind
+contour 1
+horizon 100
+front 260
+sky 0,0 320,0 320,40 0,40
+wall 6
+layer grill t .95
+round 3
+poly 0,121 300,121 308,140 312,176 316,200 0,200
+layer roof t 1.02
+round 4
+poly 0,46 262,45 280,56 320,128 320,168 302,126 266,60 256,54 0,54
+layer stackL t 1.1
+round 6
+poly 64,46 64,34 70,26 70,6 80,6 80,28 86,36 86,46
+layer stackR t 1.1
+round 6
+poly 208,46 212,24 220,24 222,46
+layer engine t 1.25
+round 6
+poly 66,64 120,58 200,62 206,74 216,84 220,92 180,90 120,92 68,92
+layer bench t 1.2
+round 5
+poly 0,110 100,106 124,90 180,90 200,110 300,118 300,122 0,122
+layer cab t 1.45
+round 1
+poly 0,54 266,54 300,124 0,124 0,106 48,102 50,58 12,58 12,104 0,106

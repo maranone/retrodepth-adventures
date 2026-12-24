@@ -1,0 +1,7 @@
+# The pantry
+horizon 45
+front 128
+base 0,120 46,104 256,104 320,126
+layer shelf stand 106
+round 3
+poly 162,106 162,11 222,11 222,106

@@ -1,0 +1,12 @@
+# The bedroom
+horizon 85
+front 189
+base 0,165 52,152 80,143 250,143 300,163 320,168
+layer chandelier t 1.6
+round 3
+poly 150,74 158,12 168,12 178,76 178,98 152,98
+layer things stand 148
+round 5
+poly 175,126 204,123 204,147 178,147
+poly 236,136 269,133 277,150 249,152
+bands 190 159

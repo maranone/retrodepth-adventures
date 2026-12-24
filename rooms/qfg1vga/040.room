@@ -1,0 +1,17 @@
+# The yard of the castle, the stable
+horizon 10
+front 189
+base 0,44 320,44
+sky 230,14 280,0 320,0 290,30 230,20
+layer front stand 189
+round 4
+mask 0,160 110,160 110,190 0,190
+layer edge stand 189
+round 2
+poly 320,119 320,190 234,190
+layer hay stand 187
+round 9
+poly 191,169 219,144 250,136 277,138 272,161 245,190 198,190
+layer stable stand 148
+round 0
+poly 74,64 119,24 320,34 320,132 270,148 200,150 130,140 92,132 92,75

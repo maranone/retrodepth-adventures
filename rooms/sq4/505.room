@@ -1,0 +1,15 @@
+# The supercomputer, the two tubes
+horizon 100
+front 189
+wall 3.2
+cast 1.2
+layer walk t 1.1
+round 0
+poly 0,190 32,146 77,126 243,126 288,146 320,190
+layer ramps t 1.5
+round 0
+poly 0,86 23,86 39,62 89,62 78,99 64,140 0,140
+poly 320,140 256,140 242,99 231,62 281,62 297,86 320,86
+layer top t 1.9
+round 14
+mask 0,0 320,0 320,56 0,56

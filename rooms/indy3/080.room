@@ -1,0 +1,18 @@
+# Below the Zeppelin
+wall 6
+cast 1.1
+layer prop t 1.0
+round 3
+poly 0,0 30,0 70,16 100,60 104,96 96,140 70,172 40,186 0,186
+layer hull t 1.4
+round 6
+poly 38,0 320,0 320,40 104,108 100,60 70,16
+layer planeB t 2.4
+round 4
+poly 124,86 128,76 230,52 240,58 200,72 206,106 184,110 176,84 128,90
+layer fin t 1.35
+round 2
+poly 126,104 146,98 154,150 144,152 136,140
+layer clouds t 5
+round 6
+poly 178,192 200,170 240,130 290,100 320,100 320,192

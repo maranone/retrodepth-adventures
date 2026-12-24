@@ -1,0 +1,25 @@
+# The stone circle
+horizon 40
+front 200
+base 0,100 100,92 320,92
+layer stoneF t .95
+round 7
+poly 100,190 106,130 112,86 120,78 128,90 134,130 146,170 144,190
+layer stoneR t 1.0
+round 7
+poly 240,162 256,130 262,90 274,62 286,70 284,120 292,162
+layer altar stand 156
+round 10
+poly 84,124 110,120 126,130 136,104 160,86 200,90 234,120 230,138 200,130 200,152 150,156 140,150 136,130
+layer stoneL stand 134
+round 6
+poly 16,130 18,60 20,46 30,56 40,80 46,110 50,134
+layer stoneL2 stand 130
+round 5
+poly 40,112 36,74 44,74 58,106 68,130
+layer stoneB stand 104
+round 5
+poly 116,80 118,40 122,24 132,40 138,90 128,100
+layer stoneB2 stand 100
+round 5
+poly 218,98 222,66 236,24 244,60 248,98

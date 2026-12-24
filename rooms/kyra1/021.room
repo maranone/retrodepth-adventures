@@ -1,0 +1,8 @@
+# The well
+horizon 24
+front 127
+base 0,50 60,50 180,56 320,54
+bands all
+layer bench stand 82
+round 2
+poly 251,62 280,58 301,67 296,85 260,82

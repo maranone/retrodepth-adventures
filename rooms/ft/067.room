@@ -1,0 +1,20 @@
+# The chest on the stage
+contour 1
+horizon 100
+front 196
+base 0,170 320,170
+layer chest t .95
+round 3
+poly 144,146 148,138 178,138 182,150 180,178 146,178
+layer boxL t 1.05
+round 1
+poly 17,116 48,116 48,170 17,170
+layer boxR t 1.05
+round 1
+poly 273,116 304,116 304,170 273,170
+layer curtainL t 1.15
+round 3
+poly 10,0 82,0 82,98 10,98
+layer curtainR t 1.15
+round 3
+poly 240,0 306,0 306,78 240,78

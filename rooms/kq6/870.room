@@ -1,0 +1,8 @@
+# The hall with the winged horse
+horizon 85
+front 189
+base 0,142 80,138 210,138 320,142
+bands 190
+layer bench stand 141
+round 3
+poly 124,126 174,126 174,134 165,142 133,142 124,134

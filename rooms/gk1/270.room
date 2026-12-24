@@ -1,0 +1,14 @@
+# The house on the avenue
+horizon 60
+front 123
+base 0,124 100,122 110,112 200,112 210,122 320,124
+layer columns t 1.35
+round 2
+poly 82,0 102,0 100,126 80,126
+poly 206,0 226,0 226,126 206,126
+layer steps stand 121
+round 0
+poly 107,110 201,110 213,126 97,126
+layer arch t 1.75
+round 2
+poly 103,31 116,8 150,0 173,2 196,16 207,33 207,116 170,116 170,40 136,40 136,116 103,116

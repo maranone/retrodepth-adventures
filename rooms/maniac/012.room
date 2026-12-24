@@ -1,0 +1,20 @@
+# The second landing
+horizon 45
+front 128
+base 0,125 78,123 130,105 425,105 470,121 612,121 640,123
+layer columns t .98
+round 7
+mask 154,0 190,0 190,128 154,128
+mask 338,0 378,0 378,128 338,128
+layer plant stand 113
+round 6
+mask 94,12 140,12 140,116 94,116
+layer banister slant 66,120 1.12 115,5 1.42
+round 3
+mask 56,0 122,0 122,124 56,124
+layer stairs slant 30,118 1.16 90,5 1.5
+round 1
+poly 0,125 14,104 56,0 118,0 74,122
+layer railing stand 119
+round 2
+poly 468,90 596,88 590,119 474,119

@@ -1,0 +1,8 @@
+# The wood of the big trees
+horizon 20
+front 127
+base 0,40 320,40
+bands all
+layer rock stand 58
+round 10
+poly 17,41 26,12 46,4 81,6 102,28 122,53 60,60 39,56

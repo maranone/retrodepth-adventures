@@ -1,0 +1,21 @@
+# The engine of the car
+contour 1
+wall 2.2
+layer block t .92
+round 4
+poly 0,100 40,94 80,104 130,122 90,152 60,166 56,200 0,200
+layer plate t .95
+round 4
+around 140,200 170,160 190,134 240,126 300,120 320,130 320,200
+layer stackL t 1.0
+round 6
+poly 0,8 14,0 20,0 28,40 36,100 20,96 6,50
+layer hoses t 1.15
+round 7
+poly 90,86 116,68 150,72 210,84 214,100 196,134 170,130 100,104
+layer stackR t 1.4
+round 5
+poly 124,12 134,0 144,14 140,60 126,60
+layer fender t 1.5
+round 3
+poly 146,76 160,50 250,48 260,60 250,110 214,116 214,86

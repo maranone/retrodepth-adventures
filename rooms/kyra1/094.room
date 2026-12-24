@@ -1,0 +1,6 @@
+# The passages of the castle
+horizon 20
+front 127
+base 0,86 40,66 60,62 86,38 236,38 262,62 284,66 320,86
+indoors
+bands all

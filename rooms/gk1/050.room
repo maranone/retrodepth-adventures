@@ -1,0 +1,8 @@
+# A talk
+horizon 60
+front 100
+wall 1.7
+painted 0,0 320,0 320,101 0,101
+layer gabriel t 1
+round 10
+poly 0,59 21,47 17,19 35,0 65,0 85,15 79,44 86,59 94,69 97,98 39,103 18,86

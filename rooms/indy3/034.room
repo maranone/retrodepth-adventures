@@ -1,0 +1,25 @@
+# The colonel's office
+horizon 40
+front 128
+base 20,112 90,100 330,100 410,112
+layer pillarL t 1.0
+round 8
+poly 0,0 20,0 22,44 14,64 18,128 0,128
+layer pillarR t 1.0
+round 8
+poly 394,0 432,0 432,128 404,128 408,70 398,44
+layer desk t 1.3
+round 4
+poly 168,110 168,86 206,84 208,76 226,76 228,84 266,86 266,110
+layer cabinet t 1.4
+round 3
+poly 46,104 46,60 68,58 70,46 84,46 84,58 104,60 104,102
+layer kennel t 1.25
+round 4
+poly 328,84 344,74 370,76 378,86 378,114 330,114
+layer lamp t 1.2
+round 3
+poly 166,34 168,0 212,0 212,28 270,30 272,38 166,40
+layer flag t 1.7
+round 0
+poly 190,86 190,0 240,0 240,86

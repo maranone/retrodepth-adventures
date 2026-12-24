@@ -1,0 +1,12 @@
+# Ropes at night
+contour 1
+wall 6
+layer rope t .95
+round 1
+poly 184,0 189,0 189,200 184,200
+layer ropeR t .95
+round 1
+poly 275,0 280,0 280,200 275,200
+layer roof t 1.3
+round 0
+poly 0,0 76,0 108,52 108,66 38,66 36,200 0,200

@@ -1,0 +1,10 @@
+# The bright hall
+horizon 80
+front 204
+base 0,146 100,128 230,130 260,140 320,156
+layer beam t 1.3
+round 0
+poly 180,60 206,76 320,150 320,156 230,132
+layer hole t 1.0
+round 0
+poly 120,162 180,142 264,170

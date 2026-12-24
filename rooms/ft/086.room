@@ -1,0 +1,6 @@
+# The edge of a door
+contour 1
+wall 3
+layer door t 1.0
+round 12
+poly 256,0 320,0 320,200 236,200 230,90 240,50

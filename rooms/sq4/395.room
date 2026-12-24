@@ -1,0 +1,11 @@
+# The mall, the software shop
+horizon -90
+front 189
+base 0,0 320,0
+cast 1.12
+layer front t .9
+round 3
+mask 0,110 150,110 150,190 0,190
+layer sign t 1.05
+round 3
+mask 150,0 320,0 320,90 150,90

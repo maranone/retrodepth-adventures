@@ -1,0 +1,18 @@
+# The dark forest, the stream
+horizon 62
+front 189
+base 0,104 40,110 100,88 130,80 190,84 320,84
+layer right_tree stand 160
+round 11
+poly 230,0 278,0 278,110 291,151 271,160 238,163 232,100
+layer left_tree stand 152
+round 9
+poly 0,0 18,0 22,110 33,152 0,156
+layer rocks stand 145
+round 7
+poly 197,148 203,122 222,118 237,120 237,148
+poly 31,142 38,122 56,117 72,128 83,145
+layer bank stand 116
+round 7
+poly 136,75 234,45 236,122 205,124 187,110 159,94
+bands 106 169 180 190

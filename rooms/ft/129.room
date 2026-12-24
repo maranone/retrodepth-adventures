@@ -1,0 +1,23 @@
+# Inside the airship, running
+contour 1
+horizon 108
+front 190
+tunnel 180,112 170
+layer handle t .82
+round 7
+poly 140,200 150,170 160,162 184,164 210,186 220,200
+layer hull t .9
+round 9
+poly 0,0 60,0 44,60 48,130 70,200 0,200
+layer pipes slant 300,140 1.3 460,150 1.0
+round 5
+around 340,136 400,130 480,126 480,186 420,176 360,170 340,156
+layer boxes t 1.15
+round 4
+around 340,40 420,20 470,20 480,90 420,120 380,90
+layer truck t 3.2
+round 3
+poly 152,108 162,100 208,100 216,112 216,138 152,138
+layer hoop t 1.5
+round 5
+around 92,40 110,30 130,60 120,110 130,150 110,150 98,100

@@ -1,0 +1,68 @@
+# The vault full of art
+horizon 50
+front 128
+base 0,120 50,112 100,104 200,96 300,92 460,96 560,100 680,112
+layer mona t 1.0
+round 0
+poly 0,14 50,28 50,110 0,120
+layer stairsR t 1.02
+round 4
+mask 550,28 680,28 680,128 550,128
+layer paintA stand 118
+round 2
+poly 90,114 94,72 110,74 108,118
+layer paintB stand 112
+round 2
+poly 112,96 116,78 126,80 134,106 122,112
+layer nude stand 98
+round 6
+poly 132,96 134,80 140,60 150,62 154,78 176,88 178,98
+layer cratesL t 1.55
+round 3
+poly 52,104 52,56 84,56 132,60 132,100 100,104
+layer sheetL t 1.5
+round 5
+poly 70,54 78,28 100,26 106,54
+layer cratesM t 2.0
+round 3
+poly 130,78 130,40 150,18 200,18 200,80
+layer cratesN t 1.9
+round 3
+poly 202,86 202,46 210,20 240,20 244,62 244,90
+layer darkP t 1.6
+round 3
+poly 242,98 246,70 262,62 280,74 280,102
+layer pillarL t 1.5
+round 7
+poly 268,46 276,40 286,48 288,60 288,96 270,96 270,58
+layer stage t 1.35
+round 3
+poly 300,104 300,68 430,68 430,104 360,108 320,112
+layer painting t 1.55
+round 0
+poly 296,64 300,30 320,14 360,18 430,14 438,60 430,68 300,70
+layer pillarM t 1.45
+round 7
+poly 452,46 460,38 470,48 472,60 472,100 454,100 454,58
+layer paintsR t 1.4
+round 2
+poly 466,102 466,70 516,70 516,102
+poly 516,100 518,80 532,80 532,100
+poly 484,68 486,56 514,56 514,68
+layer soldier t 1.7
+round 0
+poly 500,56 500,16 532,18 532,58
+layer couple t 1.6
+round 0
+poly 580,58 580,22 608,22 608,58
+layer green t 1.5
+round 2
+poly 534,60 542,54 552,90 544,94
+poly 558,92 558,64 590,64 590,92
+layer statueR t 1.2
+round 6
+poly 656,104 656,80 662,72 670,82 672,104
+layer bulbs t 1.1
+round 3
+poly 186,30 188,0 192,0 194,30
+poly 554,24 556,0 558,0 560,24

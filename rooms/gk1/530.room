@@ -1,0 +1,9 @@
+# The bedroom of the castle
+horizon 36
+front 123
+base 0,118 34,108 150,98 160,90 230,88 260,100 320,112
+indoors
+bands all
+layer lion stand 112
+round 6
+poly 0,12 14,5 32,17 32,34 0,37

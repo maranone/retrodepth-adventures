@@ -1,0 +1,15 @@
+# The window of the truck
+contour 1
+horizon 58
+front 210
+base 0,62 320,62
+sky 0,16 190,16 260,20 320,20 320,30 0,30
+layer mirrorglass t .97
+round 0
+poly 206,28 248,28 252,138 208,132
+layer mirror t .92
+round 3
+poly 192,24 254,20 258,146 200,144 192,136
+layer frame t 1.05
+round 3
+poly 0,144 264,144 268,20 0,20 0,0 320,0 320,20 292,20 292,120 320,120 320,200 0,200

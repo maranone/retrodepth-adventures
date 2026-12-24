@@ -1,0 +1,16 @@
+# The roofs
+horizon 100
+front 128
+open
+wall 4
+cast 1.15
+sky 0,0 320,0 320,128 0,128
+layer tower t 1.2
+round 4
+mask 112,42 181,42 181,128 112,128
+layer roofL t 1.35
+round 3
+mask 8,60 120,60 120,128 8,128
+layer roofR t 1.5
+round 3
+mask 180,84 300,84 300,128 180,128

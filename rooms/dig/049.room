@@ -1,0 +1,17 @@
+# The stream
+horizon 40
+front 204
+wall 2.4
+cast 1.0
+layer rootF t .9
+round 5
+poly 96,200 104,166 120,166 170,166 196,184 200,200
+layer cliffR t 1.0
+round 9
+poly 170,200 200,150 220,100 256,60 262,10 290,0 320,0 320,200
+layer cliffL t 1.0
+round 9
+poly 0,60 24,0 28,50 40,100 60,126 50,150 56,200 0,200
+layer branches t 1.4
+round 4
+poly 30,0 170,0 160,70 100,76 40,110 30,60

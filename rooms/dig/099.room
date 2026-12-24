@@ -1,0 +1,12 @@
+# The brown wall, corner
+wall 1.4
+cast 1.0
+layer right t 1.0
+round 6
+poly 320,16 280,90 276,104 300,140 320,166
+layer left t 1.05
+round 5
+poly 0,0 60,0 30,30 0,64
+layer bottom t 1.05
+round 5
+poly 0,136 40,170 70,200 0,200

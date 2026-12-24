@@ -1,0 +1,15 @@
+# The dashboard at night
+contour 1
+wall 3
+layer gauges t .92
+round 4
+poly 50,176 56,152 80,146 108,150 130,152 134,180 60,184
+layer gauges2 t .92
+round 4
+poly 196,176 200,150 230,150 264,152 270,176 260,184 200,182
+layer dash t 1.0
+round 4
+poly 14,126 116,124 206,124 304,126 320,150 320,200 0,200 0,160
+layer top t 1.05
+round 3
+poly 0,0 320,0 320,30 290,40 230,56 110,56 60,46 0,40

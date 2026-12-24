@@ -1,0 +1,12 @@
+# In the house of the sheriff
+horizon 55
+front 189
+base 0,140 40,124 90,124 156,126 200,106 320,140
+layer beam stand 189
+round 0
+mask 0,0 84,0 30,64 14,190 0,190
+mask 270,160 320,160 320,190 270,190
+layer chandelier t 1.3
+round 3
+mask 200,0 300,0 300,60 200,60
+bands 155 151 173 127

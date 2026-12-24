@@ -1,0 +1,11 @@
+# The mall, the clothes shop
+horizon -90
+front 189
+base 0,0 320,0
+cast 1.12
+layer front t .9
+round 3
+mask 140,90 320,90 320,190 140,190
+layer left_house t 1.15
+round 6
+mask 0,0 140,0 140,90 0,90

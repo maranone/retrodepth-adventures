@@ -1,0 +1,25 @@
+# The cave with the light
+horizon 80
+front 206
+base 0,130 60,130 100,118 250,118 320,130
+layer bushM t .92
+round 6
+poly 100,180 104,160 150,166 156,180 130,186
+layer bushL t .92
+round 6
+poly 26,196 40,158 72,160 64,190
+layer bushR t .92
+round 6
+poly 220,196 230,170 280,174 290,196
+layer rockR stand 160
+round 6
+poly 250,156 256,136 282,138 284,150 270,162
+layer vines t 1.1
+round 3
+around 0,30 40,10 70,30 90,80 80,130 40,130 20,80
+layer slope t 1.5
+round 2
+poly 124,110 130,88 140,80 214,82 246,118 124,118
+layer hole t 2.6
+round 0
+poly 132,68 140,20 150,0 200,0 216,30 218,70 214,86 138,82

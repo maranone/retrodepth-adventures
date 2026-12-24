@@ -1,0 +1,15 @@
+# The mall, the malt shop
+horizon -90
+front 189
+base 0,0 320,0
+cast 1.12
+layer front t .9
+round 3
+mask 0,105 170,105 170,190 0,190
+layer sign t 1.05
+round 4
+mask 140,0 320,0 320,64 140,64
+layer towers t 1.1
+round 12
+poly 244,60 248,44 262,40 282,42 288,55 296,63 298,96 296,114 280,120 255,118 244,105
+poly 103,0 158,0 158,41 151,52 119,52 106,43

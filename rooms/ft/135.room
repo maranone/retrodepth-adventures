@@ -1,0 +1,6 @@
+# The gorge wall
+contour 1
+wall 2.4
+layer rocks t 1.05
+round 9
+poly 0,156 40,150 100,160 180,170 240,156 320,154 320,200 0,200

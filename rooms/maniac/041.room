@@ -1,0 +1,17 @@
+# The publisher
+horizon 45
+front 128
+base 0,119 34,102 276,102 320,119
+layer bin stand 119
+round 4
+mask 156,96 182,96 182,126 156,126
+layer desk stand 121
+round 4
+mask 20,50 160,50 160,128 20,128
+layer lamp t 1.24
+round 4
+poly 42,89 42,27 32,15 39,8 57,8 63,16 53,27 53,89
+layer window t 4
+round 0
+poly 125,18 192,18 192,92 125,92
+poly 199,18 265,18 265,92 199,92

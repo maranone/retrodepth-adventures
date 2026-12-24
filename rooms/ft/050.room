@@ -1,0 +1,23 @@
+# The cave with the painted faces
+contour 1
+horizon 64
+front 184
+base 0,124 40,120 200,118 230,128 280,132 320,150
+layer stoneL t .84
+round 12
+around 0,146 14,140 24,160 50,160 66,180 80,200 0,200
+layer slabs t .84
+round 6
+around 238,200 280,150 300,126 320,122 320,200
+layer slabs2 stand 170
+round 5
+around 220,160 236,132 250,122 256,136 270,116 282,122 268,150 260,170 240,172
+layer termite stand 128
+round 11
+around 196,114 220,64 232,28 250,20 258,60 272,84 278,118 262,132 214,126
+layer ropes t 1.4
+round 3
+around 0,0 76,0 60,12 28,30 0,46
+layer face t 2.2
+round 6
+around 0,50 40,34 90,20 150,40 220,50 226,60 190,80 120,92 70,96 40,116 0,116

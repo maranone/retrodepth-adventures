@@ -1,0 +1,15 @@
+# Gabriel's room
+horizon 16
+front 123
+base 0,118 60,104 90,92 130,90 180,88 210,84 290,90 320,104
+indoors
+bands all
+layer desk stand 103
+round 5
+poly 28,84 80,69 99,77 92,98 60,106 28,111
+layer chest stand 90
+round 3
+poly 126,66 154,66 154,93 126,93
+layer drawers stand 86
+round 3
+poly 193,62 248,60 248,90 204,92

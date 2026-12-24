@@ -1,0 +1,21 @@
+# A girder of the Zeppelin
+horizon 60
+front 128
+plain 0,0 320,0 320,128 0,128
+base 0,106 320,106
+layer girdL t .98
+round 3
+poly 0,0 20,0 88,128 48,128 0,44
+layer girdR t .98
+round 3
+poly 320,0 300,0 232,128 272,128 320,44
+layer rail t 1.25
+round 2
+poly 60,94 260,94 260,112 60,112
+layer ropes t 1.2
+round 1
+poly 90,0 96,0 98,94 88,94
+poly 226,0 232,0 234,94 224,94
+layer girdB t 2.5
+round 1
+poly 90,8 230,8 230,92 90,92

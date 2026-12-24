@@ -2,7 +2,7 @@
 // Developer tool: plays a list of commands without a window and writes what the game shows.
 //   rds_probe <gameDir> <outPrefix> <command>...      (RDS_SLOT=n starts from a save)
 //   k:x key x   K:esc   m:x,y move   c:x,y click   r:x,y right click   w:n wait n frames   s:name picture   v variables that changed
-//   save:n   room:n   say (one line about the room)
+//   save:n   room:n   say (one line about the room)   d:x,y press and hold   up let go
 #include "bridge/host.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
@@ -25,14 +25,24 @@ int main(int argc, char **argv) {
     for (int i = 3; i < argc; ++i) {
         const std::string c = argv[i]; int x = 0, y = 0; const bool xy = c.size() > 2 && std::sscanf(c.c_str() + 2, "%d,%d", &x, &y) == 2;
         if (c == "say") say("");
+        else if (c == "o") { if (auto r = h.room()) for (auto &k : r->objects) if (k.usable) std::printf("object %d at %d,%d %dx%d state %d\n", k.id, k.x, k.y, k.w, k.h, k.state); }
+        else if (c[0] == 'x' && c[1] == ':') for (int n = std::atoi(c.c_str() + 2), q = 0; q < n; ++q) {      // compare the layers with the engine's own picture, frame by frame
+            wait(1); auto s = h.room(); if (!s) continue; auto comp = s->picture; int wrong = 0;
+            for (auto &a : s->actors) for (int y = 0; y < a.bh; ++y) for (int x = 0; x < a.bw; ++x) { const int k = y * a.bw + x; const std::size_t d = (std::size_t)(a.by + y) * s->w + a.bx + x; if (a.alpha[k] == 255 && !(a.zplane && a.zplane <= (int)s->masks.size() && s->masks[a.zplane - 1][d])) comp[d] = a.pixels[k]; }
+            for (int y = 0; y < s->h; ++y) for (int x = 0; x < s->viewW; ++x) wrong += comp[(std::size_t)y * s->w + x + s->camLeft] != s->native[(std::size_t)y * s->viewW + x];
+            std::printf("frame room %d cam %d wrong %d", s->room, s->camLeft, wrong); for (auto &a : s->actors) std::printf(" %d(%d,%d %d,%d)", a.id, a.x, a.y, a.bx, a.by); puts("");
+        }
         else if (c == "K:esc") { h.key(Key::Escape); wait(3); }
         else if (c == "K:dot") { h.key(Key::Period); wait(3); }
         else if (c[0] == 'k') { h.key(Key::Letter, c[2]); wait(4); }
         else if (c[0] == 'w' && c[1] == ':') wait(std::atoi(c.c_str() + 2));
         else if (c[0] == 'm' && xy) { h.mouseMove(x, y); wait(4); }
         else if ((c[0] == 'c' || c[0] == 'r') && xy) { h.mouseMove(x, y); wait(3); h.mouseButton(c[0] == 'r', true); wait(2); h.mouseButton(c[0] == 'r', false); wait(4); }
+        else if (c[0] == 'd' && xy) { h.mouseMove(x, y); wait(3); h.mouseButton(false, true); wait(12); }   // press and hold
+        else if (c == "up") { h.mouseButton(false, false); wait(4); }
         else if (c.rfind("save:", 0) == 0) { h.save(std::atoi(c.c_str() + 5)); wait(6); }
         else if (c.rfind("room:", 0) == 0) { h.jumpToRoom(std::atoi(c.c_str() + 5)); wait(14); }
+        else if (c.rfind("pic:", 0) == 0) { h.jumpToRoom(100000 + std::atoi(c.c_str() + 4)); wait(6); }
         else if (c == "v") { h.debugVars(); wait(2); }
         else if (c[0] == 'a' && c[1] == ':') { h.act(std::atoi(c.c_str() + 2)); wait(4); }
         else if (c[0] == 'u' && c[1] == ':') {   // what lies over the room: the pieces side by side, then the buttons, then the pointer

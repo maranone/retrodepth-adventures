@@ -1,0 +1,34 @@
+# The tent
+horizon 50
+front 144
+base 0,120 40,110 90,96 140,92 180,92 240,102 320,130
+layer table stand 142
+round 2
+mask 194,84 320,84 320,144 194,144
+layer rags stand 136
+round 6
+mask 20,110 118,110 118,137 20,137
+layer oven stand 126
+round 4
+poly 24,100 40,76 60,74 86,78 88,116 76,122 30,120
+layer basket stand 100
+round 6
+poly 84,86 92,78 110,80 116,90 106,98 90,100
+layer rack stand 112
+round 3
+poly 218,64 230,60 258,62 262,70 260,104 244,102 224,100
+layer pennants t 1.25
+round 3
+poly 14,40 60,20 94,12 98,34 60,56 44,58 34,70 16,68
+layer flowers t 1.2
+round 5
+poly 110,6 320,6 320,30 292,30 288,60 280,40 276,20 250,30 220,28 190,20 150,14
+layer door t 3.6
+round 0
+poly 138,88 138,50 154,30 162,20 172,40 182,60 182,90
+layer curtainL t 1.9
+round 7
+poly 98,24 150,14 160,18 154,34 138,54 136,86 120,86 128,50
+layer curtainR t 1.9
+round 7
+poly 162,18 178,14 210,40 230,60 208,80 184,88 180,56 170,36

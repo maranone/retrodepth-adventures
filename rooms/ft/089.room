@@ -1,0 +1,12 @@
+# The photograph
+contour 1
+wall 1.25
+layer thumb t .9
+round 9
+poly 234,20 244,14 272,20 296,40 304,66 306,80 290,92 264,90 240,60
+layer sleeve t .93
+round 6
+poly 300,40 320,48 320,160 290,150 296,96 306,80
+layer photo t 1.1
+round 0
+poly 0,140 30,80 170,0 224,20 240,64 264,92 292,92 292,130 232,200 0,200

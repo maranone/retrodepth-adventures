@@ -1,0 +1,18 @@
+# The first landing
+horizon 45
+front 128
+base 0,118 84,96 552,96 640,118
+layer rail t .97
+round 3
+mask 0,66 640,66 640,128 0,128
+layer curve t 1.0
+round 3
+poly 231,128 231,90 248,91 270,98 288,111 302,128
+poly 348,128 358,106 370,95 386,90 397,90 397,128
+layer door t 1.55
+round 3
+poly 273,6 342,6 342,96 273,96
+layer screens t 1.55
+round 3
+poly 182,16 242,16 242,64 182,64
+poly 374,16 434,16 434,64 374,64

@@ -1,0 +1,6 @@
+# Maureen's eyes
+contour 1
+wall 1.12
+layer face t 1.0
+round 12
+poly 0,0 296,0 288,40 282,90 300,130 290,190 284,200 0,200

@@ -1,0 +1,5 @@
+# The statue in the garden
+horizon -10
+front 127
+base 0,20 320,20
+bands all

@@ -1,0 +1,12 @@
+# In the bushes
+contour 1
+wall 3
+layer left t 1.0
+round 6
+around 0,40 40,64 78,58 100,96 124,112 140,134 120,150 100,200 0,200
+layer front t .84
+round 6
+poly 60,170 130,146 190,146 250,150 300,140 320,150 320,200 40,200
+layer right t 1.1
+round 6
+around 200,130 222,100 260,68 300,46 320,40 320,180 220,160

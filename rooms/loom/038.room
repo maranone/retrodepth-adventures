@@ -1,0 +1,11 @@
+# The cell
+horizon 60
+front 144
+plain 0,0 320,0 320,144 0,144
+base 0,136 80,130 112,112 200,114 240,134 320,144
+layer door stand 126
+round 3
+poly 80,124 80,60 86,54 100,54 104,62 104,118
+layer hay stand 122
+round 4
+poly 148,120 166,110 196,112 206,122 180,126

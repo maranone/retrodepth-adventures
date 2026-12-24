@@ -1,0 +1,8 @@
+# Inside the volcano
+horizon 90
+front 189
+wall 1.7
+sky 124,0 224,0 222,18 200,33 148,33 128,18
+layer rocks t .92
+round 10
+mask 0,60 320,60 320,190 0,190

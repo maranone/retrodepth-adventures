@@ -1,0 +1,11 @@
+# The commercial
+horizon 45
+front 128
+wall 1
+cast 1.42
+layer desk t 1.35
+round 3
+mask 70,54 238,54 238,122 70,122
+layer picture t 1.6
+round 0
+poly 66,18 72,16 234,16 240,20 240,114 234,119 72,119 66,114

@@ -1,0 +1,8 @@
+# The crystals of the alchemist
+horizon 20
+front 127
+base 0,40 320,40
+bands all
+layer crystals stand 112
+round 6
+poly 77,74 110,81 110,0 138,12 160,86 166,19 184,0 204,19 205,76 222,50 234,72 250,79 228,102 215,114 170,116 129,114 109,106

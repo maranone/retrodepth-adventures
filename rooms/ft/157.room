@@ -1,0 +1,6 @@
+# The wall edge
+contour 1
+wall 4
+layer stone t 1.0
+round 6
+poly 212,0 320,0 320,200 214,200 212,160 204,110 212,50

@@ -1,0 +1,18 @@
+# The pocket computer
+wall 1.6
+cast 1.0
+layer thumbR t .95
+round 9
+poly 234,14 244,2 260,4 280,20 320,70 320,110 262,100 250,60
+layer fingers t .97
+round 6
+poly 50,30 60,18 80,30 82,60 78,100 70,130 64,170 50,150 36,120 48,70
+layer screen t .99
+round 0
+poly 100,18 222,12 246,152 80,158
+layer case t 1.0
+round 4
+poly 84,30 100,10 226,4 238,20 266,176 260,196 70,196 62,180
+layer suit t 1.2
+round 6
+poly 250,86 320,110 320,200 266,200

@@ -1,0 +1,20 @@
+# The kitchen
+horizon 45
+front 128
+base 0,126 30,121 86,102 556,102 590,119 640,128
+layer fridge stand 111
+round 5
+poly 482,114 482,32 495,29 498,17 530,17 532,29 542,31 547,39 547,114
+layer cupboard t 1.22
+round 3
+poly 181,4 303,4 303,63 238,63 238,57 181,57
+layer counter stand 111
+round 3
+poly 180,68 475,68 475,114 180,114
+layer knives t 1.36
+round 2
+poly 302,47 365,47 365,57 350,73 304,73
+layer windows t 2.2
+round 0
+poly 111,20 158,20 158,52 111,52
+poly 374,20 450,20 450,53 374,53

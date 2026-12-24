@@ -1,0 +1,9 @@
+# The lecture hall
+horizon 0
+front 123
+base 0,102 50,98 90,84 170,80 320,72
+indoors
+bands all
+layer stage stand 74
+round 0
+poly 161,70 262,68 262,82 169,84

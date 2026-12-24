@@ -1,0 +1,12 @@
+# With Darm and Brandywine
+horizon 20
+front 127
+base 0,60 120,66 180,54 240,60 320,56
+indoors
+bands all
+layer darm stand 84
+round 6
+poly 121,45 133,39 143,58 172,60 175,72 152,76 150,87 126,84
+layer dragon t 1.7
+round 14
+poly 0,38 40,28 89,37 109,18 149,0 240,0 302,18 302,73 279,62 220,56 180,66 111,72 90,99 59,72 0,72

@@ -1,0 +1,7 @@
+# The door of the castle
+horizon 70
+front 189
+base 0,184 78,160 88,132 170,122 216,156 320,140
+layer pillar stand 183
+round 0
+poly 0,0 80,0 78,162 0,187

@@ -1,0 +1,11 @@
+# The screen of the cash machine
+horizon 100
+front 189
+wall 1.25
+painted 0,0 320,0 320,190 0,190
+layer frame t 1
+round 0
+poly 0,0 320,0 320,44 0,44
+poly 0,38 60,38 60,182 0,182
+poly 260,38 320,38 320,182 260,182
+poly 0,176 320,176 320,190 0,190

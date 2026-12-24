@@ -1,0 +1,11 @@
+# The Sierra mountain
+horizon 90
+front 189
+wall 2.5
+thick .09
+layer logo t 1.1
+round 3
+around 62,0 256,0 256,140 62,140
+layer name t .9
+round 2
+around 46,142 280,142 280,184 46,184

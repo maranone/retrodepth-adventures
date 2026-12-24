@@ -1,0 +1,16 @@
+# In the house of Kallak
+horizon 50
+front 127
+base 0,112 60,92 180,90 250,104 300,120 320,126
+indoors
+sky 38,44 50,42 50,68 38,68
+bands all
+layer kallak stand 104
+round 7
+poly 173,54 184,51 200,61 209,54 217,68 209,82 213,106 177,106 185,84 178,67
+layer desk stand 110
+round 3
+poly 193,76 282,80 282,119 261,110 208,108 204,91
+layer basket stand 104
+round 4
+poly 63,66 84,38 105,66 95,74 73,74

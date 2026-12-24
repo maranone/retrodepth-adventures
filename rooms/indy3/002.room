@@ -1,0 +1,50 @@
+# Indy's office
+horizon 60
+front 128
+base 0,100 60,98 150,96 240,96 270,98 320,112
+layer desk t 1.02
+round 3
+poly 72,128 72,88 76,76 82,90 92,84 104,72 116,82 132,86 138,92 138,128
+layer figure stand 126
+round 5
+poly 60,120 64,96 76,98 78,112 76,122
+layer globe t .98
+round 9
+mask 236,100 274,100 274,128 236,128
+layer deskM t .98
+round 3
+mask 150,100 236,100 236,128 150,128
+layer chair t .98
+round 5
+poly 290,128 290,96 312,94 318,104 320,110 320,128
+layer statue stand 126
+round 9
+poly 0,126 4,70 6,40 12,30 18,30 20,40 32,50 34,76 28,112 24,126
+layer rock stand 124
+round 5
+poly 14,124 18,112 32,110 38,124
+layer crate stand 120
+round 4
+poly 26,120 26,100 62,100 62,118 40,120
+layer shelfL t 1.45
+round 3
+poly 20,100 20,50 34,48 44,26 60,28 66,50 66,100
+layer shelfM t 1.4
+round 3
+poly 80,86 82,40 96,28 122,30 126,40 126,86
+layer shelfR t 1.4
+round 3
+poly 150,100 150,34 192,34 192,100
+layer fridge t 1.35
+round 6
+poly 234,100 234,52 240,46 258,48 262,100
+layer shelfRR t 1.3
+round 3
+poly 254,104 256,62 262,46 270,48 280,64 280,106
+layer pipes t 1.15
+round 4
+poly 0,6 320,6 320,26 250,36 246,96 242,96 246,34 160,30 80,26 0,24
+layer window t 5
+round 0
+poly 206,78 206,44 212,40 220,42 224,48 224,78
+poly 128,78 128,42 136,40 142,44 142,78

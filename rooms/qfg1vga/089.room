@@ -1,0 +1,8 @@
+# The kobold's cave
+horizon 50
+front 189
+base 0,118 320,118
+layer leaves t .85
+round 4
+poly 21,0 203,0 191,23 151,13 131,32 95,49 83,33 59,37 38,22
+bands 190 141 127

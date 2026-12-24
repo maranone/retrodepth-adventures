@@ -1,6 +1,18 @@
-version 1.0.0
+version 1.1.0
 game tentacle Day of the Tentacle
 game monkey Monkey Island 1
 game monkey2 Monkey Island 2
 game atlantis Fate of Atlantis
 game samnmax Sam & Max
+game ft Full Throttle
+game dig The Dig
+game comi Curse of Monkey Island
+game loom Loom
+game indy3 The Last Crusade
+game maniac Maniac Mansion
+game kq6 King's Quest VI
+game sq4 Space Quest IV
+game qfg1vga Quest for Glory 1
+game gob1 Gobliiins
+game gob2 Gobliins 2
+game kyra1 Kyrandia

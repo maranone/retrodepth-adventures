@@ -1,0 +1,12 @@
+# The back seat, left
+contour 1
+wall 4
+layer seat t .92
+round 10
+poly 0,128 80,122 160,112 184,112 204,130 220,170 226,200 0,200
+layer frame t 1.05
+round 2
+poly 60,4 176,22 184,28 185,34 148,103 0,118 0,126 200,120 200,200 320,200 320,0 60,0
+layer hood t 1.7
+round 3
+poly 0,98 154,100 150,106 0,122

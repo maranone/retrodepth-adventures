@@ -1,0 +1,19 @@
+# The library
+horizon 45
+front 128
+base 0,128 12,126 92,98 555,98 640,126
+layer chair t .98
+round 7
+mask 544,68 634,60 640,128 544,128
+layer table t 1.06
+round 3
+mask 516,94 554,94 554,128 516,128
+layer lampR stand 112
+round 3
+mask 560,24 586,24 586,102 560,102
+layer stairs stand 114
+round 3
+mask 210,0 380,0 380,124 210,124
+layer lampL stand 104
+round 3
+mask 94,24 122,24 122,106 94,106

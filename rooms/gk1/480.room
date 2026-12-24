@@ -1,0 +1,10 @@
+# The voodoo clearing
+horizon 16
+front 123
+base 0,56 100,56 200,54 320,60
+bands all
+layer poles stand 78
+round 3
+poly 110,32 125,32 122,82 110,82
+poly 177,34 188,34 191,80 180,80
+poly 266,34 277,34 274,82 266,82

@@ -1,0 +1,6 @@
+# Portrait: the bishop
+wall 1.6
+cast 1.0
+layer face t 1.0
+round 16
+around 116,144 130,104 180,96 188,60 188,0 280,0 280,30 256,60 260,96 310,112 316,144

@@ -1,0 +1,29 @@
+# The hunting room
+horizon 30
+front 128
+base 0,118 30,96 60,86 110,76 160,68 200,68 230,86 290,108 320,118
+layer desk stand 126
+round 3
+poly 160,122 152,102 184,100 216,106 220,122 212,126
+layer chair stand 122
+round 3
+poly 218,120 216,102 226,96 236,102 236,120
+layer chest stand 126
+round 5
+poly 274,124 274,108 284,102 310,104 318,112 320,126
+layer fire t 1.32
+round 5
+poly 232,48 234,32 296,52 296,60 290,96 270,98 240,88 236,62
+layer cabinet t 1.75
+round 4
+poly 62,86 64,40 108,38 108,82
+layer fireL t 1.15
+round 4
+poly 20,40 60,56 60,86 42,96 40,112 20,122
+layer curtain t 2.2
+round 4
+poly 148,56 148,2 160,0 156,56
+poly 190,56 190,0 200,4 200,58
+layer window t 5
+round 0
+poly 158,54 158,4 190,4 190,52

@@ -1,0 +1,12 @@
+# Indy's portrait
+wall 1.8
+cast 1.0
+layer frame t 1.15
+round 1
+poly 94,6 210,6 210,121 94,121
+layer hat t .98
+round 10
+around 100,8 206,8 206,46 180,42 140,42 120,48 100,46
+layer face t 1.0
+round 14
+poly 112,118 126,96 128,60 126,44 150,40 180,40 192,58 190,80 184,90 200,100 206,118

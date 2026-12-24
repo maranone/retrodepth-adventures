@@ -1,0 +1,27 @@
+# The graves with the hole in the sky
+horizon 60
+front 144
+open
+sky 0,8 320,8 320,90 230,90 200,80 100,80 60,90 0,90
+base 0,120 80,114 240,114 320,118
+layer bushesL t 1.0
+round 4
+mask 0,90 106,90 106,138 0,138
+layer bushesR t 1.0
+round 4
+mask 230,116 320,116 320,138 230,138
+layer hole stand 134
+round 0
+poly 112,70 118,40 134,20 156,10 176,22 188,44 192,80 180,110 160,134 140,128 122,106
+layer stonesL stand 126
+round 4
+poly 66,102 80,100 96,108 100,60 110,56 116,96 124,122 90,126
+layer stonesR stand 126
+round 4
+poly 180,110 194,60 198,96 220,100 232,104 200,126 176,124
+layer treeL t 1.9
+round 4
+poly 0,40 20,30 50,20 90,30 80,60 50,70 40,100 20,112 0,110
+layer treeR t 1.9
+round 4
+poly 206,30 240,30 270,10 300,30 320,40 320,112 290,112 270,80 230,60

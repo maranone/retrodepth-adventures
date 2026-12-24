@@ -1,0 +1,6 @@
+# At the foot of the stairs
+horizon 30
+front 127
+base 0,76 90,80 100,96 220,96 280,72 320,74
+indoors
+bands all

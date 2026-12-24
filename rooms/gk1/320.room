@@ -1,0 +1,9 @@
+# The Gedde tomb
+horizon 20
+front 123
+base 0,104 80,96 140,84 160,90 270,90 320,98
+bands all
+layer back_tombs stand 84
+round 4
+poly 0,12 26,0 63,15 56,50 21,56 0,63
+poly 57,19 92,1 92,48 60,48

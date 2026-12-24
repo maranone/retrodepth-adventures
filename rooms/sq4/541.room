@@ -1,0 +1,8 @@
+# In the tube
+horizon 100
+front 189
+wall 3
+sky 0,0 320,0 320,190 0,190
+layer tube t 1
+round 30
+poly 25,0 143,0 316,190 185,190 58,72 28,35

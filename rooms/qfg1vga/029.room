@@ -1,0 +1,9 @@
+# The gate in the hill
+horizon 90
+front 189
+base 0,172 80,162 230,162 270,155 320,145
+sky 0,0 14,0 8,80 0,88
+sky 86,0 130,0 96,30 88,30
+layer statue stand 160
+round 6
+poly 170,160 168,119 180,111 192,114 194,130 188,160

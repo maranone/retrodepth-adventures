@@ -1,0 +1,22 @@
+# The entrance of the junkyard
+contour 1
+horizon 84
+front 186
+base 0,160 90,158 104,140 320,136
+layer wreck slant 118,190 .95 232,172 1.1
+round 2
+around 116,176 130,174 134,182 210,174 230,172 232,178 150,192 124,190
+layer cable t 1.8
+round 1
+around 224,0 236,0 236,110 232,146 226,146 230,110
+layer hydrant stand 160
+round 8
+around 254,142 260,130 276,132 280,156 262,162
+layer pier stand 158
+round 1
+poly 90,78 122,82 122,154 90,158
+layer gate t 1.8
+round 0
+poly 0,26 122,26 122,78 0,78
+layer edge t .88
+poly 0,150 12,150 34,200 0,200

@@ -1,0 +1,14 @@
+# The swimming pool
+horizon 30
+front 128
+base 0,128 35,127 72,110 74,65 464,65 560,122
+sky 80,0 560,0 560,82 500,40 468,14 440,12 76,12
+layer radio stand 101
+round 4
+around 308,72 362,72 362,106 308,106
+layer ladder stand 88
+round 1
+poly 283,65 304,65 304,90 283,90
+layer tree t 4.5
+round 3
+around 402,0 560,0 560,42 520,36 500,38 484,40 470,18 440,12 404,10

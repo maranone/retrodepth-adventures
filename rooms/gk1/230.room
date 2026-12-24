@@ -1,0 +1,12 @@
+# The police station
+horizon -6
+front 123
+base 0,64 40,60 70,66 120,74 190,68 246,66 250,46 280,54 320,56
+indoors
+bands all
+layer copier stand 68
+round 4
+poly 186,34 237,32 248,45 246,68 205,68 186,57
+layer chair stand 38
+round 2
+poly 248,7 270,12 270,41 248,38

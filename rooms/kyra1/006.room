@@ -1,0 +1,8 @@
+# In front of the cave
+horizon 24
+front 127
+base 0,120 40,100 60,72 104,76 150,62 170,40 240,44 320,48
+bands all
+layer cave stand 86
+round 12
+poly 0,0 163,0 142,27 130,61 104,83 95,72 61,69 53,86 61,105 21,128 0,128

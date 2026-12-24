@@ -1,0 +1,9 @@
+# The green screen
+contour 1
+wall 1.5
+layer frame t .95
+round 3
+poly 20,14 292,14 300,186 270,174 274,30 262,28 44,28 40,170 270,174 300,186 12,186
+layer glass t 1.1
+round 6
+poly 42,32 80,26 226,26 272,30 274,172 42,174

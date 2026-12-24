@@ -1,0 +1,16 @@
+# The darkroom
+horizon 45
+front 128
+base 0,104 282,104 320,120
+layer bench t .97
+round 3
+mask 0,92 124,92 124,128 0,128
+layer enlarger t 1.03
+round 4
+mask 80,0 128,0 128,104 80,104
+layer lamp t 1.1
+round 3
+mask 60,0 96,0 96,58 60,58
+layer drawers stand 111
+round 3
+poly 160,40 271,40 271,111 160,111

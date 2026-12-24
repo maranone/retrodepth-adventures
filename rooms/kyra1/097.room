@@ -1,0 +1,12 @@
+# Upstairs
+horizon 44
+front 127
+base 0,92 100,96 230,96 320,92
+indoors
+bands all
+layer rail stand 92
+round 3
+poly 0,65 82,70 82,96 0,96 0,90 118,90 122,68 232,68 238,90 260,90 264,69 302,72 302,96 262,96 236,96 120,96
+layer curtain stand 98
+round 4
+poly 285,0 320,0 320,98 297,98 302,31

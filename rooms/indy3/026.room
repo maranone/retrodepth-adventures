@@ -1,0 +1,38 @@
+# The kitchen of the castle
+horizon 44
+front 128
+base 0,120 66,100 120,96 220,96 360,96 432,112
+layer chand t 1.15
+round 4
+poly 206,22 212,4 262,2 268,20 240,26
+layer tableL t 1.08
+round 4
+poly 0,112 0,60 20,48 50,58 60,62 60,104 20,116
+layer barrel t 1.18
+round 13
+poly 66,62 80,50 110,50 122,62 124,84 110,92 80,92 68,80
+layer stand_ t 1.22
+round 3
+poly 68,106 68,86 122,88 124,106
+layer eagle t 1.3
+round 4
+poly 6,20 50,12 60,8 86,20 72,34 64,50 56,56 46,50 46,34 20,32
+layer hearthTop t 1.35
+round 4
+poly 226,42 246,24 262,0 332,0 340,24 358,42 358,60 226,60
+layer flag t 1.3
+round 2
+poly 258,48 262,8 328,8 326,50
+layer posts t 1.4
+round 5
+poly 234,98 236,60 248,60 250,98
+poly 332,98 334,60 346,60 348,98
+layer fire t 2.0
+round 0
+poly 256,94 256,64 326,64 326,94
+layer door t 1.8
+round 0
+poly 158,94 158,48 172,36 188,44 192,56 192,94
+layer doorR t 1.5
+round 0
+poly 404,102 404,54 412,48 420,58 420,110

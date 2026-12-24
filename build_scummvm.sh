@@ -1,12 +1,12 @@
 #!/bin/bash
-# Builds ScummVM (SCUMM engine only) as static libraries. Run with MSYS2 MINGW64 bash: see build.bat.
+# Builds ScummVM (the engines of our games only) as static libraries. Run with MSYS2 MINGW64 bash: see build.bat.
 # build/deps/mingw64 holds the static FLAC and libmad libraries (MSYS2 packages, unpacked there): music and voices in
 # FLAC (.fla, .sof) and MP3 (.mp3, .so3). Networking and the text console are left out: they need two dozen DLLs.
 set -euo pipefail
-root="$(cd "$(dirname "$0")" && pwd)"; out="$root/build/scummvm-static"; deps="../deps/mingw64"
+root="$(cd "$(dirname "$0")" && pwd)"; out="$root/build/scummvm-all"; deps="../deps/mingw64"
 mkdir -p "$out"; cd "$out"
 if [ ! -f config.mk ]; then
-  CXXFLAGS="-DFLAC__NO_DLL -I/mingw64/include/SDL2" ../../third_party/scummvm/configure --backend=null --disable-all-engines --enable-engine=scumm \
+  CXXFLAGS="-DFLAC__NO_DLL -I/mingw64/include/SDL2" ../../third_party/scummvm/configure --backend=null --disable-all-engines --enable-engine=scumm,scumm-7-8,sci,sci32,sky,agos,sword1,mohawk,myst,gob,kyra \
     --enable-release --disable-debug --disable-eventrecorder --disable-sdlnet --disable-libcurl --disable-readline --disable-cloud \
     --disable-tts --disable-taskbar --with-flac-prefix="$deps" --with-mad-prefix="$deps" > cfg.log 2>&1 || { tail -20 cfg.log config.log; exit 1; }
 fi

@@ -1,0 +1,14 @@
+# The crane's cabin, over the car park
+contour 1
+horizon 6
+front 168
+base 0,34 320,40
+layer cabin t .72
+round 5
+poly 0,0 32,0 38,40 40,84 54,130 58,156 74,152 128,170 134,182 206,200 0,200
+layer hoseA t .8
+round 3
+around 48,0 134,0 128,10 100,18 72,14
+layer hoseB t .8
+round 3
+around 268,0 280,0 288,28 320,56 320,66 300,60 278,38

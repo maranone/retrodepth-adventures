@@ -1,0 +1,11 @@
+# The mall, the arcade
+horizon -90
+front 189
+base 0,0 320,0
+cast 1.12
+layer front t .9
+round 3
+mask 140,95 320,95 320,190 140,190
+layer sign t 1.05
+round 4
+mask 20,0 210,0 210,85 20,85

@@ -1,0 +1,18 @@
+# The man at the window
+contour 1
+wall 2.4
+layer handL t .84
+round 7
+around 110,150 150,146 172,160 166,176 116,178
+layer head t .92
+round 9
+around 14,30 60,14 116,14 144,36 146,84 130,96 100,90 84,60 20,60
+layer door t 1.0
+round 5
+poly 0,38 60,8 320,6 320,14 80,22 52,60 6,130 232,196 232,200 0,200
+layer handR t 1.0
+round 5
+around 206,76 236,74 242,104 232,118 208,116
+layer coat t 1.1
+round 9
+around 90,76 146,50 206,60 210,84 176,112 170,140 160,150 106,150

@@ -1,0 +1,17 @@
+# The mansion from afar
+horizon 88
+front 128
+open
+local 218,4 284,4 284,60 218,60
+wall 4
+cast 1.0
+sky 0,0 320,0 320,128 0,128
+layer hill t 1.3
+round 4
+poly 78,128 139,110 200,99 260,95 323,96 323,128
+layer house t 2.9
+round 3
+around 0,96 0,62 22,62 34,44 48,40 90,50 94,58 138,58 138,72 124,98 100,100 30,92
+layer hillL t 3
+round 4
+poly 0,128 0,90 40,84 104,84 133,96 164,117 100,128

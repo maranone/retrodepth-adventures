@@ -1,0 +1,7 @@
+# The proclamation
+horizon 100
+front 189
+wall 1.8
+layer sheet t 1
+round 1
+poly 102,34 222,34 222,154 102,154

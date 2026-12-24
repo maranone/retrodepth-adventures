@@ -1,0 +1,4 @@
+# The plan of the castle, ground floor
+wall 1.0
+cast .99
+plain 0,0 320,0 320,184 0,184

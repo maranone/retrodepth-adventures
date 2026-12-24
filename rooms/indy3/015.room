@@ -1,0 +1,80 @@
+# Venice
+horizon 56
+front 128
+sky 228,0 294,0 294,16 228,10
+sky 440,0 640,0 640,20 440,20
+sky 742,0 800,0 800,20 742,20
+base 0,110 40,104 110,96 440,96 480,94 540,88 640,92 760,92 800,100
+layer angel t .97
+round 7
+mask 516,80 606,80 606,128 516,128
+layer rail t 1.02
+round 4
+mask 410,76 540,76 540,128 410,128
+layer awning t 1.05
+round 5
+poly 38,0 84,0 120,46 120,58 74,60 56,44
+layer cafeA stand 124
+round 5
+mask 48,86 120,86 120,128 48,128
+layer cafeB stand 124
+round 5
+mask 194,86 260,86 260,128 194,128
+layer cafeC stand 124
+round 5
+mask 336,96 408,96 408,128 336,128
+layer cafeD stand 110
+round 5
+poly 262,108 264,86 280,80 286,70 296,72 300,84 298,108
+layer cafeE stand 108
+round 5
+poly 384,96 386,76 394,70 400,84 412,78 424,82 426,70 436,74 438,96 420,110 400,108
+layer cafeF stand 108
+round 5
+poly 130,96 140,88 154,88 158,78 172,84 178,92 178,110 136,112
+layer fountain stand 108
+round 7
+mask 586,60 648,60 648,112 586,112
+layer wallL t 1.1
+round 2
+poly 0,0 40,0 40,110 0,118
+layer columnL t 1.2
+round 5
+poly 76,60 98,58 98,110 76,110
+layer bridgeR t 1.35
+round 4
+poly 768,104 772,26 800,20 800,110 780,112
+layer balus t 1.75
+round 2
+poly 112,98 112,82 440,82 440,98
+layer housesA t 2.2
+round 2
+poly 98,98 98,0 194,0 194,98
+layer housesB t 2.3
+round 2
+poly 194,98 194,10 230,0 284,14 284,98
+layer housesC t 2.4
+round 2
+poly 288,98 288,18 440,18 440,98
+layer housesD t 2.6
+round 2
+poly 440,82 440,24 496,18 500,82
+layer palace t 2.7
+round 2
+poly 498,78 498,14 616,28 616,86 560,86
+layer houseE t 3
+round 2
+poly 612,90 612,36 640,30 646,90
+layer church t 2.0
+round 4
+poly 640,92 642,22 690,0 742,22 740,92
+layer tower t 3
+round 4
+poly 754,60 754,12 766,0 778,12 778,60
+layer houseF t 2.4
+round 2
+poly 742,92 742,46 772,40 772,92
+layer domes t 4
+round 6
+poly 300,18 330,10 370,2 400,10 440,16 440,20 300,22
+poly 620,36 628,10 640,14 640,36

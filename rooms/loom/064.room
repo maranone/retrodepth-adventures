@@ -1,0 +1,6 @@
+# The stone of Lady Cygna
+wall 2.5
+cast .95
+layer stone t 1.0
+round 8
+poly 34,144 32,58 56,30 88,10 116,0 206,0 240,14 268,34 288,62 288,144

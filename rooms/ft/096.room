@@ -1,0 +1,24 @@
+# The cars in front of the boards
+contour 1
+horizon 78
+front 186
+base 0,104 80,106 200,102 320,100
+sky 0,0 230,0 200,14 190,30 120,40 60,56 0,70
+layer yellow stand 162
+round 7
+around 250,150 270,110 296,96 320,92 320,190 270,176
+layer green stand 142
+round 6
+around 114,110 170,94 250,96 254,106 230,140 200,146 116,130
+layer purple stand 128
+round 5
+around 80,104 130,96 160,98 114,112 112,124 80,120
+layer red stand 118
+round 4
+around 0,96 60,92 84,100 78,116 0,110
+layer lamps t 5
+round 4
+around 86,14 110,16 112,34 92,34
+layer lamps2 t 5
+round 4
+around 136,14 172,8 174,34 138,36

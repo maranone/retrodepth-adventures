@@ -1,0 +1,15 @@
+# In the wood
+contour 1
+wall 2
+layer shell t 1.0
+round 9
+around 28,140 40,116 64,102 100,102 120,120 116,140
+layer trunk t 1.3
+round 6
+around 140,0 172,0 170,90 160,130 140,140 136,120 150,80
+layer ground t 1.0
+round 2
+poly 0,140 320,126 320,200 0,200
+layer reeds t 1.5
+round 5
+poly 220,30 260,10 320,0 320,124 220,120

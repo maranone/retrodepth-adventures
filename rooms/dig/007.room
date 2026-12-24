@@ -1,0 +1,6 @@
+# The asteroid, close
+wall 6
+cast 1.0
+layer rock t 1.1
+round 16
+around 0,0 320,0 320,20 270,72 230,110 216,148 150,180 100,186 70,200 0,200

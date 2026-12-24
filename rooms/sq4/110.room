@@ -1,0 +1,8 @@
+# The tubes under the city
+horizon 95
+front 189
+wall 2.2
+cast 1
+layer tube t 1
+round 26
+around 0,0 320,0 320,190 0,190

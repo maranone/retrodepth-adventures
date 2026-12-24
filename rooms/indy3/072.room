@@ -1,0 +1,44 @@
+# The border
+horizon 50
+front 128
+open
+sky 0,0 480,0 480,30 420,16 380,30 330,50 240,50 160,30 80,26 0,34
+base 0,96 150,90 250,84 480,68
+layer car stand 126
+round 8
+mask 136,80 268,80 268,128 136,128
+layer fenceL stand 112
+round 3
+poly 0,112 0,70 14,66 18,74 150,100 150,104 18,96 16,112
+layer fenceLP t 1.35
+round 3
+poly 150,96 150,66 160,62 162,98
+layer hutR stand 112
+round 5
+poly 360,56 374,44 400,42 420,52 416,62 414,106 370,114 368,60
+layer hutL stand 86
+round 5
+poly 180,40 192,28 218,30 234,42 228,48 228,86 186,86 186,46
+layer posts t 1.55
+round 4
+poly 234,92 236,68 246,68 248,92
+layer barrier t 1.6
+round 2
+poly 244,82 244,72 350,76 350,86
+layer fenceR stand 116
+round 3
+poly 426,116 428,82 440,82 480,86 480,110 440,106 438,116
+layer treesM t 2.6
+round 5
+poly 256,58 264,46 290,48 306,40 320,46 318,56 296,62
+layer trees t 2.6
+round 7
+poly 0,60 0,26 20,30 20,58
+poly 46,54 50,40 80,30 134,42 130,54 96,66 66,58
+layer hills t 3.2
+round 6
+poly 0,66 20,56 60,56 140,60 180,68 180,86 60,90 0,84
+poly 230,66 330,52 480,50 480,68 360,72
+layer mounts t 5
+round 6
+poly 0,58 0,30 40,28 80,24 130,34 180,40 240,54 330,48 380,28 420,14 480,38 480,56

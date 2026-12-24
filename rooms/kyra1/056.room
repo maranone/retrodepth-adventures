@@ -1,0 +1,6 @@
+# The way into the caverns
+horizon 40
+front 127
+base 0,90 100,84 160,72 230,80 320,90
+indoors
+bands all

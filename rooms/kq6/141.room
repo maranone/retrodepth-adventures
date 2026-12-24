@@ -1,0 +1,14 @@
+# Cassima in the tower window
+horizon 90
+front 189
+wall 2
+painted 0,0 320,0 320,190 0,190
+layer top t .97
+round 0
+poly 0,0 320,0 320,39 0,39
+layer bottom t .97
+round 0
+poly 0,142 320,142 320,190 0,190
+layer cassima t 1.2
+round 10
+poly 59,146 64,99 80,59 97,35 118,42 122,79 138,99 141,146

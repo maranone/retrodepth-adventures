@@ -1,0 +1,15 @@
+# In front of the house of the clown
+horizon 55
+front 189
+base 0,104 64,100 150,92 190,92 270,93 320,92
+sky 0,0 172,0 160,34 130,45 100,52 75,58 0,60
+layer coconuts stand 180
+round 7
+poly 48,8 91,5 88,37 72,54 61,66 39,66
+layer palm stand 180
+round 2
+around 0,0 142,0 150,48 120,45 90,40 76,46 62,62 42,63 40,42 0,57
+layer house_rock stand 128
+round 6
+poly 278,122 296,108 314,115 319,130 300,132
+bands 180 127 106 130 143 190

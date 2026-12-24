@@ -1,0 +1,13 @@
+# The bottom of the pool
+horizon 45
+front 128
+base 0,128 38,102 283,102 320,122
+layer radio t 1.02
+round 4
+mask 64,96 114,96 114,128 64,128
+layer reactor stand 120
+round 6
+mask 222,0 320,0 320,128 222,128
+layer ladder t 1.38
+round 2
+poly 148,0 167,0 167,98 148,98

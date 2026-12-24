@@ -1,0 +1,14 @@
+# A cellar wall
+horizon 50
+front 118
+plain 0,0 320,0 320,128 0,128
+base 32,100 280,100
+layer beam t 1.2
+round 4
+poly 32,20 280,20 278,38 34,38
+layer postL t 1.18
+round 5
+poly 46,38 68,38 68,102 46,102
+layer postR t 1.18
+round 5
+poly 244,38 264,38 264,102 244,102

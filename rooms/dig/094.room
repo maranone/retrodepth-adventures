@@ -1,0 +1,22 @@
+# The museum, violet
+horizon 70
+front 204
+base 0,130 100,88 230,84 300,94 600,92 700,86 780,94 840,130
+layer pit t 1.02
+round 0
+poly 120,200 124,150 190,108 280,144 400,160 500,160 640,130 712,108 776,146 780,200
+layer cone stand 96
+round 4
+poly 244,94 248,72 260,94
+layer slab t 1.35
+round 1
+poly 306,96 330,84 364,42 540,42 590,94
+layer gateL t 1.5
+round 0
+poly 268,86 280,50 312,90 280,92
+layer gateR t 1.5
+round 0
+poly 578,82 604,46 620,46 666,84 590,92
+layer backwall t 1.7
+round 1
+poly 366,0 528,0 540,42 366,42

@@ -1,0 +1,6 @@
+# The mound, the round corridor
+horizon 30
+front 123
+base 0,110 60,98 150,94 320,88
+indoors
+bands all

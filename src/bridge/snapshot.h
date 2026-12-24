@@ -3,8 +3,10 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <cstdlib>
 #include <memory>
 #include <string>
+#include <algorithm>
 #include <vector>
 
 namespace rds {
@@ -20,13 +22,14 @@ struct WalkBox {
 
 struct ScaleSlot { int x1, y1, scale1, x2, y2, scale2; };
 
-struct RoomObject { int id = 0, x = 0, y = 0, w = 0, h = 0, state = 0; bool usable = false; };   // usable: has a name and answers at its middle
+struct RoomObject { int id = 0, x = 0, y = 0, w = 0, h = 0, state = 0; bool usable = false; std::vector<std::uint8_t> area; };   // area: its exact shape, w * h, if the game knows it
+//   // usable: has a name and answers at its middle
 
 // One actor, drawn alone and without occlusion. In room pixels.
 struct ActorSprite {
     int id = 0, costume = 0, room = 0;
     int x = 0, y = 0, elevation = 0;    // feet on the floor; the picture is drawn at y - elevation
-    int scaleX = 255, scaleY = 255, box = 0, layer = 0, facing = 0;
+    int scaleX = 255, scaleY = 255, box = 0, layer = 0, facing = 0;      // box -1: does not stand, lies on what is behind it
     int zplane = 0;                     // masks[zplane - 1] hides it; 0 = nothing does
     int bx = 0, by = 0, bw = 0, bh = 0; // picture rectangle
     std::vector<std::uint8_t> pixels;   // palette index
@@ -43,36 +46,47 @@ struct UiPiece {
     std::vector<std::uint8_t> pixels;   // palette index
     std::vector<std::uint8_t> alpha;    // 0 none, 255 solid
 };
-enum Act { ActNone, ActWalk, ActLook, ActPick, ActTalk, ActUse, ActItem, ActMax, ActBox };
+enum Act { ActNone, ActWalk, ActLook, ActPick, ActTalk, ActUse, ActItem, ActMax, ActBox, ActSmell, ActTaste, ActDeeds, ActMagic, ActAsk, ActOpen, ActMove, ActTape, ActPanel };      // deeds, magic: a menu of running and resting, of spells; tape and panel (Gabriel Knight): the recorder, the settings
+inline bool opens(int act) { return act == ActBox || act == ActDeeds || act == ActMagic || act == ActTape || act == ActPanel; }
 
 struct RoomSnapshot {
     std::string game;                   // ScummVM game id: the folder of its room files
     std::uint64_t frame = 0;
-    int room = 0;
+    int room = 0;                       // names its room file: the room, in SCI games the picture (several rooms may share one)
+    int where = 0;                      // SCI: the number of the room in the scripts; else 0
+    bool in(int r) const { if (r >= 100000) return room == r - 100000; return where ? where == r : room == r; }
     std::uint64_t roomHash = 0;         // of `clean`: identifies the room's art, independent of language
     int w = 0, h = 0;                   // whole room
     std::vector<std::uint8_t> clean;    // room picture without objects (palette index)
     std::vector<std::uint8_t> picture;  // room picture with the objects that are switched on
     std::vector<std::vector<std::uint8_t>> masks; // w*h each, 1 = foreground of z-plane i+1
+    std::vector<int> maskStand;         // SCI: the row where the things of that z-plane stand; empty: not known
     std::vector<WalkBox> boxes;
     std::vector<ScaleSlot> slots;
     std::vector<RoomObject> objects;
     std::vector<ActorSprite> actors;    // back to front, in the engine's drawing order
     std::array<std::uint8_t, 768> palette{};
-    int camLeft = 0, viewW = 320, viewTop = 0; // the original view: room x at the left edge, screen y of the room's top
+    int camLeft = 0, viewW = 320, viewH = 200, viewTop = 0; // the original view: room x at the left edge, screen y of the room's top
     int ego = 0, talker = 0;            // the hero; who is speaking (0 = nobody)
     std::vector<VerbButton> verbs;      // those that can be clicked now
     bool skippable = false;             // a scene is playing that Escape would skip
     int onObject = 0, onActor = 0;      // what the pointer is on, if it has a name: a click does something. At most one of them
     bool pointer = false;               // the game shows its actions by the shape of the pointer (Sam & Max)
-    enum { NoPage, Box, Answers }; int page = NoPage;
+    enum { NoPage, Box, Answers, Badge }; int page = NoPage;   // Badge: Full Throttle's four actions around a thing, while the button is held
+    Pt badge;                           // its middle, screen pixels
+    std::vector<uint8_t> far_, farPicture;     // a sky moving by itself: 1 = seen, 2 = behind something; its picture; empty: none
+    int scale() const { return std::max(1, viewW / 320); }     // 2 for the games drawn at 640 x 480
+    Pt shut{220, 36}; bool shutRight = false, shutEdge = false;    // a click here closes the box; with the right button; without a click
     std::vector<UiPiece> ui;            // over the room, back to front
     std::vector<UiPiece> bar;           // actions that can be chosen now: id = Act, x and y unused
-    int act = ActNone;                  // the action chosen now
+    int act = ActNone;                  // the action chosen now (Badge: the one the pointer is on)
     UiPiece cursor;                     // x, y: its hot spot; w = 0: hidden
     bool asking = false;                // the player has to choose a line of dialogue
     bool inputOn = false;               // the player is in control (no cutscene)
     bool lightsOn = true;
+    bool twice = false, ready = false;  // The Last Crusade, Maniac Mansion: a second click on a thing does what the sentence says; the sentence is complete and waits for it
+    int usual = 0;                      // Maniac Mansion: the verb that fits the thing under the pointer
+    enum { NoFight, Fists, Flight }; int fight = NoFight; int foe = 0;    // The Last Crusade: played with the digits, without a pointer; the other fighter
     // The original view (viewW * h) as the engine drew it, without speech text. For checks.
     std::vector<std::uint8_t> native;
     // Speech and other text over the room, screen sized; 0xFD = nothing.
@@ -81,6 +95,23 @@ struct RoomSnapshot {
 
 // Checks: something lies over the room at this pixel of the original view.
 inline bool covered(const RoomSnapshot &s, int x, int y) { for (auto &p : s.ui) if (x >= p.x && y >= p.y && x < p.x + p.w && y < p.y + p.h && p.alpha[(std::size_t)(y - p.y) * p.w + x - p.x]) return true; return false; }
+
+// The Last Crusade: the digit for a pull at this place (screen pixels). Fists: at the height of the head, the belly or the legs, a punch or
+// (guard) a block; behind the hero, a step back. The biplane: towards the place; 5 = straight on.
+inline char fightKey(const RoomSnapshot &s, int x, int y, bool guard) {
+    const ActorSprite *me = nullptr, *foe = nullptr; const int hero = s.fight == RoomSnapshot::Flight ? 10 : s.ego;
+    for (auto &a : s.actors) { if (a.id == hero) me = &a; if (a.id == s.foe) foe = &a; }
+    if (!me || !me->bw || !me->bh) return 0; x += s.camLeft; y -= s.viewTop;
+    if (s.fight == RoomSnapshot::Flight) {
+        const int dx = x - me->bx - me->bw / 2, dy = y - me->by - me->bh / 2; auto step = [](int d, int o) { return std::abs(d) < 14 || std::abs(d) * 5 < std::abs(o) * 2 ? 0 : d > 0 ? 1 : -1; };
+        return (char)('5' + step(dx, dy) - 3 * step(dy, dx));
+    }
+    if (!foe || !foe->bh) return 0;
+    const bool right = foe->x > me->x; const float t = (y - me->by) / (float)me->bh; const int row = t < .3f ? 6 : t < .6f ? 3 : 0;      // 7 8 9 above, 1 2 3 below
+    if (guard) return (char)('2' + row);
+    if ((right ? me->x - x : x - me->x) > 14) return right ? '4' : '6';
+    return (char)((right ? '3' : '1') + row);
+}
 
 // What the player would see on a monitor.
 struct ScreenFrame {

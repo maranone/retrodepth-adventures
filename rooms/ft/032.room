@@ -1,0 +1,21 @@
+# The corner of the stone building
+contour 1
+horizon 74
+front 190
+base 0,102 72,102 256,152 320,146
+sky 0,0 92,0 92,18 96,40 60,46 0,40
+layer weeds t .84
+round 4
+around 92,190 110,172 140,176 172,172 176,200 92,200
+layer weedsR t .84
+round 4
+around 272,170 300,158 320,150 320,200 280,200
+layer lamp t 1.35
+round 5
+around 190,52 206,48 220,54 206,60
+layer roof slant 60,50 3.4 256,60 1.6
+round 0
+poly 50,56 100,28 190,2 320,0 320,30 268,66 256,60 135,60
+layer bush t 5
+round 6
+around 0,58 66,60 72,94 0,94

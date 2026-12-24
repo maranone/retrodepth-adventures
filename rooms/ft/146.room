@@ -1,0 +1,12 @@
+# The broken bridge from the other side
+contour 1
+wall 3
+layer deck t 1.8
+round 1
+poly 170,72 190,62 260,46 320,28 320,40 280,58 200,86 170,84
+layer cliff t 1.5
+round 9
+poly 262,72 290,56 320,44 320,190 290,180 262,130
+layer rockT t 2.2
+round 9
+poly 156,0 260,0 320,6 300,40 250,40 200,30 170,40

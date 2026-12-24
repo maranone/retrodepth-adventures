@@ -1,0 +1,5 @@
+# The ore truck on the road
+contour 1
+horizon -60
+front 200
+base 0,2 320,2

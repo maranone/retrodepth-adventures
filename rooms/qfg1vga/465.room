@@ -1,0 +1,9 @@
+# A fight between the rocks
+horizon 60
+front 189
+base 0,120 110,108 250,98 320,116
+sky 160,0 228,0 232,36 312,36 290,70 240,90 190,80 160,50
+layer boards t .8
+round 0
+poly 6,1 92,1 92,56 6,56
+poly 227,1 314,1 314,34 227,34

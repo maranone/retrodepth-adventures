@@ -1,0 +1,6 @@
+# The road at sunset
+contour 1
+horizon 140
+front 200
+base 0,146 320,146
+sky 0,0 320,0 320,120 0,120

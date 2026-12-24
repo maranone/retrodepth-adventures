@@ -1,0 +1,10 @@
+# The titles between gold bands
+horizon 90
+front 189
+wall 2.5
+layer top t 1
+round 0
+poly 0,0 320,0 320,41 0,41
+layer bottom t 1
+round 0
+poly 0,140 320,140 320,190 0,190

@@ -1,0 +1,9 @@
+# The panel, dark
+wall 1.5
+cast 1.0
+layer edge t .95
+round 4
+poly 0,64 20,86 110,180 128,200 0,200
+layer slab t 1.1
+round 3
+poly 74,144 190,78 320,112 320,200 130,200

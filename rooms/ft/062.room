@@ -1,0 +1,27 @@
+# Corley's room
+contour 1
+horizon 66
+front 186
+base 0,122 40,122 120,118 174,126 236,140 320,156
+indoors
+layer frameR t .84
+round 5
+poly 236,96 246,120 234,140 222,164 210,176 200,200 320,200 320,40 290,52 286,96
+layer frameB t .82
+round 5
+around 0,168 40,172 80,176 120,190 160,178 200,172 210,200 0,200
+layer frameL t .86
+round 5
+around 0,96 24,98 28,120 20,160 24,180 0,190
+layer table stand 126
+round 1
+poly 60,108 96,106 96,124 62,124
+layer arch t 1.5
+round 5
+around 60,0 136,0 160,40 152,60 140,34 120,20 76,18
+layer panel t 1.95
+round 1
+poly 156,58 192,58 192,84 156,84
+layer window t 2.6
+round 0
+poly 38,28 96,14 100,100 38,100

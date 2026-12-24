@@ -1,0 +1,6 @@
+# The Napoleon House
+horizon 34
+front 123
+base 0,110 60,100 180,90 230,84 240,96 320,110
+indoors
+bands all

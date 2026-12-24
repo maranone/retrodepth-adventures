@@ -1,0 +1,6 @@
+# The path between the rocks
+horizon 30
+front 189
+base 0,110 82,110 86,50 120,52 146,100 320,100
+sky 176,0 320,0 320,25 236,23 204,10
+bands 190 180 127 116 106

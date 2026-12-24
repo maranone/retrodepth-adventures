@@ -1,0 +1,6 @@
+# The round table under the roots
+horizon 45
+front 189
+base 0,98 60,80 90,68 180,68 260,84 320,92
+sky 0,0 44,0 36,60 28,84 0,50
+bands all

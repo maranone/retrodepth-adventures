@@ -1,0 +1,22 @@
+# The planetarium
+horizon 90
+front 204
+base 0,190 100,166 220,166 320,190
+layer holder stand 180
+round 5
+poly 154,176 164,158 166,146 174,146 178,160 182,178
+layer sun t .97
+round 0
+poly 208,64 216,50 230,46 244,56 248,70 238,84 220,84 210,76
+layer planet t .95
+round 14
+poly 148,64 156,52 168,48 180,56 182,68 174,80 160,80 150,72
+layer moon1 t .95
+round 6
+poly 124,62 132,58 136,66 130,70 124,68
+layer moon2 t .95
+round 4
+poly 104,62 110,60 112,66 106,68
+layer cave t 1.6
+round 0
+poly 112,140 128,112 144,110 156,140 160,166 130,166

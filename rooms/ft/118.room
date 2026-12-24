@@ -1,0 +1,36 @@
+# The veranda of the cabin
+contour 1
+horizon 70
+front 184
+base 0,134 176,150 214,158 320,156
+indoors
+layer edge t .84
+round 1
+poly 0,184 160,176 210,168 320,164 320,200 0,200
+layer chair stand 154
+round 3
+around 142,150 150,126 146,124 154,90 176,84 188,112 184,126 178,156 148,156
+layer truss t 1.15
+round 2
+poly 0,30 180,0 184,26 20,46 0,48
+layer pipe t 1.25
+round 6
+around 176,74 200,80 216,110 216,152 202,152 204,110 184,86
+layer beam t 1.2
+round 1
+poly 214,10 228,10 228,154 214,158
+layer beam2 t 1.2
+round 1
+poly 304,8 320,8 320,160 306,158
+layer board t 1.35
+round 1
+poly 228,24 238,24 238,130 228,136
+layer frames t 1.45
+round 1
+around 140,38 172,38 172,68 140,68
+layer frame t 1.35
+round 1
+poly 20,60 48,60 48,90 20,90
+layer picture t 5
+round 0
+poly 226,20 308,20 308,130 226,130

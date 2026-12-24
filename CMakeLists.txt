@@ -8,17 +8,17 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/output/bin)
 set(SV ${CMAKE_SOURCE_DIR}/third_party/scummvm)
-set(SVB ${CMAKE_SOURCE_DIR}/build/scummvm-static)
+set(SVB ${CMAKE_SOURCE_DIR}/build/scummvm-all)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL2 REQUIRED sdl2)
 
 # --- the bridge: the only code that sees ScummVM headers
-add_library(rds_bridge OBJECT src/bridge/host.cpp src/bridge/capture.cpp src/bridge/shelf.cpp src/bridge/update.cpp ${SV}/backends/platform/sdl/win32/win32_wrapper.cpp)
+add_library(rds_bridge OBJECT src/bridge/host.cpp src/bridge/capture.cpp src/bridge/capture_sci.cpp src/bridge/capture_sci32.cpp src/bridge/capture_gob.cpp src/bridge/capture_kyra.cpp src/bridge/shelf.cpp src/bridge/update.cpp ${SV}/backends/platform/sdl/win32/win32_wrapper.cpp)
 target_include_directories(rds_bridge PUBLIC src/bridge ${SDL2_INCLUDE_DIRS} PRIVATE src ${SVB} ${SV} ${SV}/engines)
 target_compile_definitions(rds_bridge PRIVATE HAVE_CONFIG_H RELEASE_BUILD WIN32 UNICODE _UNICODE
-  ENABLE_SCUMM=STATIC_PLUGIN) # must equal the flags ScummVM was built with: they change class layouts
+  ENABLE_SCUMM=STATIC_PLUGIN ENABLE_SCUMM_7_8 ENABLE_SCI=STATIC_PLUGIN ENABLE_SCI32) # must equal the flags ScummVM was built with: they change class layouts
 target_compile_options(rds_bridge PRIVATE -w -fno-operator-names)
-set(SVLIBS engines/scumm/libscumm engines/libengines gui/libgui backends/libbackends video/libvideo image/libimage
+set(SVLIBS engines/scumm/libscumm engines/sci/libsci engines/sky/libsky engines/agos/libagos engines/sword1/libsword1 engines/mohawk/libmohawk engines/gob/libgob engines/kyra/libkyra engines/libengines gui/libgui backends/libbackends video/libvideo image/libimage
   graphics/libgraphics audio/libaudio audio/softsynth/mt32/libmt32 math/libmath common/libcommon
   common/formats/libformats common/compression/libcompression base/libbase)
 list(TRANSFORM SVLIBS PREPEND ${SVB}/)
@@ -41,7 +41,7 @@ endfunction()
 rds_app(rds_flat src/app/flat_main.cpp)
 rds_app(rds_roomdump src/app/roomdump_main.cpp)
 rds_app(rds_probe src/app/probe_main.cpp)
-add_library(rds_scene STATIC src/scene/room_scene.cpp src/render/renderer.cpp third_party/glad/src/glad.c)
+add_library(rds_scene STATIC src/scene/room_scene.cpp src/scene/fill.cpp src/render/renderer.cpp third_party/glad/src/glad.c)
 target_include_directories(rds_scene PUBLIC src src/bridge third_party/glad/include)
 rds_app(rds_view src/app/view_main.cpp)
 target_link_libraries(rds_view PRIVATE rds_scene opengl32)
