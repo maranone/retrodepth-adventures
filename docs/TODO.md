@@ -10,19 +10,19 @@ what one game needs is then already there for the next. The number in brackets i
 | - | Monkey Island 2 [4] | SCUMM 5 | done, 1.0.0 |
 | - | Indiana Jones and the Fate of Atlantis [5] | SCUMM 5 | done, 1.0.0 |
 | - | Sam & Max Hit the Road [8] | SCUMM 6 | done, 1.0.0 |
-| 1 | Full Throttle [7] | SCUMM 7 | done, not released yet |
-| 2 | The Dig [17] | SCUMM 7 | done, not released yet |
-| 3 | The Curse of Monkey Island [9] | SCUMM 8, 640x480 | done, not released yet |
-| 4 | Loom [19] | SCUMM 4 (CD) | done, not released yet |
-| 5 | Indiana Jones and the Last Crusade [15] | SCUMM 3 | done, not released yet |
-| 6 | Maniac Mansion [12] | SCUMM 2 | done, not released yet |
-| 7 | King's Quest VI [10] | SCI: new bridge | done, not released yet |
-| 8 | Space Quest IV [16] | SCI | done, not released yet |
-| 9 | Quest for Glory 1, VGA [20] | SCI | done, not released yet |
+| 1 | Full Throttle [7] | SCUMM 7 | done, 1.1.0 |
+| 2 | The Dig [17] | SCUMM 7 | done, 1.1.0 |
+| 3 | The Curse of Monkey Island [9] | SCUMM 8, 640x480 | done, 1.1.0 |
+| 4 | Loom [19] | SCUMM 4 (CD) | done, 1.1.0 |
+| 5 | Indiana Jones and the Last Crusade [15] | SCUMM 3 | done, 1.1.0 |
+| 6 | Maniac Mansion [12] | SCUMM 2 | done, 1.1.0 |
+| 7 | King's Quest VI [10] | SCI: new bridge | done, 1.1.0 |
+| 8 | Space Quest IV [16] | SCI | done, 1.1.0 |
+| 9 | Quest for Glory 1, VGA [20] | SCI | done, 1.1.0 |
 | 10 | Leisure Suit Larry 1, VGA [14] | SCI | skipped: the owner is not interested (2026-12-24) |
-| 10a | Gobliiins | Gob: new bridge | added by the owner, before the rest (2026-12-24); done, not released yet |
-| 10b | Gobliins 2 | Gob | added by the owner; done, not released yet |
-| 10c | The Legend of Kyrandia | Kyra: new bridge | added by the owner; done, not released yet |
+| 10a | Gobliiins | Gob: new bridge | added by the owner, before the rest (2026-12-24); done, 1.1.0 |
+| 10b | Gobliins 2 | Gob | added by the owner; done, 1.1.0 |
+| 10c | The Legend of Kyrandia | Kyra: new bridge | added by the owner; done, 1.1.0 |
 | 11 | Gabriel Knight [11] | SCI 32 | **in progress** |
 | 12 | Beneath a Steel Sky [13] | Sky: new bridge | |
 | 13 | Simon the Sorcerer [18] | AGOS: new bridge | |
