@@ -19,6 +19,7 @@
 #include "sci/graphics/celobj32.h"
 #include "sci/graphics/palette32.h"
 #include "sci/graphics/cursor32.h"
+#include "sci/graphics/video32.h"
 #include "sci_objects.h"
 #include "capture_sci.h"
 #include "capture_sci32.h"
@@ -28,6 +29,7 @@
 #include <map>
 
 namespace Sci {
+extern void (*g_rdsSciHook)(int);
 struct RdsSci32Capture : RdsSciObjects {
     using Bytes = std::vector<uint8_t>;
     static constexpr int W = 320, H = 200;
@@ -77,10 +79,10 @@ struct RdsSci32Capture : RdsSciObjects {
     // Chosen as a player would: the pointer goes to the upper edge, the bar comes down, a click on the picture.
     static bool choose(int act) {
         static int wait = 0, step = 0, want = 0; if (act != want) { want = act; step = wait = 0; } if (wait > 0) { --wait; return false; }
-        auto done = [&] { want = 0; return true; }; const auto icons = elements(bar()); if (g_sci->getGameId() != GID_GK1 || icons.size() < 13 || !handsOn()) return done();
-        int at = -1; for (auto k : kIcons) if (k.act == act) at = k.at; if (at < 0 || !works(icons[at]) || (!rds::opens(act) && prop(bar(), "curIcon") == icons[at])) return done();
+        auto done = [&] { want = 0; return true; }; const auto icons = elements(bar()); if (g_sci->getGameId() != GID_GK1 || icons.size() < 13 || (!step && !handsOn())) return done();
+        int at = -1; for (auto k : kIcons) if (k.act == act) at = k.at; if (at < 0 || (!step && !works(icons[at])) || (!step && !rds::opens(act) && prop(bar(), "curIcon") == icons[at])) return done();
         const reg_t o = icons[at]; const int x = (num(o, "nsLeft") + num(o, "nsRight")) / 2, y = (num(o, "nsTop") + num(o, "nsBottom")) / 2;
-        switch (++step) { case 1: rds::hostMouse(x, 1, 0); wait = 6; return false; case 2: rds::hostMouse(x, y, 0); wait = 4; return false; case 3: rds::hostMouse(x, y, 1); wait = 8; return false; case 4: if (!rds::opens(act)) rds::hostMouse(x, 100, 0); wait = 4; return false; default: return done(); }
+        switch (++step) { case 1: rds::hostMouse(x, 1, 0); wait = 6; return false; case 2: rds::hostMouse(x, y, 0); wait = 4; return false; case 3: rds::hostMouse(x, y, 3); wait = 10; return false; default: return done(); }      // the game wants the button held for a moment
     }
 
     static void pointer(rds::UiPiece &p) {
@@ -121,6 +123,18 @@ struct RdsSci32Capture : RdsSciObjects {
         if (best >= 0) (who ? s.onActor : s.onObject) = best;
     }
 
+    // What is said stands in the black strip below the room: it comes up to the lower edge of the room, on a dark board as wide as its lines.
+    static void speech(rds::RoomSnapshot &s, const Plane &room, int y1) {
+        const Buffer &shown = g_sci->_gfxFrameout->_currentBuffer; const byte *pal = s.palette.data(); if (y1 > H - 12 || s.page) return;
+        for (Plane *p : g_sci->_gfxFrameout->_planes) {
+            if (p == &room || p->_deleted || p->_priority < room._priority || p->_screenRect.top < y1 - 2 || p->_screenItemList.size() == 0) continue; const Common::Rect r = p->_screenRect; if (r.isEmpty()) continue;
+            int x0 = W, x1 = 0, a = H, b = 0, ground = -1; auto lit = [&](byte c) { return pal[c * 3] + pal[c * 3 + 1] + pal[c * 3 + 2] > 90; };
+            for (int y = std::max<int>(r.top, y1); y < r.bottom; ++y) { const byte *d = (const byte *)shown.getBasePtr(0, y); for (int x = r.left; x < r.right; ++x) if (lit(d[x])) { x0 = std::min(x0, x); x1 = std::max(x1, x + 1); a = std::min(a, y); b = std::max(b, y + 1); } else ground = d[x]; }
+            if (x1 - x0 < 4 || ground < 0 || b - a > s.h / 2) continue; if (ground == 0xFD) ground = 0xFC; const int up = b + 4 - s.h;      // row on the screen -> row of the room
+            for (int y = a - 3; y < b + 3; ++y) for (int x = std::max(0, x0 - 4); x < std::min(W, x1 + 4); ++x) { const byte c = y >= a && y < b ? *(const byte *)shown.getBasePtr(x, y) : 0; const bool on = y >= a && y < b && lit(c); if (y - up >= 0 && y - up < s.h) s.text[(std::size_t)(y - up) * W + x] = on ? (c == 0xFD ? 0xFC : c) : (byte)ground; }
+        }
+    }
+
     static std::shared_ptr<rds::RoomSnapshot> take(const rds::RoomSnapshot *) {
         auto &fo = *g_sci->_gfxFrameout; const Buffer &shown = fo._currentBuffer; if (shown.w != W || shown.h != H || !state().variables[VAR_GLOBAL]) return nullptr;
         const Plane *room = stage(); if (!room) return nullptr; const auto all = pieces(*room);
@@ -145,13 +159,14 @@ struct RdsSci32Capture : RdsSciObjects {
             a.bx = r.left; a.by = t - y0; a.bw = r.width(); a.bh = b - t; a.pixels.resize((std::size_t)a.bw * a.bh); a.alpha.resize(a.pixels.size()); bool any = false;
             for (int y = t; y < b; ++y) for (int x = r.left; x < r.right; ++x) { const std::size_t i = (std::size_t)y * W + x, d = (std::size_t)(y - t) * a.bw + x - r.left; if (!on[i]) continue; any = true; a.pixels[d] = v[i]; a.alpha[d] = 255; known[i] = v[i]; }
             // Its row only says who hides whom: a coat on the wall or a cup on a table lies on what is behind it, a chair stands where it ends.
-            if (const int low = r.bottom - y0 - a.y; a.id != 1) { if (low < -8 || a.y < 0) a.box = -1; else if (low > 3) a.y = r.bottom - y0; }
+            if (const int low = r.bottom - y0 - a.y; a.id != 1) { if (a.y >= h && r.bottom >= y1 - 1) a.y = h; else if (low < -8 || a.y < 0) a.box = -1; else if (low > 3) a.y = r.bottom - y0; }
             if (a.box && r.width() * r.height() > 9000 && std::count(a.alpha.begin(), a.alpha.end(), 255) * 2 < (std::ptrdiff_t)a.alpha.size()) { a.box = 0; a.y = h; }      // big lettering ("Day 7") hangs in front
             a.zplane = before < pics ? before : 0;      // masks[k] = everything from piece k + 2 on
             if (any && before) s.actors.push_back(std::move(a));
         }
         s.inputOn = handsOn(); windows(s, *room, y0, y1); buttons(s); pointer(s.cursor);
         s.text.assign(n, 0xFD); wrong = 0; for (std::size_t i = 0; i < n; ++i) if (known[off + i] != s.native[i] && !rds::covered(s, (int)(i % W), (int)(i / W) + y0)) { ++wrong; s.text[i] = s.native[i] == 0xFD ? 0xFC : s.native[i]; }
+        speech(s, *room, y1);
         if (!s.page) things(s, *room, all, top, y0);
         uint64 x = 1469598103934665603ull; for (byte c : s.clean) x = (x ^ c) * 1099511628211ull; s.roomHash = x;
         return out;
@@ -176,9 +191,9 @@ struct RdsSci32Capture : RdsSciObjects {
 namespace rds {
 using Cap = Sci::RdsSci32Capture;
 bool sci32() { return Sci::g_sci && Sci::g_sci->_gfxFrameout; }
-// Not finished: these games stay on a flat screen unless RDS_SCI32 is set.
-std::shared_ptr<RoomSnapshot> sci32Capture(const RoomSnapshot *prev) { static const bool on = std::getenv("RDS_SCI32") != nullptr; return on ? Cap::take(prev) : nullptr; }
+// Only Gabriel Knight has room files; the other games of this engine stay on a flat screen.
+std::shared_ptr<RoomSnapshot> sci32Capture(const RoomSnapshot *prev) { return Sci::g_sci->getGameId() == Sci::GID_GK1 ? Cap::take(prev) : nullptr; }
 bool sci32ChooseAct(int a) { return Cap::choose(a); }
 void sci32Show(int pic) { Cap::show(pic); }
-void sci32Vars() { Cap::vars(); }
+void sci32Vars() { if (const char *film = getenv("RDS_FILM")) { Sci::g_rdsSciHook(7); Sci::g_sci->_video32->getSEQPlayer().play(film, 6, 0, 0); Sci::g_rdsSciHook(8); return; } Cap::vars(); }      // tools: a film by its name
 }

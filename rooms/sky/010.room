@@ -1,0 +1,15 @@
+# The control room
+horizon 0
+front 186
+base 0,168 26,152 60,140 90,132 220,132 234,146 260,160 320,176
+indoors
+bands all
+layer booth stand 136
+round 5
+poly 78,92 86,86 98,86 106,96 104,112 106,134 82,136 80,112
+layer press t 1.35
+round 3
+poly 50,0 108,0 112,18 106,38 94,42 94,84 88,84 88,42 48,38
+layer stand stand 144
+round 2
+poly 188,90 210,88 214,120 210,130 190,128

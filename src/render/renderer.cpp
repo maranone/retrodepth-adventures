@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "renderer.h"
+#include <string>
 #include <glad/glad.h>
 #include <cmath>
 #include <cstdio>
@@ -19,18 +20,44 @@ static unsigned shader(unsigned type, const char *src) {
     int ok = 0; glGetShaderiv(s, GL_COMPILE_STATUS, &ok); if (!ok) { char l[1024]; glGetShaderInfoLog(s, 1024, nullptr, l); std::fprintf(stderr, "shader: %s\n", l); }
     return s;
 }
+static const char *kFiner = R"(// Finer than the pixels. First the diagonals: the rules of xBR (level 2, by Hyllian) find out which corners of a pixel belong to a slanted
+// line and cut them off along it. Then pixels of similar colours flow into each other; real edges stay.
+vec4 lum(vec3 a, vec3 b, vec3 d, vec3 e) { const vec3 k = vec3(0.299, 0.587, 0.114) * 255.0; return vec4(dot(a, k), dot(b, k), dot(d, k), dot(e, k)); }
+vec4 df(vec4 a, vec4 b) { return abs(a - b); }
+vec4 eq(vec4 a, vec4 b) { return vec4(lessThan(df(a, b), vec4(15.0))); }
+vec4 ne(vec4 a, vec4 b) { return vec4(notEqual(a, b)); }
+vec4 far(vec4 a, vec4 b, vec4 d, vec4 e, vec4 f, vec4 g, vec4 h, vec4 i) { return df(a, b) + df(a, d) + df(e, f) + df(e, g) + 4.0 * df(h, i); }
+vec3 finer(vec2 p) {
+  ivec2 q = ivec2(floor(p)); vec2 fp = fract(p); float wide = clamp(max(length(dFdx(p)), length(dFdy(p))), 0.02, 1.0);
+  vec3 A = at(q + ivec2(-1, -1)), B = at(q + ivec2(0, -1)), C = at(q + ivec2(1, -1)), D = at(q + ivec2(-1, 0)), E = at(q), F = at(q + ivec2(1, 0)), G = at(q + ivec2(-1, 1)), H = at(q + ivec2(0, 1)), I = at(q + ivec2(1, 1));
+  vec4 b = lum(B, D, H, F), k = lum(C, A, G, I), e = lum(E, E, E, E), d = b.yzwx, f = b.wxyz, g = k.zwxy, h = b.zwxy, i = k.wxyz;
+  vec4 i4 = lum(at(q + ivec2(2, 1)), at(q + ivec2(1, -2)), at(q + ivec2(-2, -1)), at(q + ivec2(-1, 2))), i5 = lum(at(q + ivec2(1, 2)), at(q + ivec2(2, -1)), at(q + ivec2(-1, -2)), at(q + ivec2(-2, 1))), h5 = lum(at(q + ivec2(0, 2)), at(q + ivec2(2, 0)), at(q + ivec2(0, -2)), at(q + ivec2(-2, 0))), f4 = h5.yzwx;
+  const vec4 Ao = vec4(1.0, -1.0, -1.0, 1.0), Bo = vec4(1.0, 1.0, -1.0, -1.0), Co = vec4(1.5, 0.5, -0.5, 0.5), Bx = vec4(0.5, 2.0, -0.5, -2.0), Cx = vec4(1.0, 1.0, -0.5, 0.0), By = vec4(2.0, 0.5, -2.0, -0.5), Cy = vec4(2.0, 0.0, -1.0, 0.5);
+  vec4 fx = Ao * fp.y + Bo * fp.x, fl = Ao * fp.y + Bx * fp.x, fu = Ao * fp.y + By * fp.x; vec4 w2 = vec4(0.5, 1.0, 0.5, 1.0) * wide, w3 = vec4(1.0, 0.5, 1.0, 0.5) * wide;
+  vec4 r = ne(e, f) * ne(e, h) * min(vec4(1.0), (1.0 - eq(f, b)) * (1.0 - eq(f, k)) + (1.0 - eq(h, d)) * (1.0 - eq(h, g)) + eq(e, i) * ((1.0 - eq(f, f4)) * (1.0 - eq(f, i4)) + (1.0 - eq(h, h5)) * (1.0 - eq(h, i5))) + eq(e, g) + eq(e, k));
+  vec4 on = r * vec4(lessThan(far(e, k, g, i, h5, f4, h, f), far(h, d, i5, f, i4, b, e, i)));
+  vec4 left = on * ne(e, g) * ne(d, g) * vec4(lessThanEqual(2.0 * df(f, g), df(h, k))), up = on * ne(e, k) * ne(b, k) * vec4(greaterThanEqual(df(f, g), 2.0 * df(h, k)));
+  vec4 m = max(max(on * clamp((fx + wide - Co) / (2.0 * wide), 0.0, 1.0), left * clamp((fl + w2 - Cx) / (2.0 * w2), 0.0, 1.0)), up * clamp((fu + w3 - Cy) / (2.0 * w3), 0.0, 1.0));
+  bvec4 n = lessThanEqual(df(e, f), df(e, h));
+  vec3 a1 = mix(mix(E, n.x ? F : H, m.x), n.z ? D : B, m.z), a2 = mix(mix(E, n.y ? B : F, m.y), n.w ? H : D, m.w), x = distance(E, a1) > distance(E, a2) ? a1 : a2;
+  vec3 sum = x * 0.35, v[9] = vec3[9](A, B, C, D, E, F, G, H, I); float all = 0.35;
+  for (int j = 0; j < 9; ++j) { vec2 o = fp - vec2(float(j % 3) - 0.5, float(j / 3) - 0.5); vec3 t = v[j] - x; float z = exp(-dot(o, o) * 1.7 - dot(t, t) * 26.0); sum += v[j] * z; all += z; }
+  return sum / all;
+}
+)";
 void Renderer::init() {
     prog_ = glCreateProgram();
     glAttachShader(prog_, shader(GL_VERTEX_SHADER, R"(#version 330 core
-layout(location=0) in vec3 p; layout(location=1) in vec3 t; uniform mat4 vp; out vec3 uv;
+layout(location=0) in vec3 p; layout(location=1) in vec3 t; uniform mat4 vp; centroid out vec3 uv; invariant gl_Position;
 void main() { uv = t; gl_Position = vp * vec4(p, 1.0); })"));
-    glAttachShader(prog_, shader(GL_FRAGMENT_SHADER, R"(#version 330 core
-in vec3 uv; uniform usampler2D img; uniform sampler2D pal; uniform vec2 size; uniform usampler2D edge; uniform int bit; uniform float glow; out vec4 c;
-void main() {
+    glAttachShader(prog_, shader(GL_FRAGMENT_SHADER, (std::string(R"(#version 330 core
+centroid in vec3 uv; uniform usampler2D img; uniform sampler2D pal; uniform vec2 size; uniform usampler2D edge; uniform int bit; uniform float glow; uniform bool fine; out vec4 c;
+vec3 at(ivec2 q) { return texelFetch(pal, ivec2(int(texelFetch(img, clamp(q, ivec2(0), ivec2(size) - 1), 0).r), 0), 0).rgb; }
+)") + kFiner + R"(void main() {
   ivec2 q = clamp(ivec2(floor(uv.xy)), ivec2(0), ivec2(size) - 1);
-  c = vec4(texelFetch(pal, ivec2(int(texelFetch(img, q, 0).r), 0), 0).rgb * uv.z, 1.0);
+  c = vec4((fine ? finer(uv.xy) : at(q)) * uv.z, 1.0);
   if (bit != 0 && (int(texelFetch(edge, q, 0).r) & bit) != 0) c.rgb = mix(c.rgb, vec3(0.2, 1.0, 0.3), glow);
-})"));
+})").c_str()));
     glLinkProgram(prog_);
     uVp_ = glGetUniformLocation(prog_, "vp"); uSize_ = glGetUniformLocation(prog_, "size");
     glUseProgram(prog_); glUniform1i(glGetUniformLocation(prog_, "img"), 0); glUniform1i(glGetUniformLocation(prog_, "pal"), 1); glUniform1i(glGetUniformLocation(prog_, "edge"), 2);
@@ -40,15 +67,17 @@ void main() {
     glAttachShader(sprog_, shader(GL_VERTEX_SHADER, R"(#version 330 core
 uniform vec2 rows; out vec2 uv;
 void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1); uv = vec2(q.x, mix(rows.y, rows.x, q.y)); gl_Position = vec4(q * 2.0 - 1.0, 0.0, 1.0); })"));
-    glAttachShader(sprog_, shader(GL_FRAGMENT_SHADER, R"(#version 330 core
-in vec2 uv; uniform sampler2D img; out vec4 c; void main() { c = vec4(texture(img, uv).rgb, 1.0); })"));
+    glAttachShader(sprog_, shader(GL_FRAGMENT_SHADER, (std::string(R"(#version 330 core
+in vec2 uv; uniform sampler2D img; uniform bool fine; out vec4 c; vec3 at(ivec2 q) { return texelFetch(img, clamp(q, ivec2(0), textureSize(img, 0) - 1), 0).rgb; }
+)") + kFiner + "void main() { c = vec4(fine ? finer(uv * vec2(textureSize(img, 0))) : texture(img, uv).rgb, 1.0); }").c_str()));
     glLinkProgram(sprog_); uRows_ = glGetUniformLocation(sprog_, "rows");
     glGenTextures(1, &stex_); glGenVertexArrays(1, &svao_);
     qprog_ = glCreateProgram();
     glAttachShader(qprog_, shader(GL_VERTEX_SHADER, R"(#version 330 core
 layout(location=0) in vec3 p; layout(location=1) in vec2 t; uniform mat4 vp; out vec2 uv; void main() { uv = t; gl_Position = vp * vec4(p, 1.0); })"));
-    glAttachShader(qprog_, shader(GL_FRAGMENT_SHADER, R"(#version 330 core
-in vec2 uv; uniform sampler2D img; uniform vec4 color; uniform float gain; out vec4 c; void main() { c = color.a > 0.0 ? color : vec4(texture(img, uv).rgb * gain, 1.0); })"));
+    glAttachShader(qprog_, shader(GL_FRAGMENT_SHADER, (std::string(R"(#version 330 core
+in vec2 uv; uniform sampler2D img; uniform vec4 color; uniform float gain; uniform bool fine; out vec4 c; vec3 at(ivec2 q) { return texelFetch(img, clamp(q, ivec2(0), textureSize(img, 0) - 1), 0).rgb; }
+)") + kFiner + "void main() { c = color.a > 0.0 ? color : vec4((fine ? finer(uv * vec2(textureSize(img, 0))) : texture(img, uv).rgb) * gain, 1.0); }").c_str()));
     glLinkProgram(qprog_); glGenVertexArrays(1, &qvao_); glGenBuffers(1, &qvbo_);
     glBindVertexArray(qvao_); glBindBuffer(GL_ARRAY_BUFFER, qvbo_);
     glEnableVertexAttribArray(0); glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 20, nullptr); glEnableVertexAttribArray(1); glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 20, (void *)12);
@@ -90,15 +119,20 @@ void Renderer::setPalette(const std::array<std::uint8_t, 768> &p) {
 void Renderer::draw(const Mat4 &vp, const Mat4 *lettering) {
     glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glUseProgram(prog_);
     glUniformMatrix4fv(uVp_, 1, GL_FALSE, vp.data());
-    glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, pal_); glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, gtex_); glActiveTexture(GL_TEXTURE0); glUniform1f(uGlow_, glow * .9f);
+    glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, pal_); glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, gtex_); glActiveTexture(GL_TEXTURE0); glUniform1f(uGlow_, glow * .9f); glUniform1i(glGetUniformLocation(prog_, "fine"), smooth);
+    if (smooth) {      // the finer drawing is dear: first only the depths, then every dot of the screen is coloured once
+        glUniform1i(glGetUniformLocation(prog_, "fine"), 0); glUniform1i(uBit_, 0); glColorMask(0, 0, 0, 0);
+        for (auto *l : {&fixed_, &actors_}) for (auto &g : *l) { glUniform2f(uSize_, g.w, g.h); glBindTexture(GL_TEXTURE_2D, g.tex); glBindVertexArray(g.vao); glDrawArrays(GL_TRIANGLES, 0, g.n); }
+        glColorMask(1, 1, 1, 1); glUniform1i(glGetUniformLocation(prog_, "fine"), 1);
+    }
     for (auto *l : {&fixed_, &actors_}) for (auto &g : *l) { glUniform1i(uBit_, gOn_ && glow > 0 && g.actor == gActor_ ? g.bit : 0); glUniform2f(uSize_, g.w, g.h); glBindTexture(GL_TEXTURE_2D, g.tex); glBindVertexArray(g.vao); glDrawArrays(GL_TRIANGLES, 0, g.n); }
     glClear(GL_DEPTH_BUFFER_BIT);                          // lettering is in front of everything, but has sides of its own
-    glUniform1i(uBit_, 0); if (lettering) glUniformMatrix4fv(uVp_, 1, GL_FALSE, lettering->data());
+    glUniform1i(glGetUniformLocation(prog_, "fine"), 0); glUniform1i(uBit_, 0); if (lettering) glUniformMatrix4fv(uVp_, 1, GL_FALSE, lettering->data());
     for (auto &g : text_) { glUniform2f(uSize_, g.w, g.h); glBindTexture(GL_TEXTURE_2D, g.tex); glBindVertexArray(g.vao); glDrawArrays(GL_TRIANGLES, 0, g.n); }
     glDisable(GL_DEPTH_TEST);
 }
 void Renderer::drawBoard(int which, const Mat4 &vp, int one, bool fresh) {
-    if (fresh) glClear(GL_DEPTH_BUFFER_BIT); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glUseProgram(prog_); glUniformMatrix4fv(uVp_, 1, GL_FALSE, vp.data()); glUniform1i(uBit_, 0);
+    if (fresh) glClear(GL_DEPTH_BUFFER_BIT); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glUseProgram(prog_); glUniformMatrix4fv(uVp_, 1, GL_FALSE, vp.data()); glUniform1i(uBit_, 0); glUniform1i(glGetUniformLocation(prog_, "fine"), 0);
     glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, pal_); glActiveTexture(GL_TEXTURE0);
     for (int i = 0; i < (int)board_[which].size(); ++i) if (one < 0 || i == one) { auto &g = board_[which][i]; glUniform2f(uSize_, g.w, g.h); glBindTexture(GL_TEXTURE_2D, g.tex); glBindVertexArray(g.vao); glDrawArrays(GL_TRIANGLES, 0, g.n); }
     glDisable(GL_DEPTH_TEST);
@@ -172,15 +206,15 @@ void Renderer::drawAround(const Mat4 &vp, const float cam[3]) {
 }
 void Renderer::setScreen(const ScreenFrame &f) {
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, stex_); texParams();
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, f.w, f.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, f.rgba.data()); gfresh_ = true;
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, f.w, f.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, f.rgba.data()); gfresh_ = true; coarse_ = f.w <= 640 && !f.overlay;
 }
 void Renderer::drawScreen(float y0, float y1) {
-    glDisable(GL_DEPTH_TEST); glUseProgram(sprog_); glUniform2f(uRows_, y0, y1);
+    glDisable(GL_DEPTH_TEST); glUseProgram(sprog_); glUniform2f(uRows_, y0, y1); glUniform1i(glGetUniformLocation(sprog_, "fine"), smooth && film && coarse_);
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, stex_); glBindVertexArray(svao_); glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 void Renderer::drawQuad(const Mat4 &vp, const float c[4][3], float y0, float y1, float x0, float x1, float gain) {
     const float v[20] = {c[0][0], c[0][1], c[0][2], x0, y0, c[1][0], c[1][1], c[1][2], x1, y0, c[2][0], c[2][1], c[2][2], x0, y1, c[3][0], c[3][1], c[3][2], x1, y1};
-    glDisable(GL_DEPTH_TEST); glUseProgram(qprog_); glUniformMatrix4fv(glGetUniformLocation(qprog_, "vp"), 1, GL_FALSE, vp.data()); glUniform4f(glGetUniformLocation(qprog_, "color"), 0, 0, 0, 0); glUniform1f(glGetUniformLocation(qprog_, "gain"), gain);
+    glDisable(GL_DEPTH_TEST); glUseProgram(qprog_); glUniformMatrix4fv(glGetUniformLocation(qprog_, "vp"), 1, GL_FALSE, vp.data()); glUniform4f(glGetUniformLocation(qprog_, "color"), 0, 0, 0, 0); glUniform1f(glGetUniformLocation(qprog_, "gain"), gain); glUniform1i(glGetUniformLocation(qprog_, "fine"), smooth && film && coarse_);
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, stex_); glBindVertexArray(qvao_); glBindBuffer(GL_ARRAY_BUFFER, qvbo_); glBufferData(GL_ARRAY_BUFFER, sizeof v, v, GL_STREAM_DRAW); glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 void Renderer::drawGlow(const Mat4 &vp, const float c[4][3]) {

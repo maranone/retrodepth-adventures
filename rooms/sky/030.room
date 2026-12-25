@@ -1,0 +1,12 @@
+# The park, St James
+horizon 0
+front 191
+base 0,146 40,144 60,112 90,104 320,96
+bands all
+plain 0,48 60,48 60,130 40,130 0,130
+layer booth stand 160
+round 0
+poly 116,88 128,76 202,76 202,146 196,172 150,168 100,160 104,130
+layer palm t 0.97
+round 2
+poly 214,0 320,0 320,60 300,56 284,30 250,44 214,14

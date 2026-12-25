@@ -1,0 +1,13 @@
+# The locker room
+horizon 20
+front 191
+base 0,186 60,172 90,150 112,122 216,122 230,136 260,160 320,186
+indoors
+bands all
+layer lockers stand 176
+round 0
+poly 18,114 74,100 82,102 82,140 40,176 20,150
+layer lamp t 1.3
+round 4
+poly 160,68 164,60 178,60 184,68 176,72 166,72
+plain 234,82 296,82 296,152 234,152

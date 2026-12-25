@@ -1,0 +1,9 @@
+# The old station
+horizon 40
+front 191
+base 0,140 36,138 234,138 270,170 320,186
+indoors
+bands all
+layer platform stand 140
+round 0
+poly 36,96 230,96 236,112 234,138 38,138

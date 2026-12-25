@@ -1,0 +1,13 @@
+# Walkway by the security door
+horizon 20
+front 186
+base 0,122 60,118 110,112 150,112 200,100 232,100 250,122 320,124
+bands all
+sky 88,0 106,0 106,104 90,104
+sky 150,0 168,0 172,60 168,92 152,92
+layer terminal stand 128
+round 2
+poly 164,90 186,86 194,92 192,126 168,128
+layer below t 2.2
+round 0
+poly 92,170 182,176 182,191 92,191

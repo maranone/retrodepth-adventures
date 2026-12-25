@@ -77,6 +77,8 @@ struct RoomSnapshot {
     std::vector<uint8_t> far_, farPicture;     // a sky moving by itself: 1 = seen, 2 = behind something; its picture; empty: none
     int scale() const { return std::max(1, viewW / 320); }     // 2 for the games drawn at 640 x 480
     Pt shut{220, 36}; bool shutRight = false, shutEdge = false;    // a click here closes the box; with the right button; without a click
+    bool label = false;                 // the pointer only shows the name of what it is on: nothing is carried
+    int strip = 0;                      // the box is only so many rows at the upper edge (Beneath a Steel Sky); it opens when the mouse is on the first two
     std::vector<UiPiece> ui;            // over the room, back to front
     std::vector<UiPiece> bar;           // actions that can be chosen now: id = Act, x and y unused
     int act = ActNone;                  // the action chosen now (Badge: the one the pointer is on)

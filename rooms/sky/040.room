@@ -1,0 +1,7 @@
+# The cold store
+horizon 0
+front 191
+base 0,186 60,166 84,146 104,124 236,124 270,146 320,186
+indoors
+bands all
+plain 0,36 94,36 94,150 0,150

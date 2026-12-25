@@ -1,0 +1,16 @@
+# The storeroom of the club
+horizon 10
+front 191
+base 0,186 50,150 80,130 110,122 220,122 256,140 280,154 320,186
+indoors
+bands all
+plain 0,70 78,70 78,140 0,140
+layer crate_l stand 144
+round 1
+poly 88,102 122,94 144,102 140,134 118,142 90,132
+layer crate_r stand 128
+round 1
+poly 172,102 204,102 206,126 174,126
+layer rack stand 152
+round 0
+poly 222,84 234,70 272,102 272,150 252,146 224,132

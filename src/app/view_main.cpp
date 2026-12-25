@@ -89,6 +89,8 @@ int main(int argc, char **argv) {
             for (auto &k : cur->objects) if (k.usable) { ++n; const Glow g = outline(scene, *cur, k.id, 0); none += g.px.empty(); if (all.px.empty()) all = g; else for (std::size_t i = 0; i < g.px.size(); ++i) all.px[i] |= g.px[i]; }
             r.setGlow(all); r.glow = 1; render({0, 0, 0}, 2, "_glow.png"); render({L * 1.2f, L * .5f, -L, .35f, -.12f}, 2, "_glowin.png");
             for (auto &a : cur->actors) if (a.bw * a.bh > 300) { r.setGlow(outline(scene, *cur, 0, a.id)); render({0, 0, 0}, 2, "_glowactor.png"); break; }
+            for (auto &k : cur->objects) if (k.usable) { int px = 0, on = 0; const Glow g = outline(scene, *cur, k.id, 0); for (int y = std::max(0, k.y); y < std::min(cur->h, k.y + k.h); ++y) for (int x = std::max(0, k.x); x < std::min(cur->w, k.x + k.w); ++x) if (!g.px.empty()) { const bool rim = x == k.x || y == k.y || x == k.x + k.w - 1 || y == k.y + k.h - 1; if (g.px[(std::size_t)y * cur->w + x]) { ++px; on += rim; } }
+                std::printf("SHAPE %d %d %d %d %d %d %s\n", room, k.id, k.x, k.y, k.w, k.h, g.px.empty() ? "none" : px && on >= px * 95 / 100 && on >= (k.w + k.h) * 2 * 85 / 100 ? "rectangle" : "shape"); }      // which things only have a frame
             r.glow = 0; std::printf("GLOW room %d: %d usable, %d too big for a border\n", room, n, none);
         }
         if (std::getenv("RDS_DEPTH")) {                    // which layer every pixel belongs to and its depth, for tools/work.py

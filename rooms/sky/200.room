@@ -1,0 +1,13 @@
+# The factory, from above
+horizon 0
+front 191
+base 0,150 40,142 100,136 190,132 260,138 280,152 320,170
+indoors
+bands all
+layer walkway t 1.35
+round 0
+poly 30,72 190,72 190,107 30,106 14,100
+poly 227,72 262,72 278,104 240,108 227,107
+layer stairs stand 184
+round 0
+poly 58,110 122,110 122,180 60,190 70,130

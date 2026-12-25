@@ -1,0 +1,10 @@
+# The throat with the platform
+horizon 40
+front 191
+base 0,160 320,160
+indoors
+bands 136 160
+layer pipes t 1.2
+round 6
+poly 38,134 320,134 320,168 130,166 126,178 112,178 108,166 40,162
+wall 1.7

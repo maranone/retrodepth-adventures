@@ -1,0 +1,12 @@
+# The furnace pit
+horizon 10
+front 191
+base 0,150 50,120 72,104 216,96 262,112 320,150
+indoors
+bands all
+layer desk stand 118
+round 1
+poly 230,80 256,74 256,110 236,116
+layer hood t 1.35
+round 3
+poly 42,14 100,6 210,6 266,18 262,32 200,46 100,44 52,34

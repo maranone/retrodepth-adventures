@@ -1,0 +1,9 @@
+# The apartment with the aquarium
+horizon 0
+front 191
+base 0,186 40,150 80,134 124,120 208,116 250,130 274,166 320,186
+indoors
+bands all
+layer aquarium stand 124
+round 1
+poly 114,98 138,98 138,122 116,124

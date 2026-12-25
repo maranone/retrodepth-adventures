@@ -26,6 +26,7 @@
 #include "capture_sci.h"
 #include "capture_gob.h"
 #include "capture_kyra.h"
+#include "capture_sky.h"
 #include "voice.h"
 #include "name.h"
 
@@ -59,7 +60,7 @@ struct Shared {
     mutable std::mutex m;
     std::shared_ptr<const RoomSnapshot> room;
     std::shared_ptr<const ScreenFrame> screen, card;      // card: the last picture with the player in control
-    std::deque<Common::Event> events;
+    std::deque<Common::Event> events; std::deque<std::pair<uint32, Common::Event>> later;
     int mx = 160, my = 100;
     std::uint64_t frame = 0, serial = 0;
 } g;
@@ -254,6 +255,7 @@ public:
         // "Return to launcher", or a game that failed to start: ScummVM opens its launcher, which we do not use.
         if (!g_engine && (g.ran || !ConfMan.getActiveDomain())) { e.type = Common::EVENT_QUIT; return true; }
         std::lock_guard<std::mutex> l(g.m);
+        if (!g.later.empty() && getMillis(true) >= g.later.front().first) { e = g.later.front().second; g.later.pop_front(); return true; }
         if (g.events.empty()) return false;
         e = g.events.front(); g.events.pop_front();
         return true;
@@ -349,11 +351,34 @@ void onKyra() {
     g.room = std::move(s);
 }
 
+// The same for Revolution's.
+void onSky() {
+    g.ran = true;
+    if (g.vars.exchange(false)) skyVars();
+    if (int a = g.act; a && !skyIntro() && skyChooseAct(a)) g.act.compare_exchange_strong(a, 0);
+    if (const int k = g.save.exchange(-1); k >= 0) skySave(k);
+    if (const int p = g.place.exchange(-1); p >= 0) skyPlace(p >> 12, p & 4095);
+    g.video = skyIntro() ? 1 : 0;
+    if (g.video) { if (g.jump || g.opt.fast) { Common::Event e; e.kbd = Common::KeyState(Common::KEYCODE_ESCAPE, Common::ASCII_ESCAPE); std::lock_guard<std::mutex> l(g.m); e.type = Common::EVENT_KEYDOWN; g.events.push_back(e); e.type = Common::EVENT_KEYUP; g.events.push_back(e); } std::lock_guard<std::mutex> l(g.m); g.room = nullptr; return; }
+    if (const int r = g.jump.exchange(0)) { skyJump(r); return; }
+    if (skyWaits()) return;
+    std::shared_ptr<const RoomSnapshot> prev;
+    { std::lock_guard<std::mutex> l(g.m); prev = g.room; }
+    auto s = skyCapture(prev.get()); if (s) s->frame = ++g.frame;
+    std::lock_guard<std::mutex> l(g.m);
+    if (s && s->inputOn && !s->page && g.screen && !g.screen->overlay) g.card = g.screen;
+    g.room = std::move(s);
+}
+
 void push(const Common::Event &e) { std::lock_guard<std::mutex> l(g.m); g.events.push_back(e); }
 
 } // namespace
 void hostMouse(int x, int y, int click) {
     std::lock_guard<std::mutex> l(g.m); Common::Event e; if (x >= 0) { g.mx = x; g.my = y; e.type = Common::EVENT_MOUSEMOVE; e.mouse = Common::Point(x, y); g.events.push_back(e); } if (!click) return;
+    if (click == 3) {      // held for a moment, then let go and moved away; by the clock, for the game may not draw meanwhile (Gabriel Knight's bar)
+        const uint32 t = g_system->getMillis(); e.mouse = Common::Point(g.mx, g.my); e.type = Common::EVENT_LBUTTONDOWN; g.events.push_back(e); e.type = Common::EVENT_LBUTTONUP; g.later.push_back({t + 250, e});
+        g.my = 100; e.mouse = Common::Point(g.mx, g.my); e.type = Common::EVENT_MOUSEMOVE; g.later.push_back({t + 450, e}); return;
+    }
     e.mouse = Common::Point(g.mx, g.my); e.type = click == 2 ? Common::EVENT_RBUTTONDOWN : Common::EVENT_LBUTTONDOWN; g.events.push_back(e); e.type = click == 2 ? Common::EVENT_RBUTTONUP : Common::EVENT_LBUTTONUP; g.events.push_back(e);
 }
 bool gamePointer(UiPiece &p) { return Gfx::one && Gfx::one->pointer(p); }
@@ -400,10 +425,10 @@ static int runGame() {
     Scumm::g_rdsBlastHook = [](Scumm::ScummEngine *e, const Scumm::BompDrawData &d, int id) { captureBlast(*e, d, id); };
     Scumm::g_rdsStageHook = [](Scumm::ScummEngine *e, int part) { captureStage(*e, part); };
     Scumm::g_rdsVideoHook = [](bool fight) { g.ran = true; g.video = fight ? 2 : 1; std::lock_guard<std::mutex> l(g.m); g.room = nullptr; };      // a video is a flat picture
-    sciStart(onSci); gobStart(onGob); kyraStart(onKyra);
+    sciStart(onSci); gobStart(onGob); kyraStart(onKyra); skyStart(onSky);
     const int code = scummvm_main((int)a.size(), v.data());
     Scumm::g_rdsFrameHook = nullptr; Scumm::g_rdsActorHook = nullptr; Scumm::g_rdsBlastHook = nullptr; Scumm::g_rdsStageHook = nullptr; Scumm::g_rdsVideoHook = nullptr;
-    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr);
+    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr); skyStart(nullptr);
     sys->stop();
     g_system->destroy(); g_system = nullptr;
     return code;

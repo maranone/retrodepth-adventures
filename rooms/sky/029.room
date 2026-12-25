@@ -1,0 +1,11 @@
+# The balcony with the brown door
+horizon 20
+front 186
+base 0,130 60,122 96,118 150,118 230,124 286,118 320,130
+bands all
+plain 20,0 52,0 52,52 20,52
+plain 192,0 234,0 234,52 192,52
+plain 288,60 320,60 320,156 288,156
+layer below t 2.2
+round 0
+poly 66,180 236,180 236,191 66,191

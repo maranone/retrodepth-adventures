@@ -26,14 +26,16 @@ struct App {
     float split() const { return (cur->viewTop + cur->h) / (float)cur->viewH; }       // the room ends, the verbs begin
 
     void update() {
+        r.smooth = smoothLook; r.film = host.video() == ScummHost::Movie;
         if (auto f = host.screen(); f && f != scr) { scr = f; r.setScreen(*f); }
         auto n = host.room();
         if (!n) { cur = nullptr; return; }
-        if (n == cur) return;
-        const bool room = !cur || cur->room != n->room; const unsigned had = scene.texture;
+        if (n == cur && smoothEdges == smoothLook) return;
+        smoothEdges = smoothLook.load(); const bool room = !cur || cur->room != n->room; const unsigned had = scene.texture;
         updateScene(scene, *n, cur.get(), "rooms/" + n->game);
         if (scene.texture != had) r.setFixed(scene.fixed);
-        r.setActors(scene.actors); r.setText(scene.text); r.setPalette(n->palette); r.setGlow(outline(scene, *n, n->onObject, n->onActor)); r.glow = 1;      // what the mouse is on
+        r.setActors(scene.actors); r.setText(n->game == "gk1" ? std::vector<Mesh>{} : scene.text);      // here there is room for its lines below the picture
+        r.setPalette(n->palette); r.setGlow(outline(scene, *n, n->onObject, n->onActor)); r.glow = 1;      // what the mouse is on
         if (cur && cur->room != n->room) home();
         if (n->pointer && !(cur && same(n->ui, cur->ui))) r.setBoard(0, pieces(n->ui, false, n->viewW, n->viewH));
         const float want = n->camLeft + n->viewW * .5f;
@@ -63,8 +65,8 @@ struct App {
         if (!in3d() || !cur->pointer || box) return;
         if (cur->game == "ft") { if (n < 5 && cur->inputOn && cur->page != RoomSnapshot::Answers) host.key(Key::Letter, "pketi"[n]); return; }      // fist, boot, eyes, mouth, inventory: the game's own keys
         if (cur->game == "comi") { if ((n < 4 || n == 7) && cur->inputOn && cur->page != RoomSnapshot::Answers) host.key(Key::Letter, n == 7 ? 'i' : "euti"[n]); return; }      // eyes, hand, mouth, chest
-        if (cur->page == RoomSnapshot::Box) { if (n == 7) { if (cur->shutEdge) { press(cur->shut.x, cur->shut.y); box = 2; } else if (cur->where) press(cur->shut.x, cur->shut.y); else press(220, 36); } }
-        else if (cur->page == RoomSnapshot::NoPage) { int id = n == 5 ? ActItem : n == 6 ? ActMax : n == 7 ? ActBox : n + ActWalk; if (cur->where && (n == 2 || n == 6)) { const bool qfg = cur->game == "qfg1vga"; id = n == 2 ? qfg ? ActDeeds : ActSmell : qfg ? ActMagic : ActTaste; } for (auto &b : cur->bar) if (b.id == id) { if (id == ActBox && !cur->where) press(20, 188); else host.act(id); } }
+        if (cur->page == RoomSnapshot::Box) { if (n == 7) { if (cur->shutEdge) { press(cur->shut.x, cur->shut.y); box = 2; called = 0; } else if (cur->where) press(cur->shut.x, cur->shut.y); else press(220, 36); } }
+        else if (cur->page == RoomSnapshot::NoPage) { int id = n == 5 ? ActItem : n == 6 ? ActMax : n == 7 ? ActBox : n + ActWalk; if (cur->where && (n == 2 || n == 6)) { const bool qfg = cur->game == "qfg1vga"; id = n == 2 ? qfg ? ActDeeds : ActSmell : qfg ? ActMagic : ActTaste; } for (auto &b : cur->bar) if (b.id == id) { if (id == ActBox && !cur->where) press(20, 188); else host.act(id); if (id == ActBox) called = std::max<Uint32>(SDL_GetTicks(), 1); } }
     }
     // Loom: one click takes a look, two use the thing. The right button does the two.
     bool loom() const { return cur && cur->game == "loom"; }
@@ -89,6 +91,8 @@ struct App {
     }
     // Opening and closing the box: a click on it, then the mouse goes back.
     int box = 0, boxX = 0, boxY = 0; Uint32 boxT = 0;
+    // A box that is only a strip, opened by its key: it stays open while the mouse is on its way there; a click beside it closes it.
+    Uint32 called = 0; bool beside(int gy) { if (!cur || !cur->strip || !called) return false; if (cur->page != RoomSnapshot::Box) { if (SDL_GetTicks() - called > 1500) called = 0; return called; } if (gy < cur->strip) called = 0; return called; }
     void press(int x, int y) { box = 1; boxX = x; boxY = y; boxT = SDL_GetTicks(); host.mouseMove(x, y); }
     void pressing() { const Uint32 t = SDL_GetTicks() - boxT; if (box == 1 && t > 80) { host.mouseButton(false, true); box = 2; } else if (box == 2 && t > 160) { host.mouseButton(false, false); box = 3; } else if (box == 3 && t > 260) box = 0; }
     void voice() {                                                         // speech comes from the speaker
@@ -163,7 +167,7 @@ static int selftest(App &a, const std::string &out) {
     auto wait = [&](int frames) { const auto f0 = a.cur ? a.cur->frame : 0; const Uint32 t = SDL_GetTicks(); while (a.host.running() && SDL_GetTicks() - t < 3000) { a.update(); if (a.cur && a.cur->frame >= f0 + frames) break; SDL_Delay(1); } };
     auto verbs = [&] { if (!a.in3d() || a.scr->w != 320 || a.split() > .95f) return 0; int n = 0; for (int y = (int)(a.split() * 200); y < 200; ++y) for (int x = 0; x < 320; ++x) n += (a.scr->rgba[y * 320 + x] & 0xFFFFFF) != 0; return n; };
     const Uint32 t0 = SDL_GetTicks(); int ready = 0;
-    while (a.host.running() && SDL_GetTicks() - t0 < 45000 && ready < 5) { wait(15); if (verbs() > 1500 || (a.in3d() && a.cur->twice && a.cur->inputOn && !a.cur->asking && a.cur->verbs.size() > 10) || (a.in3d() && a.cur->pointer && a.cur->inputOn && !a.cur->page && (a.cur->bar.size() > 4 || ((a.cur->game == "ft" || a.cur->game == "dig" || a.cur->game == "comi") && !a.cur->skippable)))) ++ready; else {
+    while (a.host.running() && SDL_GetTicks() - t0 < 45000 && ready < 5) { wait(15); if (verbs() > 1500 || (a.in3d() && a.cur->twice && a.cur->inputOn && !a.cur->asking && a.cur->verbs.size() > 10) || (a.in3d() && a.cur->pointer && a.cur->inputOn && !a.cur->page && (a.cur->bar.size() > 4 || ((a.cur->game == "ft" || a.cur->game == "dig" || a.cur->game == "sky" || a.cur->game == "comi") && !a.cur->skippable)))) ++ready; else {
             ready = 0; const VerbButton *choice = nullptr;                 // a choice in the middle of the picture (difficulty): take the first
             if (a.in3d()) for (auto &b : a.cur->verbs) if (!choice && b.y + b.h < a.cur->viewTop + a.cur->h) choice = &b;
             VerbButton box; static int stuck = 0; ++stuck;                // or a box to tick (Monkey Island 2): the first object
@@ -224,7 +228,7 @@ static int selftest(App &a, const std::string &out) {
         a.host.mouseButton(true, true); wait(3); a.host.mouseButton(true, false); const bool open = until([&] { return a.cur->page == RoomSnapshot::Box; }); wait(15); shot("_box.png");
         a.choose(7); const bool shut = until([&] { return a.cur->page == RoomSnapshot::NoPage; }); const bool ok = coin && eyes && open && shut && keys[0] && keys[1] && keys[2];
         std::printf("PLAY coin: opened %d, eyes %d; chest: opened %d, closed %d; keys on %d things: look %d, use %d, talk %d: %s\n", coin, eyes, open, shut, tried, keys[0], keys[1], keys[2], ok ? "ok" : "WRONG"); if (!ok) ++bad;
-    } else if (a.cur->game == "dig") {                                     // The Dig: the box by its icon, closed by a click beside it
+    } else if (a.cur->game == "dig" || a.cur->game == "sky") {                                     // The Dig: the box by its icon, closed by a click beside it
         auto until = [&](auto ok) { const Uint32 t = SDL_GetTicks(); while (SDL_GetTicks() - t < 4000 && !ok()) { a.update(); a.pressing(); SDL_Delay(2); } return ok(); };
         for (int i = 0; i < 20 && !(a.cur->inputOn && !a.cur->page); ++i) { a.host.key(Key::Period); wait(15); }
         a.choose(7); const bool open = until([&] { return a.cur->page == RoomSnapshot::Box && !a.box; }); wait(10); shot("_box.png"); int gx = 0, gy = 0; const bool flat_ = a.mouse(640, 480, gx, gy) && gx == 160 && gy == 100;
@@ -269,11 +273,13 @@ int main(int argc, char **argv) {
     if (given) std::filesystem::create_directories(o.dataDir);
     SDL_SetMainReady(); SDL_Init(SDL_INIT_VIDEO);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    if (test.empty()) { SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1); SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4); }
     SDL_Window *win = SDL_CreateWindow("RetroDepth Adventures", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 960, SDL_WINDOW_OPENGL | (test.empty() ? SDL_WINDOW_RESIZABLE : SDL_WINDOW_HIDDEN));
+    if (!win) { SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 0); SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 0); win = SDL_CreateWindow("RetroDepth Adventures", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 960, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE); }
     SDL_GLContext gl = SDL_GL_CreateContext(win);
     if (!gl || !gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) { std::fprintf(stderr, "no OpenGL 3.3: %s\n", SDL_GetError()); return 1; }
     SDL_GL_SetSwapInterval(test.empty());
-    ScummHost host(o); App a{host}; a.r.init(); host.start();
+    loadLook(given ? o.dataDir : o.saveRoot); smoothEdges = smoothLook.load(); ScummHost host(o); App a{host}; a.r.init(); host.start();
     if (!test.empty()) { const int rc = given ? selftest(a, test) : menutest(a, win, test); std::fflush(stdout); std::_Exit(rc); }
     bool look = false; float wheel = 0; Uint32 last = SDL_GetTicks();
     while (host.running()) {
@@ -287,6 +293,7 @@ int main(int argc, char **argv) {
                 else if (a.fighting()) { if (down) a.punch(e.button.button == SDL_BUTTON_RIGHT); }
                 else if (e.button.button == SDL_BUTTON_RIGHT && a.loom()) { if (down) a.use(); }
                 else if (e.button.button == SDL_BUTTON_RIGHT && a.cur && a.cur->twice) { if (down) a.lookAt(); }
+                else if (a.called && a.cur && a.cur->strip && a.cur->page == RoomSnapshot::Box) { if (down) a.choose(7); }
                 else if (e.button.button == SDL_BUTTON_LEFT || e.button.button == SDL_BUTTON_RIGHT) host.mouseButton(e.button.button == SDL_BUTTON_RIGHT, down);
                 break; }
             case SDL_MOUSEWHEEL: wheel += e.wheel.y; break;
@@ -298,6 +305,7 @@ int main(int argc, char **argv) {
                 case SDLK_SPACE: host.key(Key::Space); break;
                 case SDLK_RETURN: host.key(Key::Return); break;
                 case SDLK_F5: host.key(Key::F5); break;
+                case SDLK_F2: if (!e.key.repeat) toggleLook(); break;               // smooth pictures, or the original pixels
                 case SDLK_F9: host.key(Key::F9); break;                             // Loom: texts on and off
                 default: if (const int k = e.key.keysym.sym; a.fighting() && ((k >= SDLK_1 && k <= SDLK_9) || (k >= SDLK_KP_1 && k <= SDLK_KP_9))) { if (!e.key.repeat) host.key(Key::Letter, (char)(k >= SDLK_KP_1 ? '1' + (k - SDLK_KP_1) : k)); break; }
                     if (e.key.keysym.sym >= SDLK_1 && e.key.keysym.sym <= SDLK_8 && !e.key.repeat) a.choose(e.key.keysym.sym - SDLK_1); } break;
@@ -309,7 +317,7 @@ int main(int argc, char **argv) {
             std::clamp(axis(SDL_SCANCODE_E, SDL_SCANCODE_Q) + roll * 1.5f, -2.f, 2.f), mx, my, dt);
         a.pointer(); a.pressing(); a.stepping();
         // Every frame: the thing under the pointer changes when the head or the game moves.
-        if (!look) { int px, py, gx, gy; static int lx = -1, ly = -1; if (a.box || !a.steps.empty()) lx = -1; SDL_GetMouseState(&px, &py); if (a.mouse(px, py, gx, gy) && !a.box && a.steps.empty() && (gx != lx || gy != ly)) { host.mouseMove(gx, gy); a.atX = lx = gx; a.atY = ly = gy; } }
+        if (!look) { int px, py, gx, gy; static int lx = -1, ly = -1; if (a.box || !a.steps.empty()) lx = -1; SDL_GetMouseState(&px, &py); if (a.mouse(px, py, gx, gy) && !a.box && a.steps.empty() && (gx != lx || gy != ly) && !a.beside(gy)) { host.mouseMove(gx, gy); a.atX = lx = gx; a.atY = ly = gy; } }
         a.fly(!look && SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON(1)); a.voice(); a.draw(ww, wh); SDL_GL_SwapWindow(win);
         if (room && a.cur) { host.jumpToRoom(room); room = 0; }
     }

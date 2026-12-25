@@ -1,0 +1,18 @@
+# The apartment with the round bed
+horizon 0
+front 191
+base 0,186 44,158 70,140 104,120 192,118 232,136 262,150 320,170
+indoors
+bands all
+layer bed stand 128
+round 2
+poly 102,96 188,92 196,108 190,122 104,126
+layer television stand 140
+round 1
+poly 218,78 256,74 258,120 240,136 218,122
+layer shelf stand 140
+round 0
+poly 72,108 96,102 96,134 74,142
+layer chandelier t 1.4
+round 3
+poly 138,52 150,44 160,42 186,44 184,58 144,58

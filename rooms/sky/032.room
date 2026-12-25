@@ -1,0 +1,15 @@
+# The park, the cathedral door
+horizon 0
+front 191
+base 0,104 60,92 220,90 250,94 320,104
+bands all
+plain 246,14 320,14 320,104 270,104 270,40 246,40
+layer bench stand 94
+round 1
+poly 62,62 124,60 128,76 122,88 66,90
+layer terminal stand 92
+round 1
+poly 176,46 202,46 202,90 176,90
+layer flowers stand 80
+round 3
+poly 138,44 170,26 172,72 164,80 144,78

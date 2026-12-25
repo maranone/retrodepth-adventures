@@ -1,0 +1,16 @@
+# The surgery
+horizon 0
+front 191
+base 0,186 40,150 70,126 100,112 230,112 260,134 320,150
+indoors
+bands all
+plain 254,54 320,54 320,150 254,150
+layer lamp_l t 1.3
+round 4
+poly 104,60 116,42 136,38 140,46 124,58
+layer lamp_m t 1.3
+round 4
+poly 144,46 160,34 182,38 180,54 150,58
+layer lamp_r t 1.3
+round 4
+poly 188,36 204,38 222,58 214,64 196,54

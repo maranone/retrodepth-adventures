@@ -1,0 +1,12 @@
+# The courtyard with the two doors
+horizon 10
+front 191
+base 0,186 40,166 74,160 246,160 280,168 320,186
+bands all
+plain 72,78 254,78 254,162 72,162
+layer tree_l stand 164
+round 6
+poly 48,102 58,130 68,158 26,162 28,136
+layer tree_r stand 166
+round 6
+poly 278,100 290,130 292,166 262,162 268,130

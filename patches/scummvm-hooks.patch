@@ -881,3 +881,116 @@ index 9088be07..345392ce 100644
  	VirtScreen *vs = &_virtscr[kMainVirtScreen];
  
  #ifdef USE_TTS
+diff --git a/engines/sky/intro.cpp b/engines/sky/intro.cpp
+index f134065b..d4299d99 100644
+--- a/engines/sky/intro.cpp
++++ b/engines/sky/intro.cpp
+@@ -661,7 +661,15 @@ Intro::~Intro() {
+ 	free(_bgBuf);
+ }
+ 
++extern void (*g_rdsSkyHook)(Screen *, int); // rdscumm
++
+ bool Intro::doIntro(bool floppyIntro) {
++	struct RdsFilm { // rdscumm: a film from here to the end of this function
++		Screen *s;
++		RdsFilm(Screen *t) : s(t) { if (g_rdsSkyHook) g_rdsSkyHook(s, 1); }
++		~RdsFilm() { if (g_rdsSkyHook) g_rdsSkyHook(s, 2); }
++	} rdsFilm(_skyScreen);
++
+ 	if (!SkyEngine::isCDVersion())
+ 		floppyIntro = true;
+ 
+@@ -915,6 +923,8 @@ void Intro::restoreScreen() {
+ }
+ 
+ bool Intro::escDelay(uint32 msecs) {
++	if (g_rdsSkyHook) // rdscumm
++		g_rdsSkyHook(_skyScreen, 1);
+ 	Common::EventManager *eventMan = _system->getEventManager();
+ 	Common::Event event;
+ 
+diff --git a/engines/sky/logic.cpp b/engines/sky/logic.cpp
+index c9e0b1c6..ef240d05 100644
+--- a/engines/sky/logic.cpp
++++ b/engines/sky/logic.cpp
+@@ -1553,8 +1553,16 @@ bool Logic::fnGetTo(uint32 targetPlaceId, uint32 mode, uint32 c) {
+ 		return false;
+ 	}
+ 
+-	while (*getToTable != targetPlaceId)
++	uint16 rdsSize = 0; // rdscumm: size in words; the original runs past the end when the way is not in the table
++	_skyCompact->fetchCptInfo(cpt->getToTableId, &rdsSize, nullptr, nullptr);
++	const uint16 *rdsEnd = getToTable + rdsSize;
++	while (getToTable + 1 < rdsEnd && *getToTable != targetPlaceId)
+ 		getToTable += 2;
++	if (getToTable + 1 >= rdsEnd) {
++		warning("rdscumm: no way there: screen %d compact at %d,%d place %d target %d mode %d is not in table %d (%d words)", _compact->screen, _compact->xcood, _compact->ycood, _compact->place, targetPlaceId, _compact->mode, cpt->getToTableId, rdsSize);
++		_compact->mode -= 4;
++		return false;
++	}
+ 
+ 	// get new script
+ 	SkyCompact::setSub(_compact, _compact->mode, *(getToTable + 1));
+diff --git a/engines/sky/logic.h b/engines/sky/logic.h
+index 43cacad9..d0de71c3 100644
+--- a/engines/sky/logic.h
++++ b/engines/sky/logic.h
+@@ -330,6 +330,7 @@ protected:
+ 	Control		*_skyControl;
+ 
+ 	friend class Debugger;
++	friend struct RdsSkyCapture; // rdscumm
+ };
+ 
+ } // End of namespace Sky
+diff --git a/engines/sky/screen.cpp b/engines/sky/screen.cpp
+index 11f5f300..0ef60e4c 100644
+--- a/engines/sky/screen.cpp
++++ b/engines/sky/screen.cpp
+@@ -37,6 +37,8 @@
+ 
+ namespace Sky {
+ 
++void (*g_rdsSkyHook)(Screen *, int) = nullptr; // rdscumm: see src/bridge/capture_sky.cpp
++
+ uint8 Screen::_top16Colors[16*3] = {
+ 	0, 0, 0,
+ 	38, 38, 38,
+@@ -229,8 +231,11 @@ void Screen::flip(bool doUpdate) {
+ 			copyWidth = 0;
+ 		}
+ 	}
+-	if (doUpdate)
++	if (doUpdate) {
++		if (g_rdsSkyHook) // rdscumm: this is what the player sees now
++			g_rdsSkyHook(this, 0);
+ 		_system->updateScreen();
++	}
+ }
+ 
+ void Screen::fnDrawScreen(uint32 palette, uint32 scroll) {
+diff --git a/engines/sky/screen.h b/engines/sky/screen.h
+index 055e988c..8667ebe6 100644
+--- a/engines/sky/screen.h
++++ b/engines/sky/screen.h
+@@ -54,6 +54,7 @@ typedef struct {
+ } StSortList;
+ 
+ class Screen {
++	friend struct RdsSkyCapture; // rdscumm
+ public:
+ 	Screen(OSystem *pSystem, Disk *pDisk, SkyCompact *skyCompact);
+ 	~Screen();
+diff --git a/engines/sky/sky.h b/engines/sky/sky.h
+index 51fcc649..9595ccf3 100644
+--- a/engines/sky/sky.h
++++ b/engines/sky/sky.h
+@@ -75,6 +75,7 @@ enum SkyAction {
+ };
+ 
+ class SkyEngine : public Engine {
++	friend struct RdsSkyCapture; // rdscumm
+ protected:
+ 	SkyAction _action;
+ 	Common::KeyState _keyPressed;

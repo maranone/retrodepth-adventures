@@ -17,6 +17,12 @@ Put each game's folder in here, unpacked (not as a zip), for example:
   roms\Gobliiins\INTRO.STK, Track1 (the CD version; or the 256 colour floppy version with all its files)
   roms\Gobliins 2\INTRO.STK, Track1 (the same)
   roms\Kyrandia\GEMCUT.PAK, STARTUP.PAK, CHAPTER1.VRM (voices), and everything else in its folder (or the floppy version: DAT.PAK, GEMCUT.EMC ...)
+  roms\Gabriel Knight\RESOURCE.MAP, RESOURCE.000, RESOURCE.AUD or AUD folder (voices), and everything else in its folder
+  roms\Beneath a Steel Sky\SKY.DSK, SKY.DNR (also the free version from scummvm.org or GOG)
+
+Games from GOG: install the game, then copy its whole folder into here (GOG Galaxy: right-click the game, Manage installation, Show folder).
+Subfolders are searched too. The new editions do not work directly: Day of the Tentacle Remastered, Full Throttle Remastered, and the
+Special Editions of Monkey Island 1 and 2. Those games need their original versions.
 
 Any language works. Several versions of a game can sit side by side.
 Voices and music may be in the original format, FLAC, OGG or MP3.

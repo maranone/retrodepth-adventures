@@ -1,0 +1,19 @@
+# The last room
+horizon 10
+front 191
+base 0,150 30,128 70,118 220,118 262,130 320,140
+indoors
+bands all
+layer throne stand 148
+round 5
+poly 132,92 140,82 150,92 156,110 160,126 170,140 160,152 126,152 114,142 122,126 126,110
+layer machine t 1.25
+round 6
+poly 78,0 214,0 196,24 164,36 128,36 96,22
+layer chair stand 126
+round 3
+poly 42,96 52,92 60,108 58,122 44,122
+layer desk_r stand 168
+round 2
+poly 264,108 300,102 320,106 320,136 262,166 246,176 246,158 280,140
+plain 264,0 320,0 320,130 264,130

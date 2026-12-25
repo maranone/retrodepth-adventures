@@ -1,0 +1,9 @@
+# The tunnel, blocked on the left
+horizon 40
+front 191
+base 0,134 320,134
+indoors
+bands all
+layer rubble stand 176
+round 6
+poly 0,0 60,0 88,30 82,60 100,86 122,122 120,140 100,170 60,186 0,186

@@ -25,11 +25,10 @@ The pictures are the original ones. Every room was given depth by hand.
 | Quest for Glory 1 | DOS, the 256 colour version | **1.1** |
 | Gobliiins, Gobliins 2 | DOS, CD or 256 colours | **1.1** |
 | The Legend of Kyrandia (the first one) | DOS, CD or floppy | **1.1** |
+| Gabriel Knight: Sins of the Fathers | DOS, CD or floppy | **1.2** |
+| Beneath a Steel Sky (a [free game](https://www.scummvm.org/games/)) | DOS, CD or floppy | **1.2** |
 
-Next: Gabriel Knight, Beneath a Steel Sky, Simon the Sorcerer, Broken Sword.
-
-**New in 1.1, besides the games:** a short press of Y skips cutscenes and films (the trigger no longer does); the menu and the rooms start at
-the height of your eyes, also when you put the headset on later.
+**New in 1.2, besides the games:** smooth pictures (see below), and copies from GOG explained step by step.
 
 **No games are included.** You need your own copies.
 
@@ -44,6 +43,20 @@ the height of your eyes, also when you put the headset on later.
 | Green, "3D ready" | rooms made by hand |
 | Yellow, "Basic" | runs on a flat screen, no depth yet (some older games of the same engine) |
 | Red, "Not supported" | files missing, or a game this version cannot play |
+
+### Games from GOG
+
+GOG copies should work if they contain the original game files. Not every GOG release has been tested: please report one that does not work.
+
+1. Install the game from GOG as usual.
+2. Find its folder. In GOG Galaxy: right-click the game, *Manage installation*, *Show folder*. With the offline installer it is usually in `C:\GOG Games`.
+3. Copy the whole folder into `roms`. No need to pick out files: subfolders are searched too.
+
+The new editions do not work directly, because their files are packed differently: Day of the Tentacle Remastered, Full Throttle Remastered,
+and the Special Editions of Monkey Island 1 and 2. Those games need their original versions.
+
+**Smooth or original pictures:** outlines are drawn as curves and colours flow into each other, without AI, from your own game files. Text and the
+games' own menus stay as they are. If you prefer the pixels everywhere: the button *Pictures* in the menu, F2, or hold the left stick pressed. It is remembered.
 
 All controls are in [CONTROLS.pdf](docs/CONTROLS.pdf). Any language works.
 

@@ -1,0 +1,7 @@
+# The furnace
+horizon 10
+front 191
+base 0,150 80,150 124,152 172,136 220,104 270,104 320,136
+indoors
+bands all
+plain 286,92 320,92 320,160 286,160

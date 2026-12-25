@@ -1,0 +1,7 @@
+# LINC, the floor with the holes
+horizon 60
+front 180
+base 0,116 320,116
+open
+sky 0,0 196,0 196,114 100,114 6,191 0,191
+sky 220,0 320,0 320,191 318,191 224,114

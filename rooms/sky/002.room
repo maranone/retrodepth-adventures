@@ -1,0 +1,13 @@
+# The furnace hall
+horizon 0
+front 191
+base 0,130 30,104 60,98 100,92 180,92 220,94 260,104 290,130 320,160
+indoors
+bands all
+layer lamp_l t 1.5
+round 3
+poly 48,42 60,18 88,16 90,28 80,46 52,46
+layer lamp_r t 1.5
+round 3
+poly 194,38 208,14 230,16 234,42
+plain 264,46 320,46 320,112 264,112

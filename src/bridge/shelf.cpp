@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "shelf.h"
 #include "name.h"
+#include "host.h"
 #include "version.h"
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -17,6 +18,7 @@ namespace rds {
 namespace {
 
 constexpr int W = 1280, H = 960, kCols = 3, kRows = 2, kPer = kCols * kRows, kTop = 150, kCw = 384, kCh = 352, kGap = 24, kLeft = (W - kCols * kCw - (kCols - 1) * kGap) / 2;
+constexpr int kLook = 205;
 constexpr int kPlay = 0, kContinue = 100, kPrev = 200, kNext = 201, kAgain = 202, kClose = 203, kUpdate = 204;    // what a point of the menu does
 
 struct Known { const char *file, *title, *index = ".000", *data = ".001"; };      // the names of its two files of data
@@ -24,26 +26,31 @@ const Known kKnown[] = {{"tentacle", "Day of the Tentacle"}, {"monkey", "Monkey 
     {"monkey2", "Monkey Island 2"}, {"atlantis", "Fate of Atlantis"}, {"samnmax", "Sam & Max"}, {"ft", "Full Throttle", ".la0", ".la1"}, {"dig", "The Dig", ".la0", ".la1"},
     {"comi", "Curse of Monkey Island", ".la0", ".la2"}};
 // Older games with depth: their files are called the same in all of them.
-const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}};      // the games of version.txt this version knows
+const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}};      // the games of version.txt this version knows
 // Sierra's games all have files of the same names: the version is told by the size of the index, some languages by that of the messages.
 struct Sierra { int map; const char *title, *language; int msg = 0; };
 // Coktel Vision's: told by the size of their only common file. Those with several languages: see speaks().
 struct Gob { int size; const char *title, *language; };
 const Gob kGob[] = {{3295368, "Gobliiins", "Five languages"}, {4049248, "Gobliiins", "Four languages"}, {4049267, "Gobliiins", "Polish"}, {233466, "Gobliiins", "English"}, {288972, "Gobliiins", "Five languages"}, {313472, "Gobliiins", "Five languages"},
     {4328864, "Gobliins 2", "English"}, {4541724, "Gobliins 2", "Five languages"}, {5006236, "Gobliins 2", "Five languages"}, {893302, "Gobliins 2", "English"}, {845172, "Gobliins 2", "English"}, {837275, "Gobliins 2", "French"}, {837286, "Gobliins 2", "French"}, {883756, "Gobliins 2", "French"}, {828799, "Gobliins 2", "Italian"}, {829232, "Gobliins 2", "Spanish"}, {874488, "Gobliins 2", "Russian"}, {947966, "Gobliins 2", "German"}, {4696209, "Gobliins 2", "Hebrew"}, {5011726, "Gobliins 2", "Polish"}, {619825, "Gobliins 2", "Polish"}};
-const Sierra kSierra[] = {{9215, "King's Quest VI", "English"}, {8703, "King's Quest VI", "French", 265194}, {8703, "King's Quest VI", "German", 282822}, {8703, "King's Quest VI", "English"}, {8953, "King's Quest VI", "Spanish"}, {8942, "King's Quest VI", "Italian"},
+const Sierra kSierra[] = {{10783, "Gabriel Knight", "English"}, {10789, "Gabriel Knight", "German"}, {10801, "Gabriel Knight", "French"}, {10996, "Gabriel Knight", "English"}, {11404, "Gabriel Knight", "Spanish"}, {11392, "Gabriel Knight", "German or French"},
+    {9215, "King's Quest VI", "English"}, {8703, "King's Quest VI", "French", 265194}, {8703, "King's Quest VI", "German", 282822}, {8703, "King's Quest VI", "English"}, {8953, "King's Quest VI", "Spanish"}, {8942, "King's Quest VI", "Italian"},
     {7054, "Space Quest IV", "English"}, {7139, "Space Quest IV", "English"}, {7144, "Space Quest IV", "English"}, {5928, "Space Quest IV", "English"}, {6153, "Space Quest IV", "English"}, {6159, "Space Quest IV", "French"}, {6339, "Space Quest IV", "German"}, {6345, "Space Quest IV", "Spanish"}, {6135, "Space Quest IV", "Italian"}, {8469, "Quest for Glory 1", "English"}};
 // Older games of the same engine run too, without depth. Their files do not tell which game it is: the folder's name does.
 const Known kFolders[] = {{"maniac", "Maniac Mansion"}, {"zak", "Zak McKracken"}, {"loom", "Loom"}, {"indy3", "The Last Crusade"}};
 
+std::string g_look;
 } // namespace
+void loadLook(const std::string &folder) { g_look = folder + "/look.txt"; std::ifstream f(fs::u8path(g_look)); std::string w; f >> w; smoothLook = w != "original"; if (const char *k = std::getenv("RDS_LOOK")) smoothLook = std::string(k) != "original"; }
+void toggleLook() { smoothLook = !smoothLook; if (!g_look.empty()) { std::ofstream f(fs::u8path(g_look)); f << (smoothLook ? "smooth" : "original") << "\n"; } }
 // A disc with several languages: a file called spanish.txt (or english, french, german, italian) beside the game decides, then the language of Windows, then English.
 std::string speaks(const std::string &dir) {
     const char *all[][2] = {{"english", "en"}, {"spanish", "es"}, {"french", "fr"}, {"german", "de"}, {"italian", "it"}}; std::error_code e;
     for (auto &k : all) if (fs::exists(fs::u8path(dir) / (std::string(k[0]) + ".txt"), e)) return k[1];
     switch (PRIMARYLANGID(GetUserDefaultUILanguage())) { case LANG_SPANISH: return "es"; case LANG_FRENCH: return "fr"; case LANG_GERMAN: return "de"; case LANG_ITALIAN: return "it"; } return "en";
 }
-bool manyLanguages(const std::string &dir) { std::error_code e; const auto n = fs::file_size(fs::u8path(dir) / "intro.stk", e); if (e) return false; for (auto &k : kGob) if (k.size == (int)n) return std::strstr(k.language, "languages"); return false; }
+bool manyLanguages(const std::string &dir) { std::error_code e; if (fs::exists(fs::u8path(dir) / "sky.dsk", e)) return true;      // the engine takes English if it is not there
+    const auto n = fs::file_size(fs::u8path(dir) / "intro.stk", e); if (e) return false; for (auto &k : kGob) if (k.size == (int)n) return std::strstr(k.language, "languages"); return false; }
 namespace {
 std::string lower(std::string s) { for (auto &c : s) if (c >= 'A' && c <= 'Z') c += 32; return s; }
 std::string utf8(const fs::path &p) { auto u = p.u8string(); return {u.begin(), u.end()}; }
@@ -139,6 +146,11 @@ void Shelf::scan() {
             ShelfGame g; g.title = "Kyrandia"; place(g, dir, "kyra"); const char *l[][2] = {{"spa", "Spanish"}, {"eng", "English"}, {"fre", "French"}, {"ger", "German"}, {"ita", "Italian"}}; for (auto &k : l) if (files.count(std::string("main_") + k[0] + ".cps") && g.note.empty()) g.note = k[1];
             if (files.count("chapter1.vrm")) g.note += g.note.empty() ? "With voices" : ", with voices"; else if (g.note.empty()) g.note = "Floppy version"; games.push_back(std::move(g)); found = true;
         }
+        // Beneath a Steel Sky: how many files its index lists tells the version.
+        if (!found && files.count("sky.dsk") && files.count("sky.dnr")) {
+            const auto n = (fs::file_size(files["sky.dnr"], e) - 4) / 8; ShelfGame g; g.title = "Beneath a Steel Sky"; place(g, dir, "sky"); const std::string l = speaks(g.dir); g.note = l == "es" ? "Spanish" : l == "fr" ? "French" : l == "de" ? "German" : l == "it" ? "Italian" : "English";
+            g.note += n > 5000 ? ", with voices" : n < 300 || n == 1711 ? ", demo" : ", floppy version"; if (files.count("mt32_control.rom") && files.count("mt32_pcm.rom")) g.note += ", MT-32 music"; games.push_back(std::move(g)); found = true;
+        }
         if (!found && files.count("intro.stk")) {
             const auto size = (int)fs::file_size(files["intro.stk"], e); const Gob *is = nullptr; for (auto &k : kGob) if (k.size == size) { is = &k; break; }
             ShelfGame g; place(g, dir, "gob"); if (is) {
@@ -151,7 +163,7 @@ void Shelf::scan() {
         if (!found && files.count("resource.map") && files.count("resource.000")) {
             const auto size = [&](const char *f) { return files.count(f) ? (int)fs::file_size(files[f], e) : 0; }; const int map = size("resource.map"), msg = size("resource.msg"); const Sierra *is = nullptr;
             for (auto &k : kSierra) if (k.map == map && (!k.msg || k.msg == msg)) { is = &k; break; }
-            ShelfGame g; place(g, dir, "sierra"); if (is) { g.title = is->title; g.note = is->language; if (files.count("resource.aud")) g.note += ", with voices"; if (files.count("mt32_control.rom") && files.count("mt32_pcm.rom")) g.note += ", MT-32 music"; }
+            ShelfGame g; place(g, dir, "sierra"); if (is) { g.title = is->title; g.note = is->language; if (is->map == 11392) g.note = size("resource.000") == 13325145 ? "French" : "German"; if (files.count("resource.aud")) g.note += ", with voices"; if (files.count("mt32_control.rom") && files.count("mt32_pcm.rom")) g.note += ", MT-32 music"; }
             else { g.kind = ShelfGame::Basic; g.title = depth ? folder : "Sierra game"; g.note = "Flat screen, no depth yet"; }
             games.push_back(std::move(g)); found = true;
         }
@@ -174,7 +186,7 @@ void Shelf::scan() {
 
 int Shelf::hit(int x, int y) const {
     if (release && y >= 100 && y < 144 && x >= W - kLeft - 200 && x < W - kLeft) return kUpdate;
-    if (y >= H - 84 && y < H - 24) { if (x >= W - 224 && x < W - 40) return kClose; if (x >= W - 480 && x < W - 240) return kAgain; if (x >= 40 && x < 120 && page > 0) return kPrev; if (x >= 136 && x < 216 && (page + 1) * kPer < (int)games.size()) return kNext; }
+    if (y >= H - 84 && y < H - 24) { if (x >= W - 224 && x < W - 40) return kClose; if (x >= W - 480 && x < W - 240) return kAgain; if (x >= 236 && x < 556) return kLook; if (x >= 40 && x < 120 && page > 0) return kPrev; if (x >= 136 && x < 216 && (page + 1) * kPer < (int)games.size()) return kNext; }
     for (int i = 0; i < kPer; ++i) {
         const int g = page * kPer + i, X = kLeft + i % kCols * (kCw + kGap), Y = kTop + i / kCols * (kCh + kGap); if (g >= (int)games.size()) break;
         if (x < X || y < Y || x >= X + kCw || y >= Y + kCh) continue;
@@ -188,6 +200,7 @@ bool Shelf::move(int x, int y) { mx = x; my = y; const int h = hit(x, y); const 
 Shelf::Act Shelf::click(int &game) {
     const int h = hit(mx, my); if (h < 0) return Act::None;
     if (h == kClose) return Act::Close;
+    if (h == kLook) { toggleLook(); return Act::None; }
     if (h == kAgain) { say.clear(); scan(); return Act::None; }
     if (h == kUpdate) { say = "The page is open in the browser on your PC."; UpdateCheck::openPage(); return Act::None; }
     if (h == kPrev) { --page; return Act::None; }
@@ -240,8 +253,9 @@ void Shelf::draw(ScreenFrame &f, int letters) const {
     if (page > 0) foot("<", 40, 80, kPrev);
     if ((page + 1) * kPer < (int)games.size()) foot(">", 136, 80, kNext);
     std::string hint; if (zips) hint = std::to_string(zips) + (zips == 1 ? " zip file: unpack it" : " zip files: unpack them") + " into a folder.";
-    if (!hint.empty()) c.text(hint, 236, H - 70, W - 740, 36, 22, kGrey);
+    if (!hint.empty()) c.text(hint, 340, H - 24, W - 400, 22, 17, kGrey);
     c.text("Version " RDS_VERSION, 40, H - 24, 300, 22, 17, RGB(110, 114, 140));
+    foot(smoothLook ? "Pictures: Smooth" : "Pictures: Original", 236, 320, kLook);
     foot("Look again", W - 480, 240, kAgain); foot("Quit", W - 224, 184, kClose);
     c.take(f);
 }

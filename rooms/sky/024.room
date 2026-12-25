@@ -1,0 +1,12 @@
+# The travel agency
+horizon 0
+front 191
+base 0,186 48,168 80,148 114,136 200,132 260,136 320,164
+indoors
+bands all
+layer desk stand 154
+round 2
+poly 204,120 232,122 284,128 282,150 250,154 206,140
+layer shelf stand 138
+round 0
+poly 116,94 164,98 164,136 118,136

@@ -1,0 +1,9 @@
+# The museum station, store
+horizon 10
+front 191
+base 0,186 60,150 86,114 160,104 220,104 250,140 320,186
+indoors
+bands all
+layer lamp t 1.4
+round 4
+poly 150,36 156,22 170,20 180,36 166,40

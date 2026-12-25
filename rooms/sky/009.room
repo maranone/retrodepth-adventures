@@ -1,0 +1,12 @@
+# The guard room
+horizon 0
+front 191
+base 0,186 50,168 72,148 120,142 250,142 262,160 320,186
+indoors
+bands all
+layer counter stand 158
+round 2
+poly 126,106 192,106 196,116 190,156 132,158 126,130
+layer lamp t 1.35
+round 2
+poly 130,94 140,84 188,84 196,94

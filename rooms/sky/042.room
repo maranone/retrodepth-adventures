@@ -1,0 +1,20 @@
+# The court
+horizon 0
+front 180
+base 0,176 16,160 38,148 78,134 200,136 256,136 286,158 320,176
+indoors
+bands all
+layer sign t 1.4
+round 3
+poly 118,0 206,0 200,24 180,40 158,44 138,38 124,22
+layer judge stand 148
+round 1
+poly 130,72 194,72 196,82 192,142 134,142 132,84
+layer clerk stand 140
+round 1
+poly 194,94 252,94 254,136 200,136
+layer table_r stand 156
+round 1
+poly 180,118 214,118 220,156 180,156
+plain 0,94 34,94 34,184 0,184
+plain 270,98 320,98 320,184 270,184

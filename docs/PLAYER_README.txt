@@ -13,7 +13,9 @@ GAMES   Day of the Tentacle, The Secret of Monkey Island, Monkey Island 2,
         King's Quest VI (DOS or Windows), Space Quest IV (DOS, 256 colours),
         Quest for Glory 1 (DOS, the 256 colour version),
         Gobliiins and Gobliins 2 (DOS, CD or 256 colour version),
-        The Legend of Kyrandia (the first one; DOS, CD or floppy version).
+        The Legend of Kyrandia (the first one; DOS, CD or floppy version),
+        Gabriel Knight: Sins of the Fathers (DOS, CD or floppy version),
+        Beneath a Steel Sky (DOS, CD or floppy version).
 
         Green card: 3D, made by hand. Yellow: runs on a flat screen, no depth yet. Red: files missing or not supported.
 
@@ -35,7 +37,7 @@ VR
   Y / X, held      the world gets bigger / smaller. It stops at life-size (green mark) and at the normal size
                    (blue mark); press again to go on. It is remembered.
   Left menu button save, load, quit the game
-  Stick clicks     left: curved or flat room; right: recentre
+  Stick clicks     left: curved or flat room; left, held: smooth pictures or the original pixels; right: recentre
 
 DESKTOP
   Mouse            left: click on the room and on the verbs; right: the usual action
@@ -44,6 +46,7 @@ DESKTOP
   E / Q, or wheel  move forwards / backwards, towards the pointer
   Home             back to the start position
   Esc / . / F5     skip a scene / skip a line / save, load, quit the game
+  F2               smooth pictures or the original pixels (also in the menu of games: "Pictures")
 
 SAM & MAX has no list of verbs: the picture at the pointer says what a click does.
   VR               row of pictures below the room, or hold the trigger on a thing; grip: next picture
@@ -114,6 +117,21 @@ THE LEGEND OF KYRANDIA has no verbs either: a click does what can be done with t
   VR               trigger: do it. Your things, the amulet and OPTIONS (save, load) are on the panel below the room.
                    A saved game gets the date and time as its name.
   Desktop          left mouse button: do it
+
+GABRIEL KNIGHT has a row of actions: walk, look, ask (a long conversation), talk (a short one), pick up, open or close, use, move, the thing you
+  hold, your things, the tape recorder and the settings (save, load).
+  VR               a pull of the trigger does the action chosen in the row; hold it on a thing for the wheel. Grip: next action.
+                   Conversations are the game's own screen: point at a topic and pull the trigger.
+  Desktop          left mouse button: do it; right mouse button: next action; or click in the bar at the top of the game's picture
+  The films are the original ones on a big screen; tap Y (Esc) to skip them. The version for DOS has no opening film: INTRO starts the first day.
+
+BENEATH A STEEL SKY has no verbs: one button looks, the other uses.
+  VR               trigger: look at it, or walk there; grip: use, take, open, talk, attack. The bag below the room: your things. In it the
+                   trigger looks at a thing and the grip takes it into the hand; then point into the room and use it with either one.
+                   A press beside the bag closes it. Answers: point at a line and pull the trigger.
+  Desktop          left mouse button: look, walk; right mouse button: use, take, talk; your things: key 8, or move the mouse to the upper edge
+  The CD holds several languages (the voices are English). The one of Windows is used, or English. For another one put an empty file
+  called spanish.txt, english.txt, french.txt, german.txt or italian.txt into the game's folder. The opening film: tap Y (Esc) to skip it.
 
 SOUND   Speech comes from whoever is speaking: turn your head or go closer. Best with headphones.
         (The CD version of Monkey Island 1 has no speech.)

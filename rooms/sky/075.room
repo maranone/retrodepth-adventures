@@ -1,0 +1,14 @@
+# The laboratory with the pump
+horizon 10
+front 191
+base 0,172 40,152 74,134 260,126 280,136 320,150
+indoors
+bands all
+plain 0,0 54,0 54,110 0,110
+plain 264,0 320,0 320,120 264,120
+layer cabinet stand 134
+round 1
+poly 196,62 256,62 256,128 196,130
+layer console stand 134
+round 1
+poly 146,64 188,66 190,128 160,130 146,110

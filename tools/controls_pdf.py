@@ -64,9 +64,18 @@ ROWS = [
  ("The Legend of Kyrandia",),
  ("Do what can be done; pick up, use, give or drop a thing", "Trigger", "Left mouse button"),
  ("Your things, amulet, OPTIONS (save, load)", "Trigger on the panel below the room", "Click on the panel below the room"),
+ ("Gabriel Knight",),
+ ("Do the chosen action", "Trigger", "Left mouse button"),
+ ("Choose an action", "Row of pictures, or grip for the next one; or hold the trigger on a thing", "Right mouse button for the next one, or the bar at the top"),
+ ("Your things, tape recorder, settings", "Last pictures of the row", "The bar at the top"),
+ ("Beneath a Steel Sky",),
+ ("Look, walk", "Trigger", "Left mouse button"),
+ ("Use, take, open, talk", "Grip", "Right mouse button"),
+ ("Your things", "Bag below the room; grip takes one, a press beside it closes the bag", "Key 8, or the upper edge of the picture; right button takes one"),
  ("View",),
  ("World bigger / smaller", "Hold Y / hold X. Stops at life-size (green mark) and at the normal size (blue mark); press again to go on", "-"),
- ("Room around you / flat in front", "Press the left stick", "-"),
+ ("Room around you / flat in front", "Click the left stick", "-"),
+ ("Smooth pictures / original pixels", "Hold the left stick pressed", "F2"),
 ]
 data = [[Paragraph(t, head) for t in ("Action", "VR controllers", "Keyboard and mouse")]]; style = [("BACKGROUND", (0, 0), (-1, 0), DARK), ("GRID", (0, 0), (-1, -1), .5, LINE), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 4.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]
 for r in ROWS:

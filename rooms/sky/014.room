@@ -1,0 +1,21 @@
+# The gangway with the danger door
+horizon 0
+front 186
+base 0,110 90,104 150,96 180,88 230,90 260,130 320,140
+indoors
+bands all
+layer sign stand 110
+round 2
+poly 164,58 174,56 178,104 168,106 164,90
+layer valve stand 96
+round 5
+poly 194,40 208,40 212,96 190,96 188,76
+layer locker stand 104
+round 0
+poly 24,52 88,50 88,102 24,104
+layer lamp t 1.35
+round 2
+poly 42,36 58,24 142,22 148,36
+layer below t 2
+round 0
+poly 4,152 300,152 300,191 4,191

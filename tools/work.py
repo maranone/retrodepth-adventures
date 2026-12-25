@@ -3,11 +3,11 @@
 import sys, os, subprocess, glob, shutil, concurrent.futures as cf
 from PIL import Image, ImageDraw
 g, out, sc, rooms = sys.argv[1], sys.argv[2], int(sys.argv[3]), [int(r) for r in sys.argv[4:]]
-os.environ["RDS_DEPTH"] = "1"; g.startswith(("gob", "kyra")) or os.environ.update(RDS_SLOT="1"); d = f"output/{g}/work"; os.makedirs(d, exist_ok=True)
+os.environ["RDS_DEPTH"] = "1"; g.startswith(("gob", "kyra", "sky")) or os.environ.update(RDS_SLOT="1"); d = f"output/{g}/work"; os.makedirs(d, exist_ok=True)
 save = glob.glob(f"output/{g}/play_data/*.s01") + glob.glob(f"output/{g}/play_data/*.001")
 def one(r):
     os.makedirs(f"{d}/w{r:03d}_data", exist_ok=True); [shutil.copy(f, f"{d}/w{r:03d}_data") for f in save]
-    try: p = subprocess.run([os.path.abspath("output/bin/rds_view.exe"), f"gamedata/{g}", *([] if g.startswith(("gob", "kyra")) else ["--slot", "1"]), "--room", str(r), "--shot", f"{d}/w{r:03d}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, text=True, errors="replace")
+    try: p = subprocess.run([os.path.abspath("output/bin/rds_view.exe"), f"gamedata/{g}", *([] if g.startswith(("gob", "kyra", "sky")) else ["--slot", "1"]), "--room", str(r), "--shot", f"{d}/w{r:03d}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, text=True, errors="replace")
     except subprocess.TimeoutExpired: print("room", r, "TIMEOUT"); return
     bad = [l for l in p.stderr.splitlines() if "cannot read" in l]; v = [l for l in p.stdout.splitlines() if l.startswith("VIEW")]
     print(v[0][:110] if v else f"room {r}: nothing", *bad, sep="\n  ")

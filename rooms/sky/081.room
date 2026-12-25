@@ -1,0 +1,13 @@
+# The last room, overgrown
+horizon 10
+front 191
+base 0,150 40,132 80,120 230,118 270,126 320,150
+indoors
+bands all
+layer throne stand 148
+round 5
+poly 132,92 140,84 148,92 154,120 158,130 168,140 162,152 124,152 112,142 122,128 126,110
+layer veins t 1.02
+round 6
+poly 74,0 130,0 96,30 60,50 0,56 0,36 50,34
+poly 206,0 246,0 256,30 238,48 218,20

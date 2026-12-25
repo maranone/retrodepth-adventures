@@ -1,0 +1,18 @@
+# The laboratory
+horizon 10
+front 191
+base 0,176 36,150 74,138 110,126 200,122 222,130 250,150 320,180
+indoors
+bands all
+layer machine stand 142
+round 3
+poly 128,112 176,110 180,130 170,136 132,134
+layer hood t 1.5
+round 7
+poly 132,16 178,16 178,64 166,72 140,70 132,62
+layer pipe stand 142
+round 6
+poly 90,18 114,18 114,140 94,140 88,120 90,70
+layer cupboard stand 180
+round 1
+poly 242,102 278,116 278,180 254,172 242,150

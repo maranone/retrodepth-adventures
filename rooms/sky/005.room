@@ -1,0 +1,12 @@
+# Walkway with the lift
+horizon 20
+front 186
+base 0,118 54,112 98,110 172,110 214,106 256,108 320,112
+bands all
+sky 98,0 176,0 172,72 170,108 100,108 102,72
+layer pillar t 0.95
+round 4
+poly 258,0 302,0 302,191 258,191
+layer below t 2.2
+round 0
+poly 134,166 194,170 240,172 240,191 134,191

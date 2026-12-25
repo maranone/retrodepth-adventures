@@ -1,0 +1,17 @@
+# The balcony with the lift
+horizon 20
+front 186
+base 0,124 60,118 110,112 220,110 260,112 320,122
+bands all
+plain 48,0 74,0 74,66 48,66
+plain 180,0 206,0 206,66 180,66
+plain 268,46 320,46 320,124 268,124
+layer bench stand 128
+round 2
+poly 152,112 190,110 192,126 156,126
+layer bin stand 120
+round 4
+poly 196,102 212,100 212,118 198,120
+layer below t 2.2
+round 0
+poly 74,176 256,180 256,191 74,191

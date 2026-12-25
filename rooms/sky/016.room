@@ -1,0 +1,9 @@
+# The reactor door
+horizon 30
+front 191
+base 0,186 60,164 100,148 220,146 260,156 320,186
+indoors
+bands all
+layer console stand 172
+round 2
+poly 236,126 252,116 260,120 258,160 240,172 234,150

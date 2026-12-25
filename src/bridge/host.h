@@ -2,6 +2,7 @@
 // Runs ScummVM on its own thread. The app side only sees this header and snapshot.h.
 #pragma once
 #include "snapshot.h"
+#include <atomic>
 #include <string>
 #include <vector>
 
@@ -9,6 +10,9 @@ namespace rds {
 
 // Saves and settings, one folder per game version: a save of one language does not fit another.
 inline std::string saveDir(std::string game) { while (!game.empty() && (game.back() == '/' || game.back() == '\\')) game.pop_back(); return "output/data/" + game.substr(game.find_last_of("/\\") + 1); }
+// How the pictures are drawn: smooth (curves, colours that flow) or with the original's pixels. One setting for everything, kept in the folder of the saves.
+inline std::atomic<bool> smoothLook{true};
+void loadLook(const std::string &folder); void toggleLook();      // shelf.cpp
 struct HostOptions {
     std::string gameDir;       // folder with TENTACLE.000 etc.; empty: show the menu, and come back to it after each game
     std::string romDir = "roms", saveRoot = "saves";   // for the menu

@@ -14,6 +14,7 @@
 
 namespace rds {
 bool fillAtOnce = false;
+std::atomic<bool> smoothEdges{false};
 struct FillJob { std::size_t key = 0; int w = 0, h = 0; std::vector<std::uint8_t> picture, cut, palette; bool started = false; std::atomic<bool> done{false}; std::shared_ptr<const std::vector<int>> map; };
 namespace {
 
@@ -95,6 +96,31 @@ std::vector<float> swell(const std::vector<std::uint8_t> &on, int w, int h, int 
 
 // A cut-out standing at depth t: front face plus its rim, `thick` deep (in t).
 // `tilt`: a sloping plane instead, 1/t = tilt[0] + tilt[1] * col + tilt[2] * row (that is a true plane in space).
+// Smooth outlines: every corner of the pixel grid that lies on the outline moves towards the middle of its two neighbours along it, a few
+// times, never farther than half a pixel. Steps become slopes, straight lines stay. Corners where two outlines meet stay.
+// Beside a thing its picture goes on with its own colours: smoothing looks at the neighbours of a pixel.
+void widen(std::vector<std::uint8_t> &tex, std::vector<std::uint8_t> on, int w, int h, const std::vector<std::pair<int, int>> *leave = nullptr) {
+    if (!smoothEdges) return; if (leave) for (auto &[i, e] : *leave) on[i] = 1;
+    for (int pass = 0; pass < 2; ++pass) { auto was = on; for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) if (const int i = y * w + x; !was[i]) for (auto [a, b] : {std::pair{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) if (const int X = x + a, Y = y + b; X >= 0 && Y >= 0 && X < w && Y < h && was[Y * w + X]) { tex[i] = tex[Y * w + X]; on[i] = 1; break; } }
+}
+std::vector<std::array<float, 2>> curve(const std::vector<std::uint8_t> &on, int w, int h) {
+    const int W = w + 1; std::vector<std::array<float, 2>> d((std::size_t)W * (h + 1), {0.f, 0.f}); auto is = [&](int x, int y) { return x >= 0 && y >= 0 && x < w && y < h && on[(std::size_t)y * w + x]; };
+    struct Knot { int i, a, b; }; std::vector<Knot> k;
+    for (int y = 0; y <= h; ++y) for (int x = 0; x <= w; ++x) {
+        const bool a = is(x - 1, y - 1), b = is(x, y - 1), c = is(x - 1, y), e = is(x, y); int n = 0, to[4];
+        if (a != b) to[n++] = (y - 1) * W + x; if (c != e) to[n++] = (y + 1) * W + x; if (a != c) to[n++] = y * W + x - 1; if (b != e) to[n++] = y * W + x + 1;
+        if (n == 2) k.push_back({y * W + x, to[0], to[1]});
+    }
+    std::vector<std::array<float, 2>> now(k.size());
+    for (int pass = 0; pass < 10; ++pass) {
+        for (std::size_t j = 0; j < k.size(); ++j) { auto at_ = [&](int i, int c) { return (c ? i / W : i % W) + d[i][c]; }; for (int c = 0; c < 2; ++c) now[j][c] = std::clamp(.5f * at_(k[j].i, c) + .25f * (at_(k[j].a, c) + at_(k[j].b, c)) - (c ? k[j].i / W : k[j].i % W), -.5f, .5f); }
+        for (std::size_t j = 0; j < k.size(); ++j) d[k[j].i] = now[j];
+    }
+    return d;
+}
+
+thread_local bool asDrawn = false;             // text and the games' own menus keep their pixels
+struct AsDrawn { AsDrawn() { asDrawn = true; } ~AsDrawn() { asDrawn = false; } };
 void cutout(Mesh &m, const Perspective &p, const std::vector<std::uint8_t> &on, int w, int h, int x0, int y0, float t0, float thick, int u0, int v0, const float *tilt = nullptr, const RoomSnapshot *art = nullptr, float radius = 0, float most = 9, const RoomScene *room = nullptr) {
     // `art`: cut from the room picture. Where the cut runs through one colour (a mask that ends on a bare wall) there is no edge to shade.
     auto shade = [&](int x, int y, int X, int Y, float dark) {
@@ -109,10 +135,14 @@ void cutout(Mesh &m, const Perspective &p, const std::vector<std::uint8_t> &on, 
     auto H = [&](int x, int y) { return high.empty() ? 0.f : high[(std::size_t)y * (w + 1) + x]; };
     auto F = [&](int x, int y) { return T(float(x0 + x), float(y0 + y)) - unit * H(x, y); };
     auto is = [&](int x, int y) { return x >= 0 && y >= 0 && x < w && y < h && on[(std::size_t)y * w + x]; };
+    const auto bent = smoothEdges && !asDrawn ? curve(on, w, h) : std::vector<std::array<float, 2>>{};
+    auto moved = [&](int x, int y) { const auto &q = bent[(std::size_t)y * (w + 1) + x]; return q[0] != 0 || q[1] != 0; };
+    auto still = [&](int x, int y) { return bent.empty() || !(moved(x, y) || moved(x + 1, y) || moved(x, y + 1) || moved(x + 1, y + 1)); };
+    auto at = [&](const Perspective &p, float c, float r, float t, float u, float v, float s = 1) { if (!bent.empty()) { const auto &q = bent[(std::size_t)std::clamp((int)std::lround(r) - y0, 0, h) * (w + 1) + std::clamp((int)std::lround(c) - x0, 0, w)]; c += q[0]; r += q[1]; } return rds::at(p, c, r, t, u, v, s); };
     for (int y = 0; y < h; ++y)
         for (int x = 0; x < w;) {
             if (!is(x, y)) { ++x; continue; }
-            int e = x; while (is(e, y) && (!tilt || e < x + 2) && (p.bend <= 0 || e < x + 6 * p.scale) && (e == x || high.empty() || (H(x, y) == H(x + 1, y) && H(x, y + 1) == H(x + 1, y + 1) && H(e + 1, y) == H(x, y) && H(e + 1, y + 1) == H(x, y + 1)))) ++e;   // sloping: short pieces, or the texture would bend
+            int e = x; while (is(e, y) && (e == x || (still(e, y) && still(x, y))) && (!tilt || e < x + 2) && (p.bend <= 0 || e < x + 6 * p.scale) && (e == x || high.empty() || (H(x, y) == H(x + 1, y) && H(x, y + 1) == H(x + 1, y + 1) && H(e + 1, y) == H(x, y) && H(e + 1, y + 1) == H(x, y + 1)))) ++e;   // sloping: short pieces, or the texture would bend
             const float X0 = x0 + x, X1 = x0 + e, Y0 = y0 + y, Y1 = Y0 + 1;
             const float U0 = u0 + x, U1 = u0 + e, V0 = v0 + y, V1 = V0 + 1;
             quad(m.v, at(p, X0, Y0, F(x, y), U0, V0), at(p, X1, Y0, F(e, y), U1, V0), at(p, X1, Y1, F(e, y + 1), U1, V1), at(p, X0, Y1, F(x, y + 1), U0, V1));
@@ -313,6 +343,7 @@ void paint(RoomScene &o, const RoomSnapshot &s) {
     findTitle(o, s);
     for (auto &m : o.fixed) {
         m.texW = s.w; m.texH = s.h; m.tex = s.picture; for (auto [to, own] : m.under) m.tex[to] = s.picture[own];
+        if (m.kind == Mesh::Prop) widen(m.tex, m.mask, s.w, s.h, &m.under);
         std::vector<std::uint8_t> cut = o.hole;
         if (!o.title.empty()) for (std::size_t i = 0; i < cut.size(); ++i) cut[i] |= o.title[i];
         if (m.kind == Mesh::Sky) for (std::size_t i = 0; i < cut.size(); ++i) cut[i] |= !o.sky[i];          // the sky goes on behind roofs and trees
@@ -471,11 +502,15 @@ void buildFixed(RoomScene &o, const RoomSnapshot &s) {
     Mesh bg;
     findSky(o, s);
     const int step = (o.flat && !o.file.tunnel ? (p.bend > 0 ? 4 : 8) : 2) * p.scale;
-    auto put = [&](Mesh &m, int x, int y, int X, int Y) { quad(m.v, at(p, x, y, backT(o, x, y), x, y), at(p, X, y, backT(o, X, y), X, y), at(p, X, Y, backT(o, X, Y), X, Y), at(p, x, Y, backT(o, x, Y), x, Y)); };
+    // Where the picture ends against the sky it is cut out too: along curves, if outlines are to be smooth.
+    std::vector<std::array<float, 2>> bent; if (smoothEdges && !o.sky.empty()) { std::vector<std::uint8_t> on(o.sky.size()); for (std::size_t i = 0; i < on.size(); ++i) on[i] = !o.sky[i]; bent = curve(on, s.w, s.h); }
+    auto off = [&](int x, int y) { return bent.empty() ? std::array<float, 2>{0.f, 0.f} : bent[(std::size_t)y * (s.w + 1) + x]; };
+    auto put = [&](Mesh &m, int x, int y, int X, int Y) { auto c = [&](int a, int b) { const auto d = off(a, b); return at(p, a + d[0], b + d[1], backT(o, a, b), a, b); }; quad(m.v, c(x, y), c(X, y), c(X, Y), c(x, Y)); };
     for (int y = 0; y < s.h; y += step) for (int x = 0; x < s.w; x += step) {
         const int X = std::min(x + step, s.w), Y = std::min(y + step, s.h);
         int far_ = 0; if (!o.sky.empty()) for (int b = y; b < Y; ++b) for (int a = x; a < X; ++a) far_ += o.sky[(std::size_t)b * s.w + a];
-        if (!far_) put(bg, x, y, X, Y);
+        bool split = far_; if (!split && !bent.empty()) for (int b = y; b <= Y; ++b) for (int a = x; a <= X; ++a) { const auto d = off(a, b); split |= d[0] != 0 || d[1] != 0; }
+        if (!split) put(bg, x, y, X, Y);
         else if (far_ < (X - x) * (Y - y)) for (int b = y; b < Y; ++b) for (int a = x; a < X; ++a) if (!o.sky[(std::size_t)b * s.w + a]) put(bg, a, b, a + 1, b + 1);
     }
     o.fixed.push_back(std::move(bg));
@@ -504,12 +539,12 @@ void buildActors(RoomScene &o, const RoomSnapshot &s) {
     }
     for (auto &a : s.actors) {
         ++order;
-        Mesh m; m.kind = Mesh::Actor; m.id = a.id; m.texW = a.bw; m.texH = a.bh; m.tex = a.pixels;
+        Mesh m; m.kind = Mesh::Actor; m.id = a.id; m.texW = a.bw; m.texH = a.bh; m.tex = a.pixels; widen(m.tex, a.alpha, a.bw, a.bh);
         const auto *mask = a.zplane > 0 && a.zplane <= (int)s.masks.size() ? &s.masks[a.zplane - 1] : nullptr;     // the pixels that hide it
         const bool patch = a.box == -1 || s.game == "kyra1" && a.id > 5 && a.id < 17 && a.bw * a.bh > 40 && std::count(a.alpha.begin(), a.alpha.end(), 255) >= (std::ptrdiff_t)a.alpha.size() * 49 / 50;     // a full rectangle: a piece of the picture that changes (water, fire)
         if (patch || a.id != s.ego && std::any_of(o.file.painted.begin(), o.file.painted.end(), [&](auto &q) { return inside(q, a.bx + a.bw * .5f, a.by + a.bh * .5f); })) {
             m.t = kMaxT; const float lift = .012f + order * .0005f;
-            auto under = [&](int x, int y) { const std::size_t i = (std::size_t)y * s.w + x; float b = !o.sky.empty() && o.sky[i] ? kSkyT : backT(o, x + .5f, y + .5f); for (auto &f : o.fixed) if (f.kind == Mesh::Prop && f.mask[i]) b = std::min(b, f.t - f.bulge); return b - lift; };
+            auto under = [&](int x, int y) { const std::size_t i = (std::size_t)y * s.w + x; float b = !o.sky.empty() && o.sky[i] ? kSkyT : a.box == -1 ? std::min(backT(o, x + .5f, y + .5f), backT(o, x + .5f, y + 1.f)) : backT(o, x + .5f, y + .5f); for (auto &f : o.fixed) if (f.kind == Mesh::Prop && f.mask[i]) b = std::min(b, f.t - f.bulge); return b - lift; };
             for (int y = std::max(0, a.by); y < std::min(s.h, a.by + a.bh); ++y) for (int x = std::max(0, a.bx), e = std::min(s.w, a.bx + a.bw); x < e; ) {
                 auto on = [&](int c) { return a.alpha[(std::size_t)(y - a.by) * a.bw + c - a.bx] && !(mask && (*mask)[(std::size_t)y * s.w + c]); };
                 if (!on(x)) { ++x; continue; }
@@ -563,12 +598,14 @@ void buildActors(RoomScene &o, const RoomSnapshot &s) {
                 cutout(m, o.p, shadow, a.bw, a.bh, a.bx, a.by, m.t, 0, 0, 0);
             }
         }
+        if (s.game == "gk1") for (auto &q : m.v) { const float dx = q.x - o.p.eyeX, dz = q.z - o.p.dist, d = (o.p.bend > 0 ? std::hypot(dx, dz) : -dz) / o.p.dist; m.bulge = std::max(m.bulge, m.t - d); }      // the lights on a car: in front of its roundness
         o.actors.push_back(std::move(m));
     }
     if (!title_.v.empty()) o.actors.push_back(std::move(title_));
 }
 
 void buildText(RoomScene &o, const RoomSnapshot &s) {
+    const AsDrawn keep;
     o.text.clear();
     if (s.text.empty()) return;
     std::vector<std::uint8_t> on(s.text.size()); bool any = false;
@@ -645,7 +682,7 @@ float Perspective::floorT(float row) const {
 }
 
 void updateScene(RoomScene &o, const RoomSnapshot &s, const RoomSnapshot *prev, const std::string &roomDir) {
-    const bool same = prev && prev->room == s.room && prev->w == s.w && prev->h == s.h && o.room == s.room && !o.fixed.empty() && (o.p.bend > 0) == o.surround;
+    const bool same = prev && prev->room == s.room && prev->w == s.w && prev->h == s.h && o.room == s.room && !o.fixed.empty() && (o.p.bend > 0) == o.surround && o.curved == smoothEdges; o.curved = smoothEdges;
     if (!same) {
         char name[32]; std::snprintf(name, sizeof name, "/%03d.room", s.room);
         o.file = loadRoomFile(roomDir + name);
@@ -707,7 +744,7 @@ RoomFile loadRoomFile(const std::string &path) {
 }
 
 std::vector<Mesh> pieces(const std::vector<UiPiece> &l, bool centred, int screenW, int screenH) {
-    std::vector<Mesh> r; Perspective p; p.scale = std::max(1, screenW / 320); p.dist = 600.f * p.scale; p.eyeX = centred ? 0 : screenW / 2; p.horizon = centred ? 0 : screenH / 2;
+    const AsDrawn keep; std::vector<Mesh> r; Perspective p; p.scale = std::max(1, screenW / 320); p.dist = 600.f * p.scale; p.eyeX = centred ? 0 : screenW / 2; p.horizon = centred ? 0 : screenH / 2;
     for (auto &u : l) {
         Mesh m; m.kind = Mesh::Prop; m.id = u.id; m.texW = u.w; m.texH = u.h; m.tex = u.pixels; const std::size_t n = u.pixels.size();
         int l = u.w, rr = 0, tt = u.h, bb = 0; for (std::size_t i = 0; i < n; ++i) if (u.alpha[i]) { const int a = (int)i % u.w, b = (int)i / u.w; l = std::min(l, a); rr = std::max(rr, a + 1); tt = std::min(tt, b); bb = std::max(bb, b + 1); }

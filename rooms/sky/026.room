@@ -1,0 +1,15 @@
+# The waiting room
+horizon 0
+front 191
+base 0,186 54,166 80,142 100,128 230,126 262,150 276,166 320,186
+indoors
+bands all
+layer sofa stand 138
+round 5
+poly 158,102 170,98 232,100 236,130 222,138 160,124
+layer sink stand 146
+round 3
+poly 82,118 100,108 140,108 150,118 148,130 86,146
+layer plant stand 128
+round 3
+poly 204,80 216,70 232,86 220,102 208,98

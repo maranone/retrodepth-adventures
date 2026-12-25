@@ -1,4 +1,4 @@
-version 1.1.0
+version 1.2.0
 game tentacle Day of the Tentacle
 game monkey Monkey Island 1
 game monkey2 Monkey Island 2
@@ -16,3 +16,5 @@ game qfg1vga Quest for Glory 1
 game gob1 Gobliiins
 game gob2 Gobliins 2
 game kyra1 Kyrandia
+game gk1 Gabriel Knight
+game sky Beneath a Steel Sky

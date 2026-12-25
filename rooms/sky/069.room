@@ -1,0 +1,15 @@
+# The corridor to the tank
+horizon 20
+front 191
+base 0,142 60,142 100,140 120,136 250,138 290,140 320,140
+indoors
+bands all
+plain 0,0 320,0 320,8 0,8
+plain 122,76 188,76 188,128 150,130 138,148 122,148
+layer vein stand 144
+round 5
+poly 0,56 50,50 50,70 0,76
+poly 76,54 130,48 180,46 230,60 252,80 264,130 246,132 236,96 200,78 76,76
+layer tank stand 156
+round 6
+poly 212,114 222,108 234,114 234,152 214,154

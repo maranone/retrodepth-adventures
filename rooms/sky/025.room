@@ -1,0 +1,9 @@
+# The insurance office
+horizon 0
+front 191
+base 0,186 58,176 74,158 104,142 206,136 260,142 320,152
+indoors
+bands all
+layer desk stand 142
+round 2
+poly 102,122 200,118 206,138 104,146

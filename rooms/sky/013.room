@@ -1,0 +1,19 @@
+# The factory floor
+horizon 0
+front 186
+base 0,116 76,104 100,88 240,86 320,92
+indoors
+bands all
+layer machine stand 94
+round 4
+poly 140,34 150,30 160,34 186,32 190,62 194,92 142,92 142,60
+plain 0,26 76,26 76,122 0,122
+layer roof t 0.98
+round 0
+poly 128,0 270,0 238,54 206,54 190,30 128,18
+layer lamp t 1.4
+round 2
+poly 120,20 134,10 196,12 190,26 124,24
+layer below t 2
+round 0
+poly 90,160 204,160 204,191 90,191

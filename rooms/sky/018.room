@@ -1,0 +1,18 @@
+# The room with the big window
+horizon 20
+front 180
+base 0,166 40,140 130,132 280,132 288,150 320,156
+indoors
+bands all
+layer fuses stand 142
+round 0
+poly 40,84 126,82 126,138 40,140
+layer machine stand 142
+round 2
+poly 186,108 200,106 194,74 214,64 232,66 232,96 282,108 284,140 186,140
+layer chair stand 140
+round 2
+poly 134,116 150,114 154,140 134,140
+layer lamp t 1.4
+round 2
+poly 112,64 122,54 166,54 174,64

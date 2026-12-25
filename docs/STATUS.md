@@ -183,3 +183,34 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - CD and floppy version share all numbers; both are in the launcher. Languages other than English were not tried.
 - Checks: capture 0 wrong in all 236 scenes there are, also from the right; home view at most 3 dots; hero at 4786 places, wrong at two in 209 (31 dots) and by 4 dots in 44. VR and desktop self-tests ok, taking a thing, menu, save name, Continue ok.
 - Not tried: playing it through; the second and third game (their engine shares little of this).
+
+## Gabriel Knight (25 December 2026)
+
+- Bridge `src/bridge/capture_sci32.*` for Sierra's engine from 1993 on: planes with pieces, each painted alone. Other games of that engine stay flat.
+- Icons of the bar are pressed by the clock (`hostMouse(..., 3)`), for the game stops drawing meanwhile. Conversations are flat. Speech lines come from the strip below the room to the room's lower edge.
+- 46 rooms capture 0 wrong, also from the right; home view wrong only in 470 (25 dots), 490 (1), 700 (14), on characters. Hero at 1657 places.
+- Films (SEQ) seen and skipped: `RDS_REAL=1 RDS_FILM=motor.seq` with `rds_probe ... f z:900 s:a`. The DOS CD has no INTRO.SEQ: INTRO goes straight to Day 1, that is the game.
+- Desktop and VR self-tests ok. Not tried: playing it through; the box line of the VR self-test; languages other than English.
+
+## Smooth pictures (25 December 2026, asked for by the owner; the default)
+
+- `smoothLook` (host.h) is the setting, kept in `look.txt` beside the saves; `smoothEdges` tells the scene builder. `RDS_LOOK=original|smooth` for tests. The checks against the original (`rds_view`, `check_game.py`) always use the original look.
+- Outlines: `curve()` in room_scene.cpp moves the corners of the pixel grid along an outline, at most half a pixel; `cutout()` and the edge of the sky use it. What is clicked does not change.
+- Pictures: `finer()` in renderer.cpp: xBR level 2 for slanted lines, then similar neighbours are blended. Depth first, then colour, so each dot is coloured once. Films up to 640 wide get the same. Speech, verbs, inventories, icons and other flat pictures (menus, question screens) keep their pixels (owner, 2026-12-25).
+- VR and desktop draw with four samples for every dot (both looks).
+- Speed: 0.26 ms for one eye of 2500 x 2600, original 0.17 (RTX 5080, simulated headset). Not measured on weaker cards.
+- Weak spots: long flat slopes are still a little wavy, single dots of detail become blobs, painted pictures get softer, not richer.
+
+## Beneath a Steel Sky (25 December 2026)
+
+- Bridge: `src/bridge/capture_sky.cpp`, called at every flip of the engine and during the opening film. Layer 0 is the empty room in blocks of 16 x 8;
+  layers 1 to 3 are scenery in front. A column of blocks hides whoever has the feet above its lowest row: masks nested by that row.
+- 70 rooms by hand (`rooms/sky`); room 0 of the game is room 200 here; from 100 on (lifts, "restart?") a flat screen. Rooms 12 and 48 have scripts but never opened.
+- Capture and home view exact in 65 rooms. Left: 3 dots in 33, 22 in 72, 5 in 76, and some 50 to 200 in 68 and 69, where the engine
+  itself leaves dots of the previous picture of the pulsing plant.
+- Pieces drawn with the wall lie on it, except standing people (frames of 32 x 56): they stand on the floor. Order of two in one row: the engine's own exchange sort.
+- The strip of things opens at the upper two rows. In VR only its button opens it (`strip` in the snapshot); with a thing in the hand it counts as closed as soon
+  as the pointer leaves it. Answers are moved to the lower edge.
+- `Logic::fnGetTo` ran past the end of its table when there is no way to the place asked for; it stops now. Seen only after a jump of our tools.
+- Tools: `j:N` in rds_probe jumps to a room by the makers' script. The walk test puts the hero anywhere, which crashes the game's own code in 82, 90 and 91 and stops it in 13; normal play does not.
+- Not done: played from start to finish; the floppy versions were not tried.

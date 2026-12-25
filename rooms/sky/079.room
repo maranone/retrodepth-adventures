@@ -1,0 +1,10 @@
+# The throat, the end of the pipe
+horizon 40
+front 191
+base 0,160 320,160
+indoors
+bands all
+layer pipes t 1.2
+round 6
+poly 0,138 140,138 152,124 172,120 174,136 226,136 240,150 240,191 214,191 212,166 176,166 172,178 154,178 146,166 0,164
+wall 1.7

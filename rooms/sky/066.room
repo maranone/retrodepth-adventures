@@ -1,0 +1,5 @@
+# The way down
+horizon -60
+front 230
+base 20,78 60,86 114,112 164,140 214,170 240,186 320,191
+indoors

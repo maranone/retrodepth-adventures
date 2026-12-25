@@ -7,6 +7,7 @@
 #pragma once
 #include "bridge/snapshot.h"
 #include <array>
+#include <atomic>
 #include <string>
 #include <memory>
 #include <vector>
@@ -71,7 +72,7 @@ struct RoomFile {
 RoomFile loadRoomFile(const std::string &path);
 
 struct RoomScene {
-    int room = 0, w = 0, h = 0;
+    int room = 0, w = 0, h = 0; bool curved = false;      // curved: built with smooth outlines
     bool surround = false;                     // wanted: bend the room around the viewer (set before updateScene)
     bool flat = true;                          // no usable floor: shown as a picture
     bool floor = false;                        // has a floor, `frontRow` below the picture's top edge
@@ -94,6 +95,7 @@ struct RoomScene {
     Behind behind[2];
     std::vector<std::uint8_t> lastPalette; int steady = 0;   // the search waits until fading in is over
 };
+extern std::atomic<bool> smoothEdges;                       // outlines drawn as curves instead of along the squares of the pixels
 extern bool fillAtOnce;                        // tools: wait for that search
 
 // The room pixel seen at a 3D point (inverse of the projection from home).

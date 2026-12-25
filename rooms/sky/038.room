@@ -1,0 +1,21 @@
+# The apartment with the dog
+horizon 0
+front 191
+base 0,170 40,152 100,122 180,118 230,118 260,132 300,152 320,162
+indoors
+bands all
+layer tree stand 124
+round 8
+poly 104,68 120,44 144,48 162,80 150,96 142,122 124,122 128,98 110,92
+layer statue stand 124
+round 4
+poly 226,70 236,64 242,90 242,122 226,122
+layer plants stand 146
+round 5
+poly 72,120 90,114 96,142 76,146
+layer basin t 1.2
+round 3
+poly 40,74 60,68 82,72 82,96 46,98
+layer cat stand 126
+round 2
+poly 92,112 118,110 120,124 94,126

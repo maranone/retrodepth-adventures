@@ -1,0 +1,8 @@
+# The pipes, seen from below
+horizon 60
+front 300
+base 0,186 320,186
+indoors
+layer duct t 1.9
+round 0
+poly 186,10 226,10 226,92 186,92

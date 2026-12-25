@@ -1,0 +1,16 @@
+# The control room of the robots
+horizon 0
+front 191
+base 0,150 40,124 70,106 100,98 180,96 210,98 240,104 320,126
+indoors
+bands all
+layer lamp t 1.35
+round 3
+poly 86,44 104,24 190,24 200,44
+layer hook_l t 1.3
+round 2
+poly 244,0 250,0 250,82 244,82
+layer hook_r t 1.25
+round 4
+poly 256,0 266,0 266,24 274,34 270,48 264,86 254,84 256,50 252,34
+plain 24,56 62,56 62,122 24,122

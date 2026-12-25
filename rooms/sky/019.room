@@ -1,0 +1,9 @@
+# The balcony by the surgeon
+horizon 0
+front 186
+base 0,150 36,124 62,100 120,88 220,84 320,82
+bands all
+plain 0,70 38,70 38,160 0,160
+layer below t 2.1
+round 0
+poly 60,176 220,178 220,191 60,191

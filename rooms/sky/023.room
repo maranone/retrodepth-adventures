@@ -1,0 +1,11 @@
+# The square with the statue
+horizon 10
+front 191
+base 0,160 24,150 66,136 92,112 240,106 256,130 280,154 320,166
+bands all
+plain 42,42 90,42 90,130 42,130
+plain 0,64 32,64 32,150 0,150
+plain 262,64 320,64 320,100 296,120 282,150 278,90 262,86
+layer terminal stand 142
+round 2
+poly 64,104 70,98 82,100 86,136 68,140

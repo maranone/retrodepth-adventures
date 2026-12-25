@@ -1,0 +1,12 @@
+# The tanks three to five
+horizon 10
+front 191
+base 0,170 40,150 60,132 220,128 250,144 320,170
+indoors
+bands all
+plain 0,48 62,48 62,154 0,154
+plain 236,54 320,54 320,170 264,170 236,140
+layer tanks stand 134
+round 9
+poly 96,40 126,40 128,106 124,130 98,130 96,104
+poly 150,40 180,40 182,106 178,130 152,130 150,104
