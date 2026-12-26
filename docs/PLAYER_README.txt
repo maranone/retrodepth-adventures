@@ -39,6 +39,22 @@ VR
                    (blue mark); press again to go on. It is remembered.
   Left menu button save, load, quit the game
   Stick clicks     left: curved or flat room; left, held: smooth pictures or the original pixels; right: recentre
+  Right stick, held   the quick menu: skip, save and load, tabletop, normal size, life-size, your own room, pictures, recentre
+  Touch            come close to a thing with the controller: the laser goes away, the thing gets its border; the trigger and the grip work as always
+  Grab             grip of the hand that does not point: hold and move the room; both grips: turn it, make it bigger or smaller
+
+TABLETOP (quick menu)   The room is a small model in front of you, made to be touched. In this mode flat buttons can also be pushed with the
+                   controller's tip. It stays where you put it, also in the next rooms.
+
+BARE HANDS (where the headset tracks them: put the controllers down)
+  Point and pinch  thumb and index finger: the trigger; hold: the wheel of actions
+  Middle finger    thumb and middle finger: the grip (right click)
+  Touch            the tip of the index finger. Flat buttons can simply be pushed.
+  Grab             pinch with both hands: move, turn, bigger, smaller. Pinch beside the room and move the hand: move it
+  Quick menu       turn the left palm to your face and pinch
+
+YOUR OWN ROOM (quick menu)   Shows the real room around the game (passthrough). It depends on the headset and on the program that connects it to
+                   the PC; where it cannot work the button is grey.
 
 DESKTOP
   Mouse            left: click on the room and on the verbs; right: the usual action

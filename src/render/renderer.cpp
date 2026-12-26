@@ -56,8 +56,8 @@ vec3 finer(vec2 p) {
 )";
 void Renderer::init() {
     prog_ = glCreateProgram();
-    glAttachShader(prog_, shader(GL_VERTEX_SHADER, R"(layout(location=0) in vec3 p; layout(location=1) in vec3 t; uniform mat4 vp; uniform vec2 push; centroid out vec3 uv; invariant gl_Position;
-void main() { uv = t; gl_Position = vp * vec4(p, 1.0); if (push.x != 0.0 || push.y != 0.0) { gl_Position.xy += push * gl_Position.w; gl_Position.z += 0.0004 * gl_Position.w; } })"));
+    glAttachShader(prog_, shader(GL_VERTEX_SHADER, R"(layout(location=0) in vec3 p; layout(location=1) in vec3 t; uniform mat4 vp; uniform vec2 push; uniform float low; centroid out vec3 uv; invariant gl_Position;
+void main() { uv = t; gl_Position = vp * vec4(p.x, max(p.y, low), p.z, 1.0); if (push.x != 0.0 || push.y != 0.0) { gl_Position.xy += push * gl_Position.w; gl_Position.z += 0.0004 * gl_Position.w; } })"));
     glAttachShader(prog_, shader(GL_FRAGMENT_SHADER, (std::string(R"(centroid in vec3 uv; uniform usampler2D img; uniform sampler2D pal; uniform vec2 size; uniform usampler2D edge; uniform int bit; uniform float glow; uniform bool fine, rich; out vec4 c;
 vec3 at(ivec2 q) { if (rich) { uint k = texelFetch(img, clamp(q, ivec2(0), ivec2(size) - 1), 0).r; return vec3(float(k >> 11u) / 31.0, float((k >> 5u) & 63u) / 63.0, float(k & 31u) / 31.0); } return texelFetch(pal, ivec2(int(texelFetch(img, clamp(q, ivec2(0), ivec2(size) - 1), 0).r), 0), 0).rgb; }
 )") + kFiner + R"(void main() {
@@ -69,7 +69,7 @@ vec3 at(ivec2 q) { if (rich) { uint k = texelFetch(img, clamp(q, ivec2(0), ivec2
     glLinkProgram(prog_);
     uVp_ = glGetUniformLocation(prog_, "vp"); uSize_ = glGetUniformLocation(prog_, "size");
     glUseProgram(prog_); glUniform1i(glGetUniformLocation(prog_, "img"), 0); glUniform1i(glGetUniformLocation(prog_, "pal"), 1); glUniform1i(glGetUniformLocation(prog_, "edge"), 2);
-    uGlow_ = glGetUniformLocation(prog_, "glow"); uBit_ = glGetUniformLocation(prog_, "bit"); uRich_ = glGetUniformLocation(prog_, "rich"); uPush_ = glGetUniformLocation(prog_, "push"); glGenTextures(1, &gtex_);
+    uGlow_ = glGetUniformLocation(prog_, "glow"); uBit_ = glGetUniformLocation(prog_, "bit"); uRich_ = glGetUniformLocation(prog_, "rich"); uPush_ = glGetUniformLocation(prog_, "push"); uLow_ = glGetUniformLocation(prog_, "low"); glGenTextures(1, &gtex_);
     glGenTextures(1, &pal_);
     sprog_ = glCreateProgram();
     glAttachShader(sprog_, shader(GL_VERTEX_SHADER, R"(uniform vec2 rows; out vec2 uv;
@@ -122,7 +122,7 @@ void Renderer::setPalette(const std::array<std::uint8_t, 768> &p) {
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1); glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, pal_); texParams();
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, 256, 1, 0, GL_RGB, GL_UNSIGNED_BYTE, p.data());
 }
-void Renderer::one(const Gpu &g) { glUniform1i(uRich_, g.rich); glUniform2f(uSize_, g.w, g.h); glBindTexture(GL_TEXTURE_2D, g.tex); glBindVertexArray(g.vao); glDrawArrays(GL_TRIANGLES, 0, g.n); }
+void Renderer::one(const Gpu &g) { glUniform1f(uLow_, g.bit == Glow::Far ? low : -1e9f); glUniform1i(uRich_, g.rich); glUniform2f(uSize_, g.w, g.h); glBindTexture(GL_TEXTURE_2D, g.tex); glBindVertexArray(g.vao); glDrawArrays(GL_TRIANGLES, 0, g.n); }
 void Renderer::draw(const Mat4 &vp, const Mat4 *lettering) {
     glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glUseProgram(prog_);
     glUniformMatrix4fv(uVp_, 1, GL_FALSE, vp.data());
@@ -134,7 +134,7 @@ void Renderer::draw(const Mat4 &vp, const Mat4 *lettering) {
     }
     for (auto *l : {&fixed_, &actors_}) for (auto &g : *l) { glUniform1i(uBit_, gOn_ && glow > 0 && g.actor == gActor_ ? g.bit : 0); one(g); }
     if (gOn_ && glow > 0 && gActor_) for (auto &g : actors_) if (g.rich && g.actor == gActor_) {      // a line around a solid body: itself in green, a little to all sides and behind
-        int v[4]; glGetIntegerv(GL_VIEWPORT, v); const float k = 2.2f * std::max(1.f, v[3] / 900.f); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glUniform1i(uBit_, -1); glDepthMask(0); glDepthFunc(GL_LESS);
+        int v[4]; glGetIntegerv(GL_VIEWPORT, v); const float k = 2.2f * std::max(1.f, v[3] / 900.f); glEnable(GL_BLEND); glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA); glUniform1i(uBit_, -1); glDepthMask(0); glDepthFunc(GL_LESS);
         for (int i = 0; i < 8; ++i) { const float a = i * .7854f; glUniform2f(uPush_, std::cos(a) * k * 2 / v[2], std::sin(a) * k * 2 / v[3]); one(g); }
         glUniform2f(uPush_, 0, 0); glDepthFunc(GL_LEQUAL); glDepthMask(1); glDisable(GL_BLEND);
     }
@@ -218,6 +218,12 @@ void Renderer::setScreen(const ScreenFrame &f) {
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, stex_); texParams();
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, f.w, f.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, f.rgba.data()); gfresh_ = true; coarse_ = f.w <= 640 && !f.overlay;
 }
+void Renderer::setPlate(const ScreenFrame &f) {
+    if (!plate_) glGenTextures(1, &plate_); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, plate_);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, f.w, f.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, f.rgba.data()); glGenerateMipmap(GL_TEXTURE_2D);      // small and near, seen from any side: smoothed
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR); for (int p : {GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T}) glTexParameteri(GL_TEXTURE_2D, p, GL_CLAMP_TO_EDGE);
+}
+void Renderer::drawPlate(const Mat4 &vp, const float c[4][3]) { std::swap(plate_, stex_); const bool f = film; film = false; drawQuad(vp, c, 0, 1); film = f; std::swap(plate_, stex_); }
 void Renderer::drawScreen(float y0, float y1) {
     glDisable(GL_DEPTH_TEST); glUseProgram(sprog_); glUniform2f(uRows_, y0, y1); glUniform1i(glGetUniformLocation(sprog_, "fine"), smooth && film && coarse_);
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, stex_); glBindVertexArray(svao_); glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);

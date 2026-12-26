@@ -1,4 +1,4 @@
-version 1.4.0
+version 1.5.0
 game tentacle Day of the Tentacle
 game monkey Monkey Island 1
 game monkey2 Monkey Island 2

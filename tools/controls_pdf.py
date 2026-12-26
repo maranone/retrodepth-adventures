@@ -80,6 +80,12 @@ ROWS = [
  ("World bigger / smaller", "Hold Y / hold X. Stops at life-size (green mark) and at the normal size (blue mark); press again to go on", "-"),
  ("Room around you / flat in front", "Click the left stick", "-"),
  ("Smooth pictures / original pixels", "Hold the left stick pressed", "F2"),
+ ("Touching and bare hands (VR)",),
+ ("Quick menu: tabletop, sizes, your own room, skip, save", "Hold the right stick pressed. Bare hands: left palm to your face, then pinch", "-"),
+ ("Touch a thing", "Come close with the controller or the index finger, then trigger or pinch", "-"),
+ ("Bare hands: trigger / grip", "Pinch with the index finger / with the middle finger", "-"),
+ ("Push a flat button", "With the finger; in tabletop also with the controller's tip", "-"),
+ ("Move, turn, resize the room", "Other hand's grip / both grips. Bare hands: pinch beside the room / pinch with both hands", "-"),
 ]
 data = [[Paragraph(t, head) for t in ("Action", "VR controllers", "Keyboard and mouse")]]; style = [("BACKGROUND", (0, 0), (-1, 0), DARK), ("GRID", (0, 0), (-1, -1), .5, LINE), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 4.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]
 for r in ROWS:

@@ -1,6 +1,6 @@
 # RetroDepth Adventures on a Meta Quest, without a PC
 
-For Quest 2, Quest Pro, Quest 3 and Quest 3S. **This version is new and was only tested in a simulated headset so far.** Please say in the
+For Quest 2, Quest Pro, Quest 3 and Quest 3S. **This version is new. It has been tried on a real Quest 2, not yet on the others.** Please say in the
 [Issues](https://github.com/maranone/retrodepth-adventures/issues) how it runs on yours: which Quest, which game and room, and what you saw.
 
 ## Install
@@ -28,6 +28,9 @@ Saves are in `RetroDepth/saves`. They are the same as those of the PC version: c
 ## Playing
 
 The controls are those of the PC version in VR: [CONTROLS.pdf](CONTROLS.pdf).
+
+**Bare hands:** put the controllers down and point with your hand; a pinch is the trigger. Hand tracking must be on in the headset's settings.
+**Your own room around the game:** hold the right stick pressed (or turn the left palm to your face and pinch), then *Your own room*.
 
 **If it is not smooth:** the app lowers the detail of the picture by itself when the headset cannot keep up. If that is not enough, choose
 *Pictures: Original* in the menu, or hold the left stick pressed: the smooth pictures are the most work for the headset.

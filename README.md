@@ -30,13 +30,15 @@ The pictures are the original ones. The rooms were given depth by hand; Blade Ru
 | Beneath a Steel Sky (a [free game](https://www.scummvm.org/games/)) | DOS, CD or floppy | **1.2** |
 | Blade Runner | Windows, the original of 1997 | **1.4** |
 
-**New in 1.4:** Blade Runner. The game knows how far away every dot of its pictures is, so its streets and rooms, and the characters in them, are fully 3D.
+**New in 1.5, in VR:** hold the right stick pressed for the new quick menu. *Tabletop* turns the room into a small model in front of you, *Your own room* shows
+your real room around it (passthrough), and you can touch things with the controller, grab and turn the room, or play with bare hands.
+Hands and passthrough need a headset, and on Windows a connection, that offers them.
 
 **No games are included.** You need your own copies.
 
 ## Play
 
-**On a Meta Quest without a PC** (new, please report how it runs): see [QUEST.md](docs/QUEST.md). On Windows:
+**On a Meta Quest without a PC** (tried on a Quest 2; please report how it runs on yours): see [QUEST.md](docs/QUEST.md). On Windows:
 
 1. Download the zip from [Releases](https://github.com/maranone/retrodepth-adventures/releases/latest) and unpack it ([what is new](CHANGELOG.md)). Windows 10 or 11, 64 bit.
 2. Put each game's folder into `roms` (unpacked, not as a zip).
@@ -69,7 +71,7 @@ All controls are in [CONTROLS.pdf](docs/CONTROLS.pdf). Any language works.
 which games it adds. It downloads nothing else and sends nothing about you or your games. To switch it off, put an empty file called
 `no-update-check.txt` into the `saves` folder.
 
-**Honest limits:** tested mostly in a simulated headset, not played from start to finish in every game. Please report what looks wrong in
+**Honest limits:** tested mostly in a simulated headset and on a Quest 2, not played from start to finish in every game. Please report what looks wrong in
 [Issues](https://github.com/maranone/retrodepth-adventures/issues): the game, its language and a picture help most.
 
 ## How it works

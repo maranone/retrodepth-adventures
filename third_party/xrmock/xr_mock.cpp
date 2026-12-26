@@ -362,10 +362,12 @@ XRAPI_ATTR XrResult XRAPI_CALL MockEnumerateEnvironmentBlendModes(
 {
     if (!reinterpret_cast<MockInstance*>(instance) || systemId != 1 || !count)
         return XR_ERROR_HANDLE_INVALID;
-    if (capacity == 0) { *count = 1; return XR_SUCCESS; }
-    if (capacity < 1) return XR_ERROR_SIZE_INSUFFICIENT;
+    const uint32_t n = EnvU("XRMOCK_REAL", 0) == 1 ? 2 : 1; // RDSCUMM: 1 = the real room by transparent dots, 2 = by Meta's extension
+    if (capacity == 0) { *count = n; return XR_SUCCESS; }
+    if (capacity < n) return XR_ERROR_SIZE_INSUFFICIENT;
     modes[0] = XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
-    *count = 1;
+    if (n > 1) modes[1] = XR_ENVIRONMENT_BLEND_MODE_ALPHA_BLEND;
+    *count = n;
     return XR_SUCCESS;
 }
 
@@ -654,6 +656,93 @@ XRAPI_ATTR XrResult XRAPI_CALL MockSyncActions(
     return XR_SUCCESS;
 }
 
+// RDSCUMM: XRMOCK_HANDS (at the start): 1 = hand tracking, 2 = with Meta's aim as well. XRMOCK_BARE=1 (any time): the controllers are put down.
+static bool BareHands() { return EnvU("XRMOCK_HANDS", 0) && EnvU("XRMOCK_BARE", 0); }
+static XrQuaternionf QMul(const XrQuaternionf& a, const XrQuaternionf& b)
+{
+    return {a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+            a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z};
+}
+static XrVector3f QRot(const XrQuaternionf& q, float x, float y, float z)
+{
+    const XrQuaternionf r = QMul(QMul(q, {x, y, z, 0}), {-q.x, -q.y, -q.z, q.w});
+    return {r.x, r.y, r.z};
+}
+static XrPosef HandPose(bool left)
+{
+    XrPosef p{};
+    const float yaw = Rad(EnvD("XRMOCK_AIM_YAW", 0)) * .5f, pitch = Rad(EnvD("XRMOCK_AIM_PITCH", 0)) * .5f;
+    p.orientation = {std::cos(yaw) * std::sin(pitch), std::sin(yaw) * std::cos(pitch), -std::sin(yaw) * std::sin(pitch), std::cos(yaw) * std::cos(pitch)};
+    p.position = {(float)EnvD("XRMOCK_AIM_X", .2), (float)EnvD("XRMOCK_AIM_Y", -.3), (float)EnvD("XRMOCK_AIM_Z", -.3)};
+    if (left) p.position = {(float)EnvD("XRMOCK_LEFT_X", -.2), (float)EnvD("XRMOCK_LEFT_Y", -.3), (float)EnvD("XRMOCK_LEFT_Z", -.3)};
+    return p;
+}
+struct MockHand { bool left; };
+XRAPI_ATTR XrResult XRAPI_CALL MockCreateHandTracker(XrSession, const XrHandTrackerCreateInfoEXT* info, XrHandTrackerEXT* out)
+{
+    if (!info || !out) return XR_ERROR_VALIDATION_FAILURE;
+    *out = reinterpret_cast<XrHandTrackerEXT>(new MockHand{info->hand == XR_HAND_LEFT_EXT});
+    return XR_SUCCESS;
+}
+XRAPI_ATTR XrResult XRAPI_CALL MockDestroyHandTracker(XrHandTrackerEXT h) { delete reinterpret_cast<MockHand*>(h); return XR_SUCCESS; }
+XRAPI_ATTR XrResult XRAPI_CALL MockLocateHandJoints(XrHandTrackerEXT t, const XrHandJointsLocateInfoEXT*, XrHandJointLocationsEXT* l)
+{
+    auto* m = reinterpret_cast<MockHand*>(t);
+    if (!m || !l || l->jointCount != XR_HAND_JOINT_COUNT_EXT) return XR_ERROR_VALIDATION_FAILURE;
+    l->isActive = BareHands() ? XR_TRUE : XR_FALSE;
+    XrPosef p = HandPose(m->left);
+    const float index = (float)EnvD(m->left ? "XRMOCK_LEFT_TRIGGER" : "XRMOCK_RIGHT_TRIGGER", 0), middle = (float)EnvD(m->left ? "XRMOCK_LEFT_GRIP" : "XRMOCK_RIGHT_GRIP", 0);
+    const bool palm = m->left && EnvU("XRMOCK_LEFT_PALM", 0); // turned towards the face
+    XrQuaternionf q = p.orientation;
+    if (palm) q = {std::sin(Rad(-135) * .5f), 0, 0, std::cos(Rad(-135) * .5f)};
+    // Fingers straight ahead: across (thumb side towards the middle), forwards. A pinch brings the thumb to the finger's tip.
+    const float side = m->left ? 1.f : -1.f, across[5] = {.045f, 0.f, -.02f, -.04f, -.06f};
+    for (uint32_t j = 0; j < XR_HAND_JOINT_COUNT_EXT; ++j) {
+        float x = 0, z = 0;
+        if (j == XR_HAND_JOINT_PALM_EXT) { x = -.02f; z = -.01f; } else if (j == XR_HAND_JOINT_WRIST_EXT) { x = -.02f; z = .06f; }
+        else { const int f = j < 6 ? 0 : 1 + (j - 6) / 5, k = j < 6 ? j - 2 + 1 : (j - 6) % 5; x = across[f]; z = .05f - .0375f * k; }
+        if (j == XR_HAND_JOINT_THUMB_TIP_EXT) {
+            if (index >= middle) { x = .05f + (.008f - .05f) * index; z = -.06f - .04f * index; }
+            else { x = .05f + (-.012f - .05f) * middle; z = -.06f - .04f * middle; }
+        }
+        auto& o = l->jointLocations[j];
+        const XrVector3f v = QRot(q, x * side, 0, z);
+        o.pose.position = {p.position.x + v.x, p.position.y + v.y, p.position.z + v.z};
+        o.pose.orientation = q; o.radius = .008f;
+        o.locationFlags = l->isActive ? 0xF : 0;
+    }
+    for (auto* n = reinterpret_cast<XrBaseOutStructure*>(l->next); n; n = n->next)
+        if (n->type == XR_TYPE_HAND_TRACKING_AIM_STATE_FB) {
+            auto* a = reinterpret_cast<XrHandTrackingAimStateFB*>(n);
+            a->status = l->isActive ? XR_HAND_TRACKING_AIM_COMPUTED_BIT_FB | XR_HAND_TRACKING_AIM_VALID_BIT_FB : 0;
+            if (index > .5f) a->status |= XR_HAND_TRACKING_AIM_INDEX_PINCHING_BIT_FB;
+            if (middle > .5f) a->status |= XR_HAND_TRACKING_AIM_MIDDLE_PINCHING_BIT_FB;
+            if (palm) a->status |= XR_HAND_TRACKING_AIM_SYSTEM_GESTURE_BIT_FB;
+            a->aimPose = p; a->pinchStrengthIndex = index; a->pinchStrengthMiddle = middle;
+        }
+    return XR_SUCCESS;
+}
+XRAPI_ATTR XrResult XRAPI_CALL MockExtensions(const char* layer, uint32_t capacity, uint32_t* count, XrExtensionProperties* p)
+{
+    if (layer || !count) return XR_ERROR_VALIDATION_FAILURE;
+    std::vector<const char*> all{"XR_KHR_opengl_enable", "XR_KHR_opengl_es_enable"};
+    if (EnvU("XRMOCK_HANDS", 0)) all.push_back(XR_EXT_HAND_TRACKING_EXTENSION_NAME);
+    if (EnvU("XRMOCK_HANDS", 0) == 2) all.push_back(XR_FB_HAND_TRACKING_AIM_EXTENSION_NAME);
+    if (EnvU("XRMOCK_REAL", 0) == 2) all.push_back(XR_FB_PASSTHROUGH_EXTENSION_NAME);
+    *count = (uint32_t)all.size();
+    if (!capacity) return XR_SUCCESS;
+    if (capacity < all.size()) return XR_ERROR_SIZE_INSUFFICIENT;
+    for (size_t i = 0; i < all.size(); ++i) { std::snprintf(p[i].extensionName, sizeof p[i].extensionName, "%s", all[i]); p[i].extensionVersion = 1; }
+    return XR_SUCCESS;
+}
+static int g_realOn = 0, g_realLayer = 0; // Meta's picture of the real room: started, its layer running
+XRAPI_ATTR XrResult XRAPI_CALL MockCreatePassthrough(XrSession, const XrPassthroughCreateInfoFB* i, XrPassthroughFB* o) { g_realOn = (i->flags & XR_PASSTHROUGH_IS_RUNNING_AT_CREATION_BIT_FB) != 0; *o = reinterpret_cast<XrPassthroughFB>(&g_realOn); return XR_SUCCESS; }
+XRAPI_ATTR XrResult XRAPI_CALL MockPassthroughStart(XrPassthroughFB) { g_realOn = 1; return XR_SUCCESS; }
+XRAPI_ATTR XrResult XRAPI_CALL MockPassthroughPause(XrPassthroughFB) { g_realOn = 0; return XR_SUCCESS; }
+XRAPI_ATTR XrResult XRAPI_CALL MockCreatePassthroughLayer(XrSession, const XrPassthroughLayerCreateInfoFB* i, XrPassthroughLayerFB* o) { if (i->purpose != XR_PASSTHROUGH_LAYER_PURPOSE_RECONSTRUCTION_FB) return XR_ERROR_VALIDATION_FAILURE; g_realLayer = (i->flags & XR_PASSTHROUGH_IS_RUNNING_AT_CREATION_BIT_FB) != 0; *o = reinterpret_cast<XrPassthroughLayerFB>(&g_realLayer); return XR_SUCCESS; }
+XRAPI_ATTR XrResult XRAPI_CALL MockPassthroughLayerResume(XrPassthroughLayerFB) { g_realLayer = 1; return XR_SUCCESS; }
+XRAPI_ATTR XrResult XRAPI_CALL MockPassthroughLayerPause(XrPassthroughLayerFB) { g_realLayer = 0; return XR_SUCCESS; }
+
 // RDSCUMM: a binding only counts for the hand the application asks about.
 static bool ForHand(MockSession* s, const XrActionStateGetInfo* info, const std::string& binding)
 {
@@ -707,7 +796,7 @@ XRAPI_ATTR XrResult XRAPI_CALL MockGetActionStateFloat(
         else if (binding == "/user/hand/left/input/trigger/value") env = "XRMOCK_LEFT_TRIGGER";
         else if (binding == "/user/hand/right/input/trigger/value") env = "XRMOCK_RIGHT_TRIGGER";
         if (env) {
-            value = (float)EnvD(env, 0.0);
+            value = BareHands() ? 0.0f : (float)EnvD(env, 0.0);
 
             break;
         }
@@ -755,7 +844,7 @@ XRAPI_ATTR XrResult XRAPI_CALL MockGetActionStatePose(
     auto* a = info ? reinterpret_cast<MockAction*>(info->action) : nullptr;
     if (!s || !a || !state || a->type != XR_ACTION_TYPE_POSE_INPUT ||
         !ActionAttached(s, a)) return XR_ERROR_HANDLE_INVALID;
-    state->isActive = XR_TRUE;
+    state->isActive = BareHands() ? XR_FALSE : XR_TRUE;
     return XR_SUCCESS;
 }
 
@@ -792,12 +881,13 @@ XRAPI_ATTR XrResult XRAPI_CALL MockLocateSpace(
         location->pose.position.z -= 0.4f;
         const float yaw = Rad(EnvD("XRMOCK_AIM_YAW", 0)) * .5f, pitch = Rad(EnvD("XRMOCK_AIM_PITCH", 0)) * .5f;
         location->pose.position = {(float)EnvD("XRMOCK_AIM_X", .2), (float)EnvD("XRMOCK_AIM_Y", -.3), (float)EnvD("XRMOCK_AIM_Z", -.3)};
-        if (path != sp->ses->inst->pathStrings.end() && path->second == "/user/hand/left" && std::getenv("XRMOCK_LEFT_X")) location->pose.position.x = (float)EnvD("XRMOCK_LEFT_X", -.2); // RDSCUMM: the hands apart
+        if (path != sp->ses->inst->pathStrings.end() && path->second == "/user/hand/left" && std::getenv("XRMOCK_LEFT_X")) location->pose.position = {(float)EnvD("XRMOCK_LEFT_X", -.2), (float)EnvD("XRMOCK_LEFT_Y", location->pose.position.y), (float)EnvD("XRMOCK_LEFT_Z", location->pose.position.z)}; // RDSCUMM: the hands apart
         location->pose.orientation = {std::cos(yaw) * std::sin(pitch), std::sin(yaw) * std::cos(pitch), -std::sin(yaw) * std::sin(pitch), std::cos(yaw) * std::cos(pitch)};
     }
     location->locationFlags = XR_SPACE_LOCATION_ORIENTATION_VALID_BIT |
         XR_SPACE_LOCATION_POSITION_VALID_BIT | XR_SPACE_LOCATION_ORIENTATION_TRACKED_BIT |
         XR_SPACE_LOCATION_POSITION_TRACKED_BIT;
+    if (sp->action && BareHands()) location->locationFlags = 0;
     (void)time;
     return XR_SUCCESS;
 }
@@ -1109,6 +1199,17 @@ XRAPI_ATTR XrResult XRAPI_CALL MockEndFrame(
     {
         const auto* base = info->layers[k];
         if (!base) return XR_ERROR_VALIDATION_FAILURE;
+        if (base->type == XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_FB) { // RDSCUMM: behind everything, and the picture over it must be see-through
+            const bool ok = k == 0 && g_realOn && g_realLayer && EnvU("XRMOCK_REAL", 0) == 2 && info->layerCount > 1 && (info->layers[1]->layerFlags & XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT);
+            if (!ok) { XME("the real room's layer is not first, not running, or hidden"); s->inst->otherErrors++; }
+            static bool said = false; if (ok && !said) { said = true; XM("the real room is shown (extension)"); }
+            continue;
+        }
+        if (info->environmentBlendMode == XR_ENVIRONMENT_BLEND_MODE_ALPHA_BLEND) {
+            const bool ok = EnvU("XRMOCK_REAL", 0) == 1 && (base->layerFlags & XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT);
+            if (!ok) { XME("transparent picture without support or flag"); s->inst->otherErrors++; }
+            static bool said = false; if (ok && !said) { said = true; XM("the real room is shown (transparent dots)"); }
+        }
         if (base->type != XR_TYPE_COMPOSITION_LAYER_PROJECTION)
         {
             XME("layer %u has unsupported type %d (mock only draws projection)", k, (int)base->type);
@@ -1228,6 +1329,16 @@ const Entry kTable[] = {
     {"xrWaitFrame", (PFN_xrVoidFunction)MockWaitFrame},
     {"xrBeginFrame", (PFN_xrVoidFunction)MockBeginFrame},
     {"xrEndFrame", (PFN_xrVoidFunction)MockEndFrame},
+    {"xrEnumerateInstanceExtensionProperties", (PFN_xrVoidFunction)MockExtensions},
+    {"xrCreateHandTrackerEXT", (PFN_xrVoidFunction)MockCreateHandTracker},
+    {"xrDestroyHandTrackerEXT", (PFN_xrVoidFunction)MockDestroyHandTracker},
+    {"xrLocateHandJointsEXT", (PFN_xrVoidFunction)MockLocateHandJoints},
+    {"xrCreatePassthroughFB", (PFN_xrVoidFunction)MockCreatePassthrough},
+    {"xrPassthroughStartFB", (PFN_xrVoidFunction)MockPassthroughStart},
+    {"xrPassthroughPauseFB", (PFN_xrVoidFunction)MockPassthroughPause},
+    {"xrCreatePassthroughLayerFB", (PFN_xrVoidFunction)MockCreatePassthroughLayer},
+    {"xrPassthroughLayerResumeFB", (PFN_xrVoidFunction)MockPassthroughLayerResume},
+    {"xrPassthroughLayerPauseFB", (PFN_xrVoidFunction)MockPassthroughLayerPause},
 };
 
 XRAPI_ATTR XrResult XRAPI_CALL MockGetInstanceProcAddr(

@@ -218,7 +218,7 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 ## 2026-12-26: Meta Quest
 - `quest/` (build) and `src/quest/` (files, sound, menu drawing, network in place of Windows'). The rest is the PC's code.
 - Tests: `QABI=x86_64 bash quest/build.sh test` puts the simulated headset into the package, for Android's emulator; orders in `RetroDepth/args.txt`.
-  The emulator cannot run the ARM build: its translator lacks an instruction. Not tested yet: a real headset, its speed, the smoothing of edges while drawing.
+  The emulator cannot run the ARM build: its translator lacks an instruction. Runs on a real Quest 2 since 1.5.0 (2026-12-26).
 - `steady()` in `vr_main.cpp`: lowers the detail (100 to 60 %) when pictures come late.
 
 ## Blade Runner (26 December 2026)
@@ -233,3 +233,13 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - Films, KIA, ESPER, the Voigt-Kampff test and the lift are flat screens.
 - Checks: `RDS_BLADE=1` with `--selftest` (VR: films, speech, pointing, people, walking, gun, KIA; `RDS_TALK=1` also a conversation), ok on the PC and in the Quest emulator; desktop self-test ok.
 - Tried with the French version only. Not tried: playing it through, a fight, ESPER and Voigt-Kampff by hand, the subtitles from scummvm.org, a real headset.
+
+## Touch, tabletop, bare hands, the real room (26 December 2026)
+
+- `src/app/hands.h`: `HandIn` is a hand, with a controller or bare; the rest of `vr_main.cpp` does not know the difference. A controller always comes first.
+- Touch: the same ray as the laser, begun 12 cm behind the tip; what it meets at the tip is touched. So every game, panel and menu works without code of its own.
+- Bare hands: `XR_EXT_hand_tracking`; with `XR_FB_hand_tracking_aim` its beam and pinches. A pinch counts 90 ms late, so that the second hand can join in to grab.
+- Tabletop: `table`, `put` (where the player moved it), `grown`; kept in `vr-view.txt` beside the saves, with the real room.
+- The real room: `XR_FB_passthrough` (Quest), else the blend mode ALPHA_BLEND; the surroundings are not drawn then.
+- Tests: `RDS_TOUCH=1` with `--selftest`; simulated headset: `XRMOCK_HANDS=1|2` (2: with aim), `XRMOCK_BARE=1`, `XRMOCK_REAL=1|2`. Ok in DOTT, Monkey Island 2, Sam & Max, Gabriel Knight, King's Quest VI and Blade Runner, on the PC and (the last two) in the Quest emulator.
+- Tried by the owner on a Quest 2 (native app): works well. In the first minute of Blade Runner 57 to 71 of 72 pictures per second, detail lowered to 79 % by itself. Not known: which PC connections offer hands and the real room.

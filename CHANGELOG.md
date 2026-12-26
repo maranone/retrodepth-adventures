@@ -2,6 +2,15 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## 1.5.0 (2026-12-26)
+- New: a quick menu in the headset. Hold the right stick pressed. It holds everything below.
+- New: tabletop. The room becomes a small model right in front of you.
+- New: touch things with the controller instead of pointing. The laser goes away by itself when you are close, and comes back when you are not.
+- New: grab the room with the other hand's grip to move it, with both grips to turn it and change its size.
+- New: play with bare hands, where the headset tracks them.
+- New: your own room around the game (passthrough), where the headset can show it.
+- The Quest version has now been played on a real Quest 2.
+
 ## 1.4.0 (2026-12-26)
 - New game in 3D, on Windows and on the Quest: Blade Runner (the original of 1997). The game itself knows how far away every dot of its pictures is: its streets, rooms and characters are fully 3D, and the floor is level under your feet.
 - The KIA has a button below the room (key 8 on the desktop). The answers in conversations are shown larger.

@@ -294,6 +294,19 @@ void Shelf::draw(ScreenFrame &f, int letters) const {
     c.take(f);
 }
 
+static void quickBox(int i, int &x, int &y, int &w, int &h) { w = 584; h = 196; x = 40 + i % 2 * (w + 32); y = 40 + i / 2 * (h + 28); }
+int QuickMenu::hit(float px, float py, int n) { for (int i = 0; i < n; ++i) { int x, y, w, h; quickBox(i, x, y, w, h); if (px >= x && px < x + w && py >= y && py < y + h) return i; } return -1; }
+void QuickMenu::draw(ScreenFrame &f, const std::vector<std::string> &labels, int hot) {
+    Canvas c; c.back();
+    for (int i = 0; i < (int)labels.size(); ++i) {
+        int x, y, w, h; quickBox(i, x, y, w, h); std::string t = labels[i]; const bool off = t[0] == '-', set = t[0] == '*', on = i == hot && !off; if (off || set) t.erase(0, 1);
+        if (set) c.box(x - 6, y - 6, w + 12, h + 12, RGB(60, 190, 110)); c.box(x, y, w, h, off ? RGB(24, 26, 40) : on ? kGold : RGB(58, 62, 100));
+        std::string sub; if (const auto k = t.find('|'); k != std::string::npos) { sub = t.substr(k + 1); t.resize(k); }
+        c.text(t, x + 10, y + (sub.empty() ? 66 : 42), w - 20, 70, 48, off ? RGB(96, 100, 124) : on ? RGB(20, 20, 30) : kWhite, DT_CENTER, true); if (!sub.empty()) c.text(sub, x + 10, y + 112, w - 20, 50, 32, off ? RGB(80, 84, 106) : on ? RGB(40, 40, 50) : kGrey, DT_CENTER);
+    }
+    c.take(f);
+}
+
 #ifndef _WIN32
 void Shelf::restart(const std::string &m) { quest::restart(m); }
 #else
