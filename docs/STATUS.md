@@ -243,3 +243,21 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - The real room: `XR_FB_passthrough` (Quest), else the blend mode ALPHA_BLEND; the surroundings are not drawn then.
 - Tests: `RDS_TOUCH=1` with `--selftest`; simulated headset: `XRMOCK_HANDS=1|2` (2: with aim), `XRMOCK_BARE=1`, `XRMOCK_REAL=1|2`. Ok in DOTT, Monkey Island 2, Sam & Max, Gabriel Knight, King's Quest VI and Blade Runner, on the PC and (the last two) in the Quest emulator.
 - Tried by the owner on a Quest 2 (native app): works well. In the first minute of Blade Runner 57 to 71 of 72 pictures per second, detail lowered to 79 % by itself. Not known: which PC connections offer hands and the real room.
+
+## Grim Fandango (26 December 2026, for 1.6.0)
+
+- Bridge `src/bridge/capture_grim.*`, scene `deep_scene` as for Blade Runner. The software renderer (TinyGL) keeps a distance for every dot of a room; people are the engine's own triangles
+  with its light on every corner (`Solid::tint`) and their pictures in one (`Solid::skin`, kept by the graphics chip as long as it stays the same object).
+- Rooms: set number + 1000 for every further camera. 98 sets open. Four (ck, fe, pf, su) have no distances: their floor is where the game lets people walk, walls stand at its end,
+  and people are pulled in front of what we made up, as the game paints them over the picture.
+- The game knows only keys. `kScript` (in the game's own Lua) lists things and people, walks there, looks, takes, uses, talks, chooses answers. It is removed before saving: the game stores all its variables.
+- Driving and other steering: a press at an edge holds that arrow key, the middle uses, the buttons below the room work. The coat is a flat screen.
+- Needs `gfupd101.exe` in the game's folder (the engine asks for it, with the address) and `engine-data/grim-patch.lab` (ScummVM's own, in our packages).
+- Checks: `RDS_GRIM=1 RDS_BLADE=1` with `--selftest`, `RDS_TALK=1` for a conversation: ok on the PC and in the Quest emulator; Continue and Return to Launcher ok. `RDS_CLOCK=1` shows where the time goes (2 to 5 ms a picture on the PC).
+- Not tried: playing it through, really driving the bone wagon or the forklift (only the keys were checked), other languages, a real headset.
+
+## Changing depths in the game (26 December 2026, for 1.6.0)
+
+- `src/scene/adjust.*`: storage, undo, sharing. `depthRevision()` grows with every change; the scene is built again when it has. The step is absolute, so a change that we ship later does not count twice.
+- Tests: `RDS_ADJUST=room,room` with `rds_play --selftest` (moves, saves, reads and takes back every cut-out), `RDS_ADJUST=1` with the VR self-test (by hand). `RDS_NO_BROWSER=1` keeps the browser closed.
+- Jumping into a room of Monkey Island 2 in the middle of its intro crashes the engine (a costume that is not there). Only our test tools jump; tests of that game start from a saved game.

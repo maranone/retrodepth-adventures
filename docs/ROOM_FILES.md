@@ -48,3 +48,18 @@ the game has no distance or a false one. There `plain x,y ...` means: continue t
 with `poly` puts everything inside the outline at depth N.
 
 Check: `bash tools/rooms.sh out.png ROOM...` lists rooms with wrong pixels from home and draws the leaning views.
+
+## Changed depths
+
+Things moved inside the game (F3, or *Adjust depth* in the VR quick menu) are kept apart from the room files, in `my-rooms/<game>/NNN.depth`:
+
+| Line | Meaning |
+|---|---|
+| `layer NAME N T` | the N-th layer called NAME stands at depth T |
+| `mask Z x,y T` | the cut-out made from the game's own mask Z that covers this pixel stands at depth T |
+| `wall T` | the walls |
+
+`rooms/<game>/NNN.depth` is the same for depths that players have sent; the player's own come after it and win. Depths are stored as they are, not as differences.
+A whole room file of your own goes to `my-rooms/<game>/NNN.room` and replaces ours. Nothing behind a thing can be passed: walls and floor stop it.
+
+Taking in what was sent: `python tools/take_depths.py FILE` checks and lists it, `--write` merges it into `rooms`. Then look at the scenes before releasing.

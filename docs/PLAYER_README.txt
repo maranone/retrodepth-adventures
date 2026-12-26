@@ -16,9 +16,14 @@ GAMES   Day of the Tentacle, The Secret of Monkey Island, Monkey Island 2,
         The Legend of Kyrandia (the first one; DOS, CD or floppy version),
         Gabriel Knight: Sins of the Fathers (DOS, CD or floppy version),
         Beneath a Steel Sky (DOS, CD or floppy version),
-        Blade Runner (Windows, the original of 1997, not the Enhanced Edition).
+        Blade Runner (Windows, the original of 1997, not the Enhanced Edition),
+        Grim Fandango (Windows, the original of 1998, not Remastered; with its official update gfupd101.exe).
 
         Green card: 3D, made by hand. Yellow: runs on a flat screen, no depth yet. Red: files missing or not supported.
+
+WRONG DEPTH?   Move the thing yourself: Adjust depth in the VR quick menu (hold the right stick), or F3 and the mouse wheel on the desktop.
+        Your changes are in the folder my-rooms and stay when you copy a newer version over this one. F4, or Share my depths in VR, writes them into
+        one file in my-rooms\share: post it on github.com/maranone/retrodepth-adventures/issues and everyone can have them.
 
 NEWER VERSIONS   The menu says when one is out and which games it adds; whether to get it is up to you.
         For that it reads one small file from github.com/maranone/retrodepth-adventures at the start. It sends nothing about you or your games.

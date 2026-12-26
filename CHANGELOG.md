@@ -2,6 +2,11 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## 1.6.0 (2026-12-26)
+- New game in 3D, on Windows and on the Quest: Grim Fandango (the original of 1998). Its rooms hold a distance for every dot, and its people have always been real 3D bodies: now you can stand among them.
+- New: adjust the depth yourself. If something stands at the wrong distance, move it nearer or further, inside the game: *Adjust depth* in the quick menu in VR, F3 on the desktop. Your changes stay when you install a newer version, and you can send them in so that everyone gets them. See the README.
+- Grim Fandango knew only keys. Here you point: at the floor to walk, at a thing or a person to look, take, use and talk. Answers in conversations are chosen by pointing too.
+
 ## 1.5.0 (2026-12-26)
 - New: a quick menu in the headset. Hold the right stick pressed. It holds everything below.
 - New: tabletop. The room becomes a small model right in front of you.

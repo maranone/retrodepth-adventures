@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "room_scene.h"
+#include "scene/adjust.h"
 #include "deep_scene.h"
 #include "fill.h"
 #include <algorithm>
@@ -404,6 +405,8 @@ std::vector<int> objectStates(const RoomScene &o, const RoomSnapshot &s) {
     return r;
 }
 
+int nth(const RoomFile &f, int i) { int n = 0; for (int k = 0; k <= i; ++k) n += f.layers[k].name == f.layers[i].name; return n; }
+
 void buildFixed(RoomScene &o, const RoomSnapshot &s) {
     o.fixed.clear();
     const Perspective &p = o.p;
@@ -417,11 +420,15 @@ void buildFixed(RoomScene &o, const RoomSnapshot &s) {
             if (c.count < 6 && !l) continue;
             Mesh k; k.kind = Mesh::Prop; k.id = plane;
             k.t = !l ? propDepth(o, s, c, plane) : l->stand >= 0 ? p.floorT(l->stand) : l->t;
+            k.layer = l ? int(l - o.file.layers.data()) : -1; float to = 0;      // changed by the player
+            for (auto &q : o.moves) if (l ? q.kind == DepthMove::Layer && q.name == l->name && q.n == nth(o.file, k.layer) : q.kind == DepthMove::Mask && q.n == plane && q.x >= c.x0 && q.x < c.x1 && q.y >= c.y0 && q.y < c.y1 && c.on[(std::size_t)(q.y - c.y0) * (c.x1 - c.x0) + q.x - c.x0]) to = q.t;
+            if (to > 0 && !(l && l->slant)) k.t = to; k.want = k.t;
             float tilt[3];
             if (l && l->slant) {
                 const float dx = l->b.x - l->a.x, dy = l->b.y - l->a.y, dd = std::max(1.f, dx * dx + dy * dy), g = 1 / l->tb - 1 / l->ta;
                 tilt[1] = g * dx / dd; tilt[2] = g * dy / dd; tilt[0] = 1 / l->ta - tilt[1] * l->a.x - tilt[2] * l->a.y;
                 k.t = 1e9f; for (int x : {c.x0, c.x1}) for (int y : {c.y0, c.y1}) k.t = std::min(k.t, 1 / std::clamp(tilt[0] + tilt[1] * x + tilt[2] * y, 1 / kMaxT, 2.5f));
+                if (to > 0) { for (float &q : tilt) q *= k.t / to; k.t = to; } k.want = k.t;
             }
             else { // never behind the floor or the wall it is cut from
                 for (int y = c.y0; y < c.y1; ++y) for (int x = c.x0; x < c.x1; ++x) if (c.on[(std::size_t)(y - c.y0) * (c.x1 - c.x0) + x - c.x0]) k.t = std::min(k.t, backT(o, x + .5f, y + 1.f) - .03f);
@@ -642,8 +649,8 @@ float loudness(const Perspective &p, const float m[3], const float e[3]) {
     return std::clamp(std::pow(home / std::max(d, 1.f), .8f), .3f, 1.8f);
 }
 
-bool pick(const RoomScene &s, const float o[3], const float d[3], float &col, float &row, float *dist) {
-    float best = 1e30f;
+bool pick(const RoomScene &s, const float o[3], const float d[3], float &col, float &row, float *dist, const Mesh **which) {
+    float best = 1e30f; const Mesh *at_ = nullptr;
     auto test = [&](const Vtx &a, const Vtx &b, const Vtx &c) {
         const float e1[3] = {b.x - a.x, b.y - a.y, b.z - a.z}, e2[3] = {c.x - a.x, c.y - a.y, c.z - a.z};
         const float h[3] = {d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]};
@@ -663,10 +670,10 @@ bool pick(const RoomScene &s, const float o[3], const float d[3], float &col, fl
             }
             if (in > out) continue;
         }
-        for (std::size_t i = a, z = std::min(a + Mesh::kBlock, m.v.size()); i + 2 < z; i += 3) test(m.v[i], m.v[i + 1], m.v[i + 2]);
+        for (std::size_t i = a, z = std::min(a + Mesh::kBlock, m.v.size()); i + 2 < z; i += 3) { const float had = best; test(m.v[i], m.v[i + 1], m.v[i + 2]); if (best < had) at_ = &m; }
     }
     if (best > 1e29f) return false;
-    if (dist) *dist = best;
+    if (dist) *dist = best; if (which) *which = at_;
     const float q[3] = {o[0] + d[0] * best, o[1] + d[1] * best, o[2] + d[2] * best};
     roomPixel(s.p, q, col, row); return true;
 }
@@ -694,11 +701,13 @@ void updateScene(RoomScene &o, const RoomSnapshot &s, const RoomSnapshot *prev, 
     const bool same = prev && prev->room == s.room && prev->w == s.w && prev->h == s.h && o.room == s.room && !o.fixed.empty() && (o.p.bend > 0) == o.surround && o.curved == smoothEdges; o.curved = smoothEdges;
     if (!same) {
         char name[32]; std::snprintf(name, sizeof name, "/%03d.room", s.room);
-        o.file = loadRoomFile(roomDir + name);
+        const std::string own = ownRoomFile(s.game, s.room); o.file = loadRoomFile(own.empty() ? roomDir + name : own); o.wallAs = o.file.wall;
         for (auto &e : o.file.errors) std::fprintf(stderr, "room %d: %s\n", s.room, e.c_str());
         o.room = s.room; o.w = s.w; o.h = s.h; o.flat = !layout(o, s);
     }
-    if (!same || (!o.flat && prev->masks != s.masks) || objectStates(o, s) != o.shown) { buildFixed(o, s); bounds(o.fixed); }
+    const unsigned rev = depthRevision(); const bool moved = !same || o.moved != rev;
+    if (moved) { o.moved = rev; o.moves = depthMoves(s.game, s.room, roomDir); o.file.wall = o.wallAs; if (o.wallAs > 0) for (auto &q : o.moves) if (q.kind == DepthMove::Wall) o.file.wall = q.t; }
+    if (moved || (!o.flat && prev->masks != s.masks) || objectStates(o, s) != o.shown) { buildFixed(o, s); bounds(o.fixed); }
     else if (prev->picture != s.picture) paint(o, s);
     refill(o, s);
     buildActors(o, s); bounds(o.actors);

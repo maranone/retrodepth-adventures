@@ -34,6 +34,7 @@
 #include "render/renderer.h"
 #include "bridge/shelf.h"
 #include "scene/room_scene.h"
+#include "scene/adjust.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 #include <algorithm>
@@ -75,7 +76,7 @@ class Builder {
         while (!stop) {
             auto n = host.room();
             const bool look = smoothEdges != smoothLook; smoothEdges = smoothLook.load();
-            if (n == cur && !look) { std::this_thread::sleep_for(std::chrono::milliseconds(2)); continue; }
+            if (n == cur && !look && (!n || scene.moved == depthRevision())) { std::this_thread::sleep_for(std::chrono::milliseconds(2)); continue; }
             std::shared_ptr<Built> b;
             if (n) { scene.surround = bend; updateScene(scene, *n, cur.get(), "rooms/" + n->game); b = std::make_shared<Built>(Built{scene, n, {}});
                 auto put = [&](int i, std::vector<UiPiece> l, bool centred) { if (!board[i] || !samePieces(l, had[i])) { board[i] = std::make_shared<std::vector<Mesh>>(pieces(l, centred, n->viewW, n->viewH)); had[i] = std::move(l); } b->board[i] = board[i]; };
@@ -402,7 +403,7 @@ struct Vr {
     V3 onSheet(const V3 c[4], float y0, float col, float row) const { return pworld(c[0] + (c[1] - c[0]) * (col / vw()) + (c[2] - c[0]) * ((row - y0) / (vh() - y0))); }
     V3 pieceAt(const UiPiece &p) const { V3 c[4]; const bool box = cur->snap->page == RoomSnapshot::Box; if (box) boxSheet(c); else panel(c); return onSheet(c, box ? 0 : split() * vh(), p.x + p.w * .5f, p.y + p.h * .5f); }
     V3 buttonAtWorld(int i) const { V3 c[4]; panel(c); return onSheet(c, split() * vh(), buttonAt(i), vh() * .93f); }
-    const UiPiece *pieceUnder(const Hit &h) const { const UiPiece *r = nullptr; for (auto &p : cur->snap->ui) if ((p.w <= 100 * vs() || (cur->snap->strip && cur->snap->page == RoomSnapshot::Answers)) && !(p.id >= 1064 && p.id <= 1067) && h.gx >= p.x && h.gx < p.x + p.w && h.gy >= p.y && h.gy < p.y + p.h) r = &p; return r; }
+    const UiPiece *pieceUnder(const Hit &h) const { const UiPiece *r = nullptr; for (auto &p : cur->snap->ui) if ((p.w <= 100 * vs() || ((cur->snap->strip || cur->snap->game == "grim") && cur->snap->page == RoomSnapshot::Answers)) && !(p.id >= 1064 && p.id <= 1067) && h.gx >= p.x && h.gx < p.x + p.w && h.gy >= p.y && h.gy < p.y + p.h) r = &p; return r; }
     V3 world(V3 local) const { return anchor + turn(yaw, local); }
     V3 pworld(V3 l) const { return tilted(home + turn(pyaw, l)); }     // the panel turns and moves with the player, the room does not
     // Tilting with the right stick. From the tracked space to the world: a turn by `pitch` around `hinge`, then `shift`. Only the stick
@@ -464,21 +465,21 @@ struct Vr {
     void update() {
         if (auto f = host.screen(); f && f != scr) { scr = f; r.setScreen(*f); looked(); }
         auto b = build.latest(); if (b == cur) return;
-        cur = b; if (!cur) return;
+        cur = b; seenMesh = nullptr; if (!cur) return;
         const RoomScene &s = cur->scene;
         if (upRoom != s.room || upGeo != s.geometry) r.setRoom(s, true); else if (upTex != s.texture) r.setRoom(s, false);
         upRoom = s.room; upGeo = s.geometry; upTex = s.texture;
         if ((s.p.bend > 0 || s.deep) && (aroundAge++ % 20 == 0 || aroundRoom != s.geometry)) { r.setAround(s, cur->snap->picture, cur->snap->palette); aroundRoom = s.geometry; }
         for (int i = 0; i < 3; ++i) if (cur->board[i] && cur->board[i] != upBoard[i]) { upBoard[i] = cur->board[i]; r.setBoard(i, *upBoard[i]); }
         r.setActors(s.actors); r.setText(s.text); r.setPalette(cur->snap->palette);
-        if (const Glow g = outline(s, *cur->snap, cur->snap->onObject, cur->snap->onActor); !g.px.empty() || big < .1f) { r.setGlow(g); edged = std::count_if(g.px.begin(), g.px.end(), [](auto p) { return p != 0; }); }
+        if (adjusting) r.setGlow(depthGlow(s, holds ? grabbed : thing)); else if (const Glow g = outline(s, *cur->snap, cur->snap->onObject, cur->snap->onActor); !g.px.empty() || big < .1f) { r.setGlow(g); edged = std::count_if(g.px.begin(), g.px.end(), [](auto p) { return p != 0; }); }
     }
     static bool onQuad(const V3 c[4], V3 o, V3 d, float &u, float &v, float &t) {
         const V3 ex = c[1] - c[0], ey = c[2] - c[0], n = cross(ex, ey); const float k = dot(n, d); if (std::fabs(k) < 1e-6f) return false;
         t = dot(n, c[0] - o) / k; if (t <= 0) return false; const V3 q = o + d * t - c[0]; u = dot(q, ex) / dot(ex, ex); v = dot(q, ey) / dot(ey, ey); return u >= 0 && u < 1 && v >= 0 && v < 1;
     }
     void point(V3 o, V3 d) {
-        aimPos = o; aimDir = d; hit = {}; if (!scr) return;
+        aimPos = o; aimDir = d; hit = {}; seenMesh = nullptr; if (!scr) return;
         const V3 lo = local(o), ld = turn(-yaw, d), po = turn(-pyaw, tilt(o - shift, -pitch) - home), pd = turn(-pyaw, tilt(d, -pitch)); V3 c[4]; float u, v, t;
         if (!room()) { flatScreen(c); if (onQuad(c, po, pd, u, v, t)) hit = {true, o + d * t, (int)(u * scr->w), (int)(v * scr->h)}; return; }
         if (pointerGame() && cur->snap->page == RoomSnapshot::Badge) {
@@ -501,7 +502,7 @@ struct Vr {
         } else if (split() < .99f && !blank) { panel(c); if (onQuad(c, po, pd, u, v, t)) { hit = {true, o + d * t, (int)(u * vw()), (int)((split() + v * (1 - split())) * vh())}; return; } }
         const RoomScene &s = cur->scene; const float k = 1 / px();
         const float ro[3] = {lo.x * k + s.p.eyeX, lo.y * k - s.p.horizon, lo.z * k + s.p.dist}, rd[3] = {ld.x, ld.y, ld.z}; float col, row, reach = 0;
-        if (!pick(s, ro, rd, col, row, &reach)) return;
+        if (!pick(s, ro, rd, col, row, &reach, &seenMesh)) return; seenX = col; seenY = row;
         hit = {true, o + d * (reach * px()), std::clamp((int)std::floor(col), 0, s.w - 1) - cur->snap->camLeft, std::clamp((int)std::floor(row), 0, s.h - 1) + cur->snap->viewTop};
     }
     // Moving = shifting the room the other way. `anchor` is the point the room was drawn from, `home` the player's own place.
@@ -592,17 +593,18 @@ struct Vr {
 
     // The quick menu: hold the right stick pressed, or turn the left palm to the face and pinch.
     struct Quick { bool open = false, over = false, was = false; V3 c[4], at; int hot = -1; std::vector<std::string> said; Uint32 stick = 0; } quick;
-    enum { kSkip, kSave, kTable, kNormalSize, kLife, kReal, kLook, kRecentre };
+    enum { kSkip, kSave, kTable, kNormalSize, kLife, kReal, kLook, kRecentre, kAdjust, kShare };
     std::vector<std::string> labels() const {
         const bool talk = cur && !scene && (!cur->scene.text.empty() || (cur->snap->deep && cur->snap->talker));
         return {scene ? "Skip|this scene" : talk ? "Skip|this line" : "-Skip|scenes and speech", host.inMenu() ? "-Save, load|leave the game" : "Save, load|leave the game",
             table ? "*Tabletop|a small room to touch" : "Tabletop|a small room to touch", !table && !lifeSize ? "*Normal size" : "Normal size", table || !lifeSize ? "Life-size|as big as you" : "*Life-size|as big as you",
-            !xr.canSee() ? "-Your own room|this headset cannot show it" : around ? "*Your own room|is around the game" : "Your own room|around the game", smoothLook ? "Pictures: smooth" : "Pictures: original", "Recentre|start again from here"};
+            !xr.canSee() ? "-Your own room|this headset cannot show it" : around ? "*Your own room|is around the game" : "Your own room|around the game", smoothLook ? "Pictures: smooth" : "Pictures: original", "Recentre|start again from here",
+            adjusting ? "*Adjust depth|is on: press to finish" : host.inMenu() || (cur && cur->scene.deep) ? "-Adjust depth|not here" : "Adjust depth|move things nearer or further", shared.empty() ? "Share my depths|write them into a file" : shared};
     }
     void openQuick(V3 from) {                             // tracked space: near the hand that asked, facing the player
         if (quick.open) { quick.open = false; return; } const V3 h0 = tilt(head - shift, -pitch); V3 f = from - h0; if (dot(f, f) < .01f) f = {0, 0, -1}; f.y = std::clamp(f.y, -.35f * std::hypot(f.x, f.z), .1f); f = unit(f);
         const V3 mid = h0 + f * .52f, r_ = unit(cross(f, {0, 1, 0})), u = cross(r_, f); const float w = .2f, h = w * QuickMenu::kH / QuickMenu::kW;
-        quick.c[0] = mid - r_ * w + u * h; quick.c[1] = mid + r_ * w + u * h; quick.c[2] = mid - r_ * w - u * h; quick.c[3] = mid + r_ * w - u * h; quick.open = true; quick.hot = -1; quick.said.clear(); wheel = {}; xr.buzz(hand);
+        quick.c[0] = mid - r_ * w + u * h; quick.c[1] = mid + r_ * w + u * h; quick.c[2] = mid - r_ * w - u * h; quick.c[3] = mid + r_ * w - u * h; quick.open = true; quick.hot = -1; quick.said.clear(); hintSaid.clear(); shared.clear(); wheel = {}; xr.buzz(hand);
     }
     void showQuick() { if (!quick.open) return; auto l = labels(); l.push_back(std::to_string(quick.hot)); if (l == quick.said) return; quick.said = l; l.pop_back(); ScreenFrame f; QuickMenu::draw(f, l, quick.hot); r.setPlate(f); }
     void doQuick(int i) {
@@ -616,7 +618,35 @@ struct Vr {
             case kReal: setReal(!around); return;
             case kLook: toggleLook(); return;
             case kRecentre: quick.open = false; put = {}; grown = 1; placed = false; return;
+            case kAdjust: adjust(!adjusting); quick.open = false; return;
+            case kShare: { const DepthPack p = depthShare(); shared = p.rooms ? "*" + std::to_string(p.rooms) + (p.rooms == 1 ? " scene" : " scenes") + " written|my-rooms/share: see README" : "-Nothing to share|no depth changed yet"; return; }
         }
+    }
+    // Adjusting depths. Hold the trigger on a thing and move the hand along the laser, or use B / A meanwhile; the grip takes a step back. The game gets nothing.
+    bool adjusting = false, holds = false, wasPull = false, wasUndo = false; DepthThing thing, grabbed; const Mesh *seenMesh = nullptr; float seenX = 0, seenY = 0, wantT = 1, setT = 1; V3 handWas; Uint32 setAt = 0, saidAt = 0; std::string note, hintSaid, shared; V3 hintC[4];
+    void adjust(bool on) {
+        if (holds) letGo(); adjusting = on; thing = {}; note.clear(); hintSaid.clear(); wasPull = wasUndo = true; if (cur) r.setGlow({}); if (!on) return;
+        const V3 h0 = tilt(head - shift, -pitch); V3 f = rot(gazeQ, {0, 0, -1}); f.y = 0; f = dot(f, f) < .01f ? V3{0, 0, -1} : unit(f); const V3 mid = h0 + f * .8f + V3{0, -.36f, 0}, X = unit(cross(f, {0, 1, 0})), Y = unit(cross(X, unit(mid - h0))); const float w = .36f, h = w * 170 / 1280;
+        hintC[0] = mid - X * w + Y * h; hintC[1] = mid + X * w + Y * h; hintC[2] = mid - X * w - Y * h; hintC[3] = mid + X * w - Y * h;
+    }
+    void letGo() { if (holds) { if (std::fabs(wantT - setT) > .0005f) depthSet(grabbed, wantT); depthSave(); } holds = false; }
+    void adjusts(float trig, float grip, int way, float dt) {
+        if (!room() || cur->scene.deep || cur->scene.room != grabbed.room || cur->snap->game != grabbed.game) { if (holds) letGo(); }
+        if (!room()) { thing = {}; return; }
+        const bool pull = wasPull ? trig > .35f : trig > .55f, back = wasUndo ? grip > .35f : grip > .6f; const V3 at = in[hand].tip;
+        if (!holds) { DepthThing k = inRoom(hit) ? depthThing(cur->scene, cur->snap->game, seenMesh, seenX, seenY) : DepthThing{}; if (!k.same(thing)) { if (k.ok && !in[hand].bare) xr.buzz(hand); r.setGlow(depthGlow(cur->scene, k)); } thing = std::move(k); }
+        if (pull && !wasPull && !holds) { if (thing.ok) { holds = true; grabbed = thing; depthBegin(grabbed); wantT = setT = grabbed.t; handWas = at; note.clear(); xr.buzz(hand); } else if (inRoom(hit)) { note = cur->scene.deep ? "This game brings its own depth" : "This is part of the background: it cannot move"; saidAt = SDL_GetTicks(); } }
+        else if (holds && !pull) letGo();
+        if (holds) {
+            const float go = dot(at - handWas, unit(in[hand].d)); handWas = at; float to = wantT * std::exp(go * 3 + way * .7f * dt); if (grabbed.stuck) to = std::min(to, grabbed.t); to = std::clamp(to, grabbed.wall ? 1.f : .35f, 6.f);
+            wantT = to; if (std::fabs(wantT - setT) > .004f * setT && SDL_GetTicks() - setAt > 60) { depthSet(grabbed, wantT); setT = wantT; setAt = SDL_GetTicks(); }
+        } else if (back && !wasUndo) { std::string g; int n; note = depthUndo(g, n) ? (g == cur->snap->game && n == cur->scene.room ? "Undone" : "Undone, in another scene") : "Nothing to undo"; saidAt = SDL_GetTicks(); xr.buzz(hand); }
+        wasPull = pull; wasUndo = back; if (!note.empty() && SDL_GetTicks() - saidAt > 3000) note.clear();
+    }
+    void showHint() {
+        if (!adjusting || quick.open || host.inMenu()) return; char b[160]; const DepthThing &k = holds ? grabbed : thing; std::snprintf(b, sizeof b, "%s: depth %.2f", k.name().c_str(), holds ? wantT : k.t);
+        const std::string big = !note.empty() ? note : !room() ? "Adjusting depth: not on this screen" : holds || thing.ok ? b : "Adjusting depth: point at a thing", small = holds ? "Move your hand, or B / A. Let go: saved" : "Hold trigger: move    Grip: undo    Quick menu: finish";
+        if (big + small == hintSaid) return; hintSaid = big + small; ScreenFrame f; QuickMenu::hint(f, big, small); r.setPlate(f);
     }
     // One flat thing in tracked space: how far along it, and where.
     static constexpr float kBack = .12f;
@@ -625,7 +655,7 @@ struct Vr {
         quick.over = false; touch = false;
         if (quick.open) {
             const V3 from = i.tip - i.poke * kBack; float u, v, t; bool on = onQuad(quick.c, from, i.poke, u, v, t) && t < kBack + .03f; const float gap = t - kBack; touch = on; if (!on) on = onQuad(quick.c, i.o, i.d, u, v, t);
-            if (on) { quick.over = true; quick.at = touch ? from + i.poke * t : i.o + i.d * t; const int was = quick.hot; quick.hot = QuickMenu::hit(u * QuickMenu::kW, v * QuickMenu::kH, 8); if (quick.hot != was && quick.hot >= 0) xr.buzz(hand); } else quick.hot = -1;
+            if (on) { quick.over = true; quick.at = touch ? from + i.poke * t : i.o + i.d * t; const int was = quick.hot; quick.hot = QuickMenu::hit(u * QuickMenu::kW, v * QuickMenu::kH, 10); if (quick.hot != was && quick.hot >= 0) xr.buzz(hand); } else quick.hot = -1;
             poked(i, touch, gap, true); if (on) { aimPos = tilted(i.o); aimDir = tilt(i.d, pitch); hit = {}; return; }
         }
         if (!wheel.open && !(room() && cur->snap->page == RoomSnapshot::Badge)) {
@@ -701,7 +731,7 @@ struct Vr {
     }
     // Is the pointer on something a click would do something with?
     long long edged = 0; float big = 0; bool onThing() const {
-        if (!hit.on || !scr) return false; if (host.inMenu()) return host.menuThing(); if (!room()) return false;
+        if (adjusting && room()) return holds || (hit.on && thing.ok); if (!hit.on || !scr) return false; if (host.inMenu()) return host.menuThing(); if (!room()) return false;
         if (onBadge()) return cur->snap->act != 0;
         if (pointerGame() && hit.over) return hit.button >= 0 || (cur->snap->inputOn && cur->snap->page && pieceUnder(hit));
         if (inRoom(hit)) return cur->snap->inputOn && (cur->snap->onObject || cur->snap->onActor);
@@ -721,10 +751,13 @@ struct Vr {
             if (quick.open) { const bool t = in[hand].trig > .55f; if (t && !quickTrig) { if (quick.over) doQuick(quick.hot); else quick.open = false; } quickTrig = t; if (quick.open || t) { in[0].trig = in[1].trig = in[0].grip = in[1].grip = 0; hold = t; } }
             else if (hold) { if (in[hand].trig < .35f) hold = quickTrig = false; else in[hand].trig = 0; } else quickTrig = false;
         }
+        const int way = (int)xr.button(xr.fwd, 1) - (int)xr.button(xr.back, 1); const bool fixing = adjusting && !host.inMenu() && !quick.open && (room() || holds);
+        if (host.inMenu() && adjusting) adjust(false);
+        if (fixing) { adjusts(tracked ? in[hand].trig : 0, tracked ? in[hand].grip : 0, way, std::clamp((float)((time - walkTime) * 1e-9), 0.f, .05f)); in[hand].trig = in[hand].grip = 0; if (holds) in[1 - hand].grip = 0; in[1 - hand].trig = 0; }
         const bool grabs = grabRoom(); if (grabs) in[0].trig = in[1].trig = in[0].grip = in[1].grip = 0; float trig[2]{in[0].trig, in[1].trig}, gr[2]{in[0].grip, in[1].grip};
         if (touch && onThing() && !wasThing && !in[hand].bare) xr.buzz(hand); wasThing = touch && onThing();
         // The pointer stays put until the game has taken the click: it clicks where the mouse is when it looks.
-        const bool busy = grabs || wheel.pressed || !steps.empty() || (cur && stepFrame && cur->snap->frame >= stepFrame && cur->snap->frame < stepFrame + gap);
+        const bool busy = fixing || grabs || wheel.pressed || !steps.empty() || (cur && stepFrame && cur->snap->frame >= stepFrame && cur->snap->frame < stepFrame + gap);
         if (hit.on && hit.button == -2 && holding() && cur->snap->shutEdge) { hit.gx = cur->snap->shut.x; hit.gy = cur->snap->shut.y; }
         if (hit.on && cur && cur->snap->strip && cur->snap->page == RoomSnapshot::NoPage) hit.gy = std::max(hit.gy, holding() ? cur->snap->strip : 2);      // the bag has its button, the ceiling must not open it
         if (!busy && hit.on && (hit.button != -2 || holding()) && (hit.gx != lastX || hit.gy != lastY)) { host.mouseMove(hit.gx, hit.gy); lastX = hit.gx; lastY = hit.gy; }
@@ -775,7 +808,7 @@ struct Vr {
         }
         const float dt = std::clamp((float)((time - walkTime) * 1e-9), 0.f, .05f); walkTime = time; sizeButtons(xr.button(xr.a, 0), xr.button(xr.b, 0), dt); const bool may = room() && !wheel.pressed;
         // B / A: along the laser, forwards and backwards. Left stick: sideways, up, down. Right stick: turn and tilt.
-        const int way = (int)xr.button(xr.fwd, 1) - (int)xr.button(xr.back, 1); if (way && tracked && may) walk(unit(aimDir) * (way * pace() * dt));
+        if (way && tracked && may && !holds) walk(unit(aimDir) * (way * pace() * dt));
         const XrVector2f L = pushed(0), R = pushed(1);
         if (may && (L.x || L.y)) walk(tilt(axis * L.x + V3{0, L.y, 0}, pitch) * (pace() * dt));
         if (may && R.x) { const float a = R.x * kTurn * dt; const V3 about = table ? world({slide * px(), 0, -metres}) : pivot; yaw += a; front += a; anchor = about + turn(a, anchor - about); keep(); }   // to the right: the room goes left around the player
@@ -815,6 +848,7 @@ struct Vr {
             }
         }
         if (quick.open) { float q[4][3]; for (int i = 0; i < 4; ++i) { const V3 k = tilted(quick.c[i]); q[i][0] = k.x; q[i][1] = k.y; q[i][2] = k.z; } r.drawPlate(vp, q); }
+        else if (adjusting && !host.inMenu()) { float q[4][3]; for (int i = 0; i < 4; ++i) { const V3 k = tilted(hintC[i]); q[i][0] = k.x; q[i][1] = k.y; q[i][2] = k.z; } r.drawPlate(vp, q); }
         // Pointer: a thin beam and a dot where it lands.
         const V3 end = quick.over ? tilted(quick.at) : hit.on ? hit.at : aimPos + aimDir * (table ? .6f : 3); auto ribbon = [&](V3 a, V3 b, float wa, float wb) { const V3 s = unit(cross(b - a, e - a)); const V3 q[4] = {a - s * wa, a + s * wa, b - s * wb, b + s * wb}; std::vector<float> t; for (int i : {0, 1, 2, 2, 1, 3}) t.insert(t.end(), {q[i].x, q[i].y, q[i].z}); return t; };
         if (sizedAt && SDL_GetTicks() - sizedAt < 1200 && cur && !table) {   // over the left hand: a scale with marks at the normal size (blue) and life-size (green)
@@ -904,7 +938,7 @@ struct Vr {
                 if (!placed) { level(); home = anchor = (pos(v[0].pose) + pos(v[1].pose)) * .5f; const V3 f = rot(v[0].pose.orientation, {0, 0, -1}); front = std::atan2(-f.x, -f.z); placed = true; lastRoom = -1; }
                 face(v[0].pose);
                 head = pivot = tilted((pos(v[0].pose) + pos(v[1].pose)) * .5f); { const V3 f = rot(v[0].pose.orientation, {0, 0, -1}); axis = turn(std::atan2(-f.x, -f.z), V3{1, 0, 0}); }
-                input(fs.predictedDisplayTime); showQuick(); seen = v[0].pose; voice(v[0].pose.orientation); placeText(v[0].pose.orientation); gazeQ = v[0].pose.orientation; big += ((onThing() ? 1.f : 0.f) - big) * .3f; r.glow = room() && inRoom(hit) ? big : 0;
+                input(fs.predictedDisplayTime); showQuick(); showHint(); seen = v[0].pose; voice(v[0].pose.orientation); placeText(v[0].pose.orientation); gazeQ = v[0].pose.orientation; big += ((onThing() ? 1.f : 0.f) - big) * .3f; r.glow = room() && (inRoom(hit) || holds) ? big : 0;
                 for (int e = 0; e < 2; ++e) {
                     auto &y = xr.eye[e]; std::uint32_t i = 0; XrSwapchainImageAcquireInfo ai{XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO}; Xr::check(xr.AcquireSwapchainImage(y.sc, &ai, &i), "acquire");
                     XrSwapchainImageWaitInfo iw{XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO, nullptr, XR_INFINITE_DURATION}; Xr::check(xr.WaitSwapchainImage(y.sc, &iw), "wait image");
@@ -967,6 +1001,28 @@ static int selftest(Vr &a, const std::string &out, int room) {
     aimAt({0, -.2f, -2}); a.metres = Vr::kNormal; a.lifeSize = false;     // not what an earlier test left behind
     std::setvbuf(stdout, nullptr, _IONBF, 0);              // a test cut short still shows how far it came
     const Uint32 t0 = SDL_GetTicks(); int ready = 0; bool jumped = !room;
+    if (std::getenv("RDS_ADJUST")) {                       // changing depths by hand
+        int bad = 0; auto say = [&](const std::string &w, bool ok) { bad += !ok; std::printf("VR depth, %s: %s\n", w.c_str(), ok ? "ok" : "WRONG"); };
+        auto until = [&](auto f, int ms) { const Uint32 t = SDL_GetTicks(); while (a.host.running() && SDL_GetTicks() - t < (Uint32)ms) { run(2); if (f()) return true; } return false; };
+        auto calm = [&] { return a.room() && a.cur->snap->inputOn && !a.cur->snap->page && !a.cur->snap->skippable; }; auto pull = [&](const char *w) { env(w, 1); run(12); env(w, 0); run(12); };
+        auto quick = [&](int i) { _putenv_s("XRMOCK_BUTTONS", "32"); until([&] { return a.quick.open; }, 1500); _putenv_s("XRMOCK_BUTTONS", "0"); run(6); if (!a.quick.open) return false; const int x = 40 + i % 2 * 616 + 292, y = 30 + i / 2 * 184 + 80; const V3 w = a.quick.c[0] + (a.quick.c[1] - a.quick.c[0]) * (x / 1280.f) + (a.quick.c[2] - a.quick.c[0]) * (y / 960.f); const V3 o{.2f, -.3f, -.3f}, d = unit(w - o); env("XRMOCK_AIM_YAW", std::atan2(-d.x, -d.z) * 57.29578f); env("XRMOCK_AIM_PITCH", std::asin(d.y) * 57.29578f); run(10); snap("_menu"); pull("XRMOCK_RIGHT_TRIGGER"); run(10); return true; };
+        for (Uint32 t = SDL_GetTicks(), e = 0; !calm() && SDL_GetTicks() - t < 40000;) { run(5); if (a.scene && SDL_GetTicks() - e > 1500) { a.host.key(Key::Escape); e = SDL_GetTicks(); } }
+        if (room) { a.host.jumpToRoom(room); until([&] { return a.room() && a.cur->snap->in(room) && calm(); }, 15000); } if (!a.room()) { std::puts("VR depth: no room"); return 3; } run(60);
+        if (a.cur->scene.deep) { quick(Vr::kAdjust); say("a game with its own depth is left alone", !a.adjusting); return bad ? 3 : 0; }
+        say("switched on in the quick menu", quick(Vr::kAdjust) && a.adjusting && !a.quick.open); if (!a.adjusting) return 3;
+        int tried = 0, moved = 0;
+        const auto sc = a.cur; for (auto &m : sc->scene.fixed) {
+            if (m.kind != Mesh::Prop || m.mask.empty() || tried == 4) continue; long X = 0, Y = 0, n = 0; for (std::size_t i = 0; i < m.mask.size(); ++i) if (m.mask[i]) { X += i % sc->scene.w; Y += i / sc->scene.w; ++n; } if (n < 150) continue;
+            const float x = X / (float)n, y = Y / (float)n; if (!m.mask[(std::size_t)y * sc->scene.w + (std::size_t)x] || x < sc->snap->camLeft || x > sc->snap->camLeft + sc->snap->viewW) continue;
+            aimAt(at(x + .5f, y + .5f)); run(16); if (!a.thing.ok || a.thing.mask.size() != m.mask.size() || !a.thing.mask[(std::size_t)y * sc->scene.w + (std::size_t)x]) continue; ++tried; const DepthThing k = a.thing; const float t0 = k.t; snap(("_a" + std::to_string(tried)).c_str());
+            env("XRMOCK_RIGHT_TRIGGER", 1); run(10); const bool held = a.holds; _putenv_s("XRMOCK_BUTTONS", "1"); run(40); _putenv_s("XRMOCK_BUTTONS", "0"); const float t1 = a.wantT; env("XRMOCK_RIGHT_TRIGGER", 0); run(6); _putenv_s("XRMOCK_BUTTONS", "2"); run(1); _putenv_s("XRMOCK_BUTTONS", "0"); run(40); snap(("_b" + std::to_string(tried)).c_str());
+            auto now = [&] { for (auto &q : a.cur->scene.fixed) if (q.kind == Mesh::Prop && q.layer == m.layer && q.id == m.id && !q.mask.empty() && q.mask[(std::size_t)y * sc->scene.w + (std::size_t)x]) return q.t; return -1.f; };
+            const float t2 = now(); env("XRMOCK_RIGHT_GRIP", 1); run(12); env("XRMOCK_RIGHT_GRIP", 0); run(40); const float t3 = now(); const bool good = held && std::fabs(t1 - t0) > .02f && std::fabs(t2 - t1) < .02f && std::fabs(t3 - t0) < .01f; moved += good;
+            std::printf("VR depth: %s, %.3f, held %d, moved to %.3f, stands at %.3f, taken back %.3f: %s\n", k.name().c_str(), t0, held, t1, t2, t3, good ? "ok" : "WRONG");
+        }
+        say("things moved and taken back: " + std::to_string(moved) + " of " + std::to_string(tried), tried && moved == tried);
+        say("the game got no clicks", a.cur->snap->room == sc->snap->room); say("finished in the quick menu", quick(Vr::kAdjust) && !a.adjusting); return bad ? 3 : 0;
+    }
     if (std::getenv("RDS_TOUCH")) {                        // the little room within reach, touching, grabbing, the quick menu, the real room, bare hands
         int bad = 0; auto say = [&](const char *w, bool ok) { bad += !ok; std::printf("VR touch, %s: %s\n", w, ok ? "ok" : "WRONG"); }; auto len = [](V3 v) { return std::sqrt(dot(v, v)); };
         auto until = [&](auto f, int ms) { const Uint32 t = SDL_GetTicks(); while (a.host.running() && SDL_GetTicks() - t < (Uint32)ms) { run(2); if (f()) return true; } return false; };
@@ -976,7 +1032,7 @@ static int selftest(Vr &a, const std::string &out, int room) {
         auto beam = [&](V3 to) { V3 o{.2f, -.25f, -.1f}; if (bare && !a.xr.hasAim) { const V3 s_{.15f, -.2f, 0}; o = s_ + unit(to - s_) * .3f; } const V3 d = unit(to - o); tipTo(o + d * (bare ? .1f : .04f), d); }; auto left = [&](V3 p) { env("XRMOCK_LEFT_X", p.x); env("XRMOCK_LEFT_Y", p.y); env("XRMOCK_LEFT_Z", p.z); };
         auto pull = [&](const char *w, int n = 12) { env(w, 1); run(n); env(w, 0); run(12); }; const char *T = "XRMOCK_RIGHT_TRIGGER", *G = "XRMOCK_RIGHT_GRIP", *LG = "XRMOCK_LEFT_GRIP", *LT = "XRMOCK_LEFT_TRIGGER";
         auto spot = [&](float col, float row, V3 &w) { const auto &s = a.cur->scene; float d[3], c, r_, dist = 0; s.p.ray(col, row, d); const float o[3] = {s.p.eyeX, -s.p.horizon, s.p.dist}; const float n = std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); for (float &v : d) v /= n; if (!pick(s, o, d, c, r_, &dist)) return false; w = back(a.world(V3{d[0], d[1], d[2]} * (dist * a.px()))); return true; };
-        auto button = [&](int i) { const int x = 40 + i % 2 * 616 + 292, y = 40 + i / 2 * 224 + 98; return a.quick.c[0] + (a.quick.c[1] - a.quick.c[0]) * (x / 1280.f) + (a.quick.c[2] - a.quick.c[0]) * (y / 960.f); };
+        auto button = [&](int i) { const int x = 40 + i % 2 * 616 + 292, y = 30 + i / 2 * 184 + 80; return a.quick.c[0] + (a.quick.c[1] - a.quick.c[0]) * (x / 1280.f) + (a.quick.c[2] - a.quick.c[0]) * (y / 960.f); };
         auto menu = [&] { if (bare) { left({-.12f, -.12f, -.42f}); env("XRMOCK_LEFT_PALM", 1); run(8); env(LT, 1); run(10); env(LT, 0); run(4); env("XRMOCK_LEFT_PALM", 0); run(12); } else { _putenv_s("XRMOCK_BUTTONS", "32"); const V3 p0 = a.put, n0 = a.anchor; until([&] { return a.quick.open; }, 1500); _putenv_s("XRMOCK_BUTTONS", "0"); run(4); a.put = p0; a.anchor = n0; /* that button is the left stick as well */ } return a.quick.open; };
         auto poke = [&](V3 at_, V3 n) { for (float k : {.05f, .03f, .015f, .009f, .004f, -.004f, -.010f}) { tipTo(at_ - n * k, n); run(3); } run(4); for (float k : {.004f, .016f, .06f}) { tipTo(at_ - n * k, n); run(4); } };
         auto choose = [&](int i, bool push) { const V3 n = unit(cross(a.quick.c[2] - a.quick.c[0], a.quick.c[1] - a.quick.c[0])) * -1.f, m = dot(n, button(i)) > 0 ? n : n * -1.f; if (push) poke(button(i), m); else { beam(button(i)); run(10); snap(bare ? "_quickhand" : "_quick"); pull(T); } run(10); };
@@ -1039,7 +1095,7 @@ static int selftest(Vr &a, const std::string &out, int room) {
             say("answers", got); if (got) { run(60); snap("_answers"); const auto s = a.cur->snap; const int n = (int)s->ui.size(); const auto &u = s->ui[0]; int hits = 0; for (const auto &p : s->ui) { aim(a.pieceAt(p)); run(12); hits += a.onThing(); if (hits == 1) snap("_choice"); } aim(a.pieceAt(u)); run(20); pull("XRMOCK_RIGHT_TRIGGER");
                 std::printf("VR blade: %d of %d answers light up\n", hits, n); say("choosing", hits && until([&] { return !asks() || a.cur->snap->talker; }, 4000)); for (int i = 0; i < 40; ++i) { until([&] { hush(); return calm(); }, 500); } }
         }
-        if (until(calm, 8000)) { const V3 b = a.buttonAtWorld(0); aim(b); run(14); say("button", a.hit.button == 0); snap("_button"); pull("XRMOCK_RIGHT_TRIGGER"); const bool open = until([&] { return !a.cur; }, 3000); run(50); snap("_kia"); say("KIA opens", open); if (open) { V3 c[4]; a.flatScreen(c); auto sum = [&] { std::uint64_t h = 0; if (a.scr) for (int y = 40; y < 60; ++y) for (int x = 190; x < 460; ++x) h += a.scr->rgba[y * a.scr->w + x] & 0xFFFFFF; return h; }; const auto s1 = sum(); aim(a.pworld(c[0] + (c[1] - c[0]) * (100 / 640.f) + (c[2] - c[0]) * (24 / 480.f))); run(12); pull("XRMOCK_RIGHT_TRIGGER"); run(90); snap("_opt"); const auto s2 = sum(); say("click in the KIA", s2 != s1); } tapped("8"); say("KIA closes", until(calm, 5000)); }
+        if (until(calm, 8000)) { int bi = 0; for (int i = 0; i < (int)a.cur->snap->bar.size(); ++i) if (a.cur->snap->bar[i].id == ActBox) bi = i; const V3 b = a.buttonAtWorld(bi); aim(b); run(14); say("button", a.hit.button == bi); snap("_button"); pull("XRMOCK_RIGHT_TRIGGER"); const bool open = until([&] { return !a.cur; }, 3000); run(50); snap("_kia"); say("KIA opens", open); if (open) { V3 c[4]; a.flatScreen(c); auto sum = [&] { std::uint64_t h = 0; if (a.scr) for (int y = 40; y < 60; ++y) for (int x = 190; x < 460; ++x) h += a.scr->rgba[y * a.scr->w + x] & 0xFFFFFF; return h; }; const auto s1 = sum(); aim(a.pworld(c[0] + (c[1] - c[0]) * (100 / 640.f) + (c[2] - c[0]) * (24 / 480.f))); run(12); pull("XRMOCK_RIGHT_TRIGGER"); run(90); snap("_opt"); const auto s2 = sum(); if (a.cur == nullptr && !std::getenv("RDS_GRIM")) say("click in the KIA", s2 != s1); } tapped("8"); say("KIA closes", until(calm, 5000)); }
         env("XRMOCK_HEADX", .35f); env("XRMOCK_HEADY", .1f); run(20); snap("_right"); env("XRMOCK_HEADX", -.35f); env("XRMOCK_HEADZ", -.4f); run(20); snap("_left"); env("XRMOCK_HEADX", 0); env("XRMOCK_HEADY", 0); env("XRMOCK_HEADZ", 0);
         a.host.save(5); run(120); { std::vector<float> w = a.work; std::sort(w.begin(), w.end()); std::printf("VR blade: a picture takes %.1f ms, 1 in 100 more than %.1f ms\n", w.empty() ? 0 : w[w.size() / 2], w.empty() ? 0 : w[w.size() * 99 / 100]); }
         std::printf("VR blade: %d wrong\n", bad); return bad ? 3 : 0;
@@ -1396,7 +1452,7 @@ void android_main(android_app *app) {
     int rc = 1;
     try {
         if (!n || !eglMakeCurrent(dp, none, none, gl)) throw std::runtime_error("no OpenGL ES 3");
-        ScummHost host(o); auto a = std::make_unique<Vr>(host, nullptr); const std::string keep = given ? o.dataDir : o.saveRoot; a->r.init(); a->sizeFile = keep + "/vr-size.txt"; a->loadSize(); a->viewFile = keep + "/vr-view.txt"; loadLook(keep); smoothEdges = smoothLook.load();
+        ScummHost host(o); auto a = std::make_unique<Vr>(host, nullptr); const std::string keep = given ? o.dataDir : o.saveRoot; a->r.init(); depthFolder(given && !test.empty() ? o.dataDir + "/saves" : o.saveRoot); a->sizeFile = keep + "/vr-size.txt"; a->loadSize(); a->viewFile = keep + "/vr-view.txt"; loadLook(keep); smoothEdges = smoothLook.load();
         a->xr.open(dp, cf, gl); a->loadView(); host.start();
         if (!test.empty()) { rc = given ? selftest(*a, test, room) : menutest(*a, test); std::printf("test ended: %d\n", rc); SDL_Delay(500); if (!std::getenv("RDS_FINISH")) std::_Exit(rc); }
         while (host.running() && !a->xr.exit && !quest::closing()) {
@@ -1423,7 +1479,7 @@ int main(int argc, char **argv) {
     SDL_GL_SetSwapInterval(0);
     int rc = 0;
     try {
-        ScummHost host(o); auto a = std::make_unique<Vr>(host, win); a->r.init(); a->sizeFile = (given ? o.dataDir : o.saveRoot) + "/vr-size.txt"; a->loadSize(); a->viewFile = (given ? o.dataDir : o.saveRoot) + "/vr-view.txt"; loadLook(given ? o.dataDir : o.saveRoot); smoothEdges = smoothLook.load();
+        ScummHost host(o); auto a = std::make_unique<Vr>(host, win); a->r.init(); depthFolder(given && !test.empty() ? o.dataDir + "/saves" : o.saveRoot); a->sizeFile = (given ? o.dataDir : o.saveRoot) + "/vr-size.txt"; a->loadSize(); a->viewFile = (given ? o.dataDir : o.saveRoot) + "/vr-view.txt"; loadLook(given ? o.dataDir : o.saveRoot); smoothEdges = smoothLook.load();
         SDL_SysWMinfo wm; SDL_VERSION(&wm.version); SDL_GetWindowWMInfo(win, &wm); a->xr.open(wm.info.win.hdc, wglGetCurrentContext()); a->loadView();
         host.start();                                     // only once the headset has answered
         if (!test.empty()) { std::setvbuf(stdout, nullptr, _IONBF, 0); rc = given ? selftest(*a, test, room) : menutest(*a, test); std::fflush(stdout); std::_Exit(rc); }

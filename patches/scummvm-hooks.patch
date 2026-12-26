@@ -401,6 +401,174 @@ index 9f637fbf..b3503c7c 100644
  	}
  
  }
+diff --git a/engines/grim/actor.cpp b/engines/grim/actor.cpp
+index e235540b..922f1259 100644
+--- a/engines/grim/actor.cpp
++++ b/engines/grim/actor.cpp
+@@ -1785,8 +1785,10 @@ void Actor::draw() {
+ 	}
+ }
+ 
++extern int g_rdsPass; // RetroDepth: see grim.cpp
++
+ void Actor::drawCostume(Costume *costume) {
+-	for (int l = 0; l < MAX_SHADOWS; l++) {
++	for (int l = 0; l < MAX_SHADOWS && g_rdsPass != 2; l++) {
+ 		if (!shouldDrawShadow(l))
+ 			continue;
+ 		g_driver->setShadow(&_shadowArray[l]);
+@@ -1799,6 +1801,9 @@ void Actor::drawCostume(Costume *costume) {
+ 		g_driver->setShadow(nullptr);
+ 	}
+ 
++	if (g_rdsPass == 1)
++		return;
++
+ 	// normal draw actor
+ 	g_driver->startActorDraw(this);
+ 	costume->draw();
+diff --git a/engines/grim/gfx_tinygl.cpp b/engines/grim/gfx_tinygl.cpp
+index be36c74d..51fafe16 100644
+--- a/engines/grim/gfx_tinygl.cpp
++++ b/engines/grim/gfx_tinygl.cpp
+@@ -918,7 +918,8 @@ void GfxTinyGL::createBitmap(BitmapData *bitmap) {
+ 				if (val == 0xf81f) {
+ 					val = 0;
+ 				}
+-				buf[i] = ((uint32)val) * 0x10000 / 100 / (0x10000 - val) << 14;
++				// RetroDepth: the same without rounding
++				buf[i] = (uint32)MIN<uint64>(((uint64)val << 30) / 100 / (0x10000 - val), 0xFFFFFFF0u);
+ 			}
+ 			bitmap->_data[pic].free();
+ 			bitmap->_data[pic] = buffer;
+diff --git a/engines/grim/grim.cpp b/engines/grim/grim.cpp
+index d006b196..f603fff4 100644
+--- a/engines/grim/grim.cpp
++++ b/engines/grim/grim.cpp
+@@ -84,6 +84,13 @@
+ namespace Grim {
+ 
+ GrimEngine *g_grim = nullptr;
++
++// RetroDepth hooks: see src/bridge/capture_grim.cpp
++void (*g_rdsGrimHook)(int part, const Actor *who) = nullptr;
++bool (*g_rdsGrimEvent)(const Common::Event &event) = nullptr; // the mouse is ours
++bool g_rdsMaySave = false;
++Common::String g_rdsSaveName;
++int g_rdsPass = 0; // 1: actors only cast their shadows; 2: only their bodies
+ GfxBase *g_driver = nullptr;
+ int g_imuseState = -1;
+ 
+@@ -694,6 +701,19 @@ void GrimEngine::playAspyrLogo() {
+ 	g_movie = defaultPlayer;
+ }
+ 
++// RetroDepth: saving from ScummVM's own menu, whenever the player is in control
++bool GrimEngine::canSaveGameStateCurrently(Common::U32String *msg) {
++	return g_rdsMaySave && _mode == NormalMode;
++}
++
++Common::Error GrimEngine::saveGameState(int slot, const Common::String &desc, bool isAutosave) {
++	g_driver->storeDisplay();
++	g_rdsSaveName = desc.empty() ? Common::String("RetroDepth") : desc;
++	_savegameFileName = Common::String::format("grim%02d.gsv", slot);
++	_savegameSaveRequest = true;
++	return Common::kNoError;
++}
++
+ Common::Error GrimEngine::loadGameState(int slot) {
+ 	assert(slot >= 0);
+ 	if (getGameType() == GType_MONKEY4) {
+@@ -744,6 +764,13 @@ void GrimEngine::savegameCallback() {
+ 	if (!LuaBase::instance()->callback("saveGameCallback")) {
+ 		error("GrimEngine::savegameCallback: invalid handler");
+ 	}
++	if (!g_rdsSaveName.empty()) { // RetroDepth: the name, which the game's own menu would have written
++		_savedState->beginSection('SUBS');
++		_savedState->writeLESint32(g_rdsSaveName.size() + 1);
++		_savedState->write(g_rdsSaveName.c_str(), g_rdsSaveName.size() + 1);
++		_savedState->endSection();
++		g_rdsSaveName.clear();
++	}
+ }
+ 
+ void GrimEngine::handleDebugLoadResource() {
+@@ -953,6 +980,20 @@ void GrimEngine::drawNormalMode() {
+ 
+ 	// Draw actors
+ 	buildActiveActorsList();
++	if (g_rdsGrimHook) {
++		// RetroDepth: the room with all shadows first, then the bodies
++		for (g_rdsPass = 1; g_rdsPass < 3; ++g_rdsPass) {
++			for (Actor *a : _activeActors) {
++				if (!a->isVisible())
++					continue;
++				if (g_rdsPass == 2)
++					g_rdsGrimHook(2, a);
++				a->draw();
++			}
++			g_rdsGrimHook(g_rdsPass == 1 ? 1 : 3, nullptr);
++		}
++		g_rdsPass = 0;
++	} else
+ 	for (Actor *a : _activeActors) {
+ 		if (a->isVisible())
+ 			a->draw();
+@@ -964,10 +1005,14 @@ void GrimEngine::drawNormalMode() {
+ 	// The overlay objects should be drawn on top of everything else,
+ 	// including 3D objects such as Manny and the message tube
+ 	_currSet->drawBitmaps(ObjectState::OBJSTATE_OVERLAY);
++	if (g_rdsGrimHook)
++		g_rdsGrimHook(4, nullptr);
+ }
+ 
+ void GrimEngine::doFlip() {
+ 	_frameCounter++;
++	if (g_rdsGrimHook)
++		g_rdsGrimHook(5, nullptr);
+ 	// When possible, flip the buffer
+ 	// This makes sure the screen is refreshed on a regular basis
+ 	// The image is properly resized if needed and backend overlays are displayed
+@@ -1062,6 +1107,8 @@ void GrimEngine::mainLoop() {
+ 		while (g_system->getEventManager()->pollEvent(event)) {
+ 			// Handle any buttons, keys and joystick operations
+ 			Common::EventType type = event.type;
++			if (g_rdsGrimEvent && g_rdsGrimEvent(event))
++				continue;
+ 			if (type == Common::EVENT_KEYDOWN || type == Common::EVENT_KEYUP) {
+ 				if (type == Common::EVENT_KEYDOWN) {
+ 					// Ignore everything but ESC when movies are playing
+@@ -1370,6 +1417,8 @@ void GrimEngine::storeSaveGameImage(SaveGame *state) {
+ 
+ void GrimEngine::savegameSave() {
+ 	debug(2, "GrimEngine::savegameSave() started.");
++	if (g_rdsGrimHook)
++		g_rdsGrimHook(6, nullptr);
+ 	_savegameSaveRequest = false;
+ 	Common::String filename;
+ 	if (_savegameFileName.size() == 0) {
+@@ -1666,6 +1715,7 @@ void GrimEngine::clearEventQueue() {
+ bool GrimEngine::hasFeature(EngineFeature f) const {
+ 	return
+ 		(f == kSupportsReturnToLauncher) ||
++		(f == kSupportsSavingDuringRuntime && g_rdsGrimHook) || // RetroDepth
+ 		(f == kSupportsLoadingDuringRuntime);
+ }
+ 
+diff --git a/engines/grim/grim.h b/engines/grim/grim.h
+index b6e9ed77..10625a27 100644
+--- a/engines/grim/grim.h
++++ b/engines/grim/grim.h
+@@ -87,6 +87,9 @@ public:
+ 	virtual const char *getUpdateFilename();
+ 	bool canLoadGameStateCurrently(Common::U32String *msg = nullptr) override { return true; }
+ 	Common::Error loadGameState(int slot) override;
++	bool canSaveGameStateCurrently(Common::U32String *msg = nullptr) override;
++	Common::Error saveGameState(int slot, const Common::String &desc, bool isAutosave = false) override;
++	friend struct RdsGrimCapture;
+ 	bool isRemastered() const { return !!(_gameFlags & ADGF_REMASTERED); }
+ 
+ 	void setMode(EngineMode mode);
 diff --git a/engines/kyra/engine/kyra_lok.cpp b/engines/kyra/engine/kyra_lok.cpp
 index b1d54702..be7ff242 100644
 --- a/engines/kyra/engine/kyra_lok.cpp
@@ -1299,3 +1467,25 @@ index 51fcc649..9595ccf3 100644
  protected:
  	SkyAction _action;
  	Common::KeyState _keyPressed;
+diff --git a/graphics/tinygl/vertex.cpp b/graphics/tinygl/vertex.cpp
+index fa99885e..753a6717 100644
+--- a/graphics/tinygl/vertex.cpp
++++ b/graphics/tinygl/vertex.cpp
+@@ -30,6 +30,8 @@
+ 
+ namespace TinyGL {
+ 
++void (*g_rdsPolygon)(GLContext *c) = nullptr; // RetroDepth: see src/bridge/capture_grim.cpp
++
+ void GLContext::glopNormal(GLParam *p) {
+ 	current_normal.X = p[1].f;
+ 	current_normal.Y = p[2].f;
+@@ -258,6 +260,8 @@ void GLContext::glopEnd(GLParam *) {
+ 	assert(in_begin == 1);
+ 
+ 	if (vertex_cnt > 0) {
++		if (g_rdsPolygon)
++			g_rdsPolygon(this);
+ 		issueDrawCall(new RasterizationDrawCall());
+ 	}
+ 

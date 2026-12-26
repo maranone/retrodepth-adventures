@@ -59,7 +59,8 @@ struct Deep {
 // A character or thing as a solid body. Same order as `actors`.
 struct Solid {
     std::vector<float> v;                                       // triangles; per corner x, y (up), t, u, v: x and y in dots of the picture plane at t = 1, from its middle
-    int texW = 0, texH = 0; std::vector<std::uint16_t> tex; float t = 1;
+    int texW = 0, texH = 0; std::vector<std::uint16_t> tex; float t = 1; std::shared_ptr<const std::vector<std::uint16_t>> skin;      // skin: instead of `tex`, the same object as long as the picture stays the same
+    std::vector<std::uint32_t> tint;                            // Grim Fandango: the light on every corner, 0xAABBGGRR; `skin` then has holes, colour 0x0821
 };
 
 struct RoomSnapshot {

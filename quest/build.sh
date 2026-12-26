@@ -9,7 +9,7 @@ set -euo pipefail; . "$(dirname "$0")/env.sh"; cd "$ROOT"; B=$QB/app; O=output/q
 "$CMAKE" --build $B > $QB/app.log 2>&1 || { grep -E "error|undefined" $QB/app.log | head -20; exit 1; }
 v=$(sed -n 's/.*RDS_VERSION "\(.*\)".*/\1/p' src/version.h); IFS=. read -r a b c <<< "$v"; test=${1:-}; [ "$test" = test ] && apk=$O/test.apk || apk=$O/retrodepth-adventures-$v-quest.apk
 rm -rf $P; mkdir -p $P/assets/engine-data $P/lib/$QABI
-cp -r rooms $P/assets/rooms; cp third_party/scummvm/dists/engine-data/{kyra.dat,sky.cpt} $P/assets/engine-data/; cp third_party/scummvm/gui/themes/fonts/LiberationSans-Regular.ttf $P/assets/engine-data/menu.ttf
+cp -r rooms $P/assets/rooms; cp third_party/scummvm/dists/engine-data/{kyra.dat,sky.cpt,grim-patch.lab} $P/assets/engine-data/; cp third_party/scummvm/gui/themes/fonts/LiberationSans-Regular.ttf $P/assets/engine-data/menu.ttf
 cp docs/ROMS_README.txt "$P/assets/PUT GAMES HERE.txt"
 mkdir $P/assets/licenses; cp LICENSE $P/assets/licenses/LICENSE.txt; cp third_party/scummvm/COPYRIGHT $P/assets/licenses/ScummVM-authors.txt; cp build/quest/src/oxr/META-INF/LICENSE $P/assets/licenses/OpenXR-loader.txt
 for l in ogg:COPYING vorbis:COPYING flac:COPYING.Xiph png:LICENSE mad:COPYRIGHT; do cp build/quest/src/${l%%:*}/${l##*:} $P/assets/licenses/${l%%:*}.txt; done; cp -r docs/licenses/* third_party/scummvm/LICENSES/* $P/assets/licenses/

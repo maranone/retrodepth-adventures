@@ -15,6 +15,7 @@
 *.crdownload
 /dist/
 /saves/
+/my-rooms/
 /roms/
 *.la[0-9]
 *.LA[0-9]

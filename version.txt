@@ -1,4 +1,4 @@
-version 1.5.0
+version 1.6.0
 game tentacle Day of the Tentacle
 game monkey Monkey Island 1
 game monkey2 Monkey Island 2
@@ -19,3 +19,4 @@ game kyra1 Kyrandia
 game gk1 Gabriel Knight
 game sky Beneath a Steel Sky
 game bladerunner Blade Runner
+game grim Grim Fandango

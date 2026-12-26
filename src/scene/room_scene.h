@@ -16,11 +16,17 @@ namespace rds {
 
 struct Vtx { float x, y, z, u, v, shade; };   // u, v in texels of the mesh's texture
 
+// One changed depth: a layer of the room file by its name (the n-th of that name), a cut-out of the game's own mask n by a pixel of it, or the walls.
+struct DepthMove { enum Kind { Layer, Mask, Wall } kind = Layer; std::string name; int n = 0, x = 0, y = 0; float t = 1; };
+unsigned depthRevision();                      // see adjust.h; grows with every change
+std::vector<DepthMove> depthMoves(const std::string &game, int room, const std::string &roomDir);
+
 struct Mesh {
     enum Kind { Background, Prop, Actor, Sky } kind = Background;
     int id = 0;                                // props: the game's z-plane, 0 for hand-made layers
     std::vector<std::uint8_t> mask;            // props: room-sized, 1 = belongs to it
     float t = 1;                               // props and actors: their depth
+    int layer = -1; float want = 0;            // props: which layer of the room file; the depth asked for, before the wall or floor behind it stopped it
     float bulge = 0;                           // how far (in t) the rounded front comes out of it, at most
     std::vector<std::array<float, 6>> box;     // bounds of every kBlock vertices, to find a hit quickly
     static constexpr std::size_t kBlock = 192;
@@ -28,6 +34,8 @@ struct Mesh {
     int texW = 0, texH = 0;
     std::vector<std::uint8_t> tex;             // palette indices
     std::vector<std::uint16_t> rich;           // or true colours, 5:6:5 (Blade Runner)
+    std::shared_ptr<const std::vector<std::uint16_t>> skin;      // the same, kept by the graphics chip as long as it is the same object
+    std::vector<std::uint32_t> tint;           // a model of the game (Grim Fandango): the light on every corner; its picture has holes and is evened out
     std::vector<std::pair<int, int>> under;    // props: pixels where it goes on behind nearer ones, and the pixels of its own shown there
 };
 
@@ -82,7 +90,7 @@ struct RoomScene {
     std::vector<std::uint8_t> title;           // 1 = lettering in the current picture
     std::vector<std::uint8_t> sky;             // 1 = pixel belongs to the far backdrop
     Perspective p;
-    RoomFile file;
+    RoomFile file; float wallAs = 0; std::vector<DepthMove> moves; unsigned moved = 0;      // wallAs: as in the file; moves: changed depths, up to which revision
     std::vector<std::uint8_t> hole;            // background pixels hidden by props
     std::vector<std::uint8_t> bare;            // background pixels behind a thing the game draws over the empty room: that room shows there
     std::vector<int> shown;                    // state of the objects that are layers of their own
@@ -107,7 +115,7 @@ bool mouth(const RoomScene &scene, const RoomSnapshot &s, int actor, float pos[3
 // Loudness of a voice at a place, 1 at the home eye.
 float loudness(const Perspective &p, const float mouth[3], const float ear[3]);
 // First surface hit by a ray. False if it misses the room.
-bool pick(const RoomScene &s, const float origin[3], const float dir[3], float &col, float &row, float *dist = nullptr);
+bool pick(const RoomScene &s, const float origin[3], const float dir[3], float &col, float &row, float *dist = nullptr, const Mesh **which = nullptr);
 
 // A border around one thing, one pixel wide, in the pixels of the pictures the meshes wear: it lies on their surfaces.
 struct Glow {

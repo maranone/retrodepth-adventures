@@ -4,7 +4,7 @@
 
 Classic point-and-click adventures **inside** their rooms: lean, look around and walk about, in a VR headset or on a normal screen.
 For Windows, and now also directly on a **Meta Quest** without a PC.
-The pictures are the original ones. The rooms were given depth by hand; Blade Runner brings its own.
+The pictures are the original ones. The rooms were given depth by hand; Blade Runner and Grim Fandango bring their own.
 
 ## Games that are ready
 
@@ -29,6 +29,7 @@ The pictures are the original ones. The rooms were given depth by hand; Blade Ru
 | Gabriel Knight: Sins of the Fathers | DOS, CD or floppy | **1.2** |
 | Beneath a Steel Sky (a [free game](https://www.scummvm.org/games/)) | DOS, CD or floppy | **1.2** |
 | Blade Runner | Windows, the original of 1997 | **1.4** |
+| Grim Fandango | Windows, the original of 1998, with its [official update](https://downloads.scummvm.org/frs/extras/patches/gfupd101.exe) | **1.6** |
 
 **New in 1.5, in VR:** hold the right stick pressed for the new quick menu. *Tabletop* turns the room into a small model in front of you, *Your own room* shows
 your real room around it (passthrough), and you can touch things with the controller, grab and turn the room, or play with bare hands.
@@ -60,12 +61,24 @@ GOG copies should work if they contain the original game files. Not every GOG re
 
 The new editions do not work directly, because their files are packed differently: Day of the Tentacle Remastered, Full Throttle Remastered,
 and the Special Editions of Monkey Island 1 and 2. Those games need their original versions. Blade Runner's Enhanced Edition does not work either,
-but GOG delivers the original game with it: use the folder with `STARTUP.MIX`.
+but GOG delivers the original game with it: use the folder with `STARTUP.MIX`. Grim Fandango Remastered does not work: it needs the original of 1998.
 
 **Smooth or original pictures:** outlines are drawn as curves and colours flow into each other, without AI, from your own game files. Text and the
 games' own menus stay as they are. If you prefer the pixels everywhere: the button *Pictures* in the menu, F2, or hold the left stick pressed. It is remembered.
 
 All controls are in [CONTROLS.pdf](docs/CONTROLS.pdf). Any language works.
+
+### Something stands at the wrong depth? Move it
+
+- **In VR:** hold the right stick pressed, choose *Adjust depth*. Point at a thing (it gets a green line), hold the trigger, and move your hand towards you or away, or use B / A. Let go: saved. The grip undoes a step. *Adjust depth* again finishes.
+- **On the desktop:** F3, point at a thing, turn the mouse wheel. Backspace undoes a step, Del puts the thing back as it was, F3 finishes.
+
+Only things that are cut out of the picture can move; what is painted into the background cannot. Blade Runner and Grim Fandango bring their own depth.
+Your changes are small text files in the folder `my-rooms` beside `roms`. A newer version never touches them.
+
+**Share them, so that everyone gets the better version:** F4 while adjusting on the desktop, or *Share my depths* in the VR quick menu. Both write one text file into `my-rooms/share`.
+On the desktop your browser also opens our [Issues](https://github.com/maranone/retrodepth-adventures/issues) page with the text filled in; nothing is sent until you press the button there
+(a free GitHub account is needed). From VR, post the file there later. Good ones become part of the next version. The files only hold names of things and numbers.
 
 **Newer versions:** at the start the program reads one small file from this page and says so in the menu when a newer version is out and
 which games it adds. It downloads nothing else and sends nothing about you or your games. To switch it off, put an empty file called

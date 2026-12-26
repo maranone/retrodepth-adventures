@@ -34,6 +34,7 @@
 #include "capture_kyra.h"
 #include "capture_sky.h"
 #include "capture_blade.h"
+#include "capture_grim.h"
 #include "voice.h"
 #include "name.h"
 
@@ -147,7 +148,7 @@ public:
     void initSize(uint w, uint h, const Graphics::PixelFormat *) override {
         scr.free(); scr.create(w, h, rich() ? Graphics::PixelFormat(2, 5, 6, 5, 0, 11, 5, 0, 0) : Graphics::PixelFormat::createFormatCLUT8()); ++change;
     }
-    static bool rich() { return ConfMan.get("engineid") == "bladerunner"; }      // the one game with true colours
+    static bool rich() { const auto e = ConfMan.get("engineid"); return e == "bladerunner" || e == "grim"; }      // the games with true colours
     int getScreenChangeID() const override { return change; }
     void beginGFXTransaction() override {}
     OSystem::TransactionError endGFXTransaction() override { return OSystem::kTransactionSuccess; }
@@ -255,6 +256,7 @@ public:
         ConfMan.set("original_gui", "false", Common::ConfigManager::kSessionDomain);
         ConfMan.set("enable_high_resolution_graphics", "false", Common::ConfigManager::kSessionDomain);      // Sierra: only doubles every dot
         ConfMan.set("autosave_period", "60", Common::ConfigManager::kSessionDomain);      // "Continue" in the menu
+        ConfMan.set("check_gamedata", "false", Common::ConfigManager::kSessionDomain); ConfMan.set("renderer", "software", Common::ConfigManager::kSessionDomain); ConfMan.set("dirtyrects", "false", Common::ConfigManager::kSessionDomain);      // Grim Fandango: we take the pictures of its software renderer
         BaseBackend::initBackend();
         if (!g.opt.fast) ticker = std::thread([this] { tick(); });
     }
@@ -402,6 +404,24 @@ void onBlade(BladeEvent what) {
     g.room = std::move(s);
 }
 
+// LucasArts' Grim Fandango.
+void onGrim(GrimEvent what) {
+    g.ran = true; if (g.vars.exchange(false)) grimVars(); if (int a = g.act; a && grimChooseAct(a)) g.act.compare_exchange_strong(a, 0);
+    if (what == GrimEvent::Same) return;
+    g.video = what == GrimEvent::Film ? ScummHost::Movie : what == GrimEvent::Page ? ScummHost::Page : 0;
+    if (what != GrimEvent::Frame) { std::lock_guard<std::mutex> l(g.m); g.room = nullptr; return; }
+    if (const int k = g.save; k >= 0 && grimCanSave()) { g.save = -1; if (g_engine) g_engine->saveGameState(k, "rds"); }
+    if (g.jump && grimCanSave()) { grimJump(g.jump.exchange(0)); return; }
+    {   // no saving by itself: "Continue" in the menu needs it
+        static auto when = std::chrono::steady_clock::now(); static bool fresh = true; const auto now = std::chrono::steady_clock::now(); if (g.frame < 5) { when = now; fresh = true; }
+        if (!g.opt.fast && now - when > std::chrono::seconds(fresh ? 20 : 90) && grimCanSave()) { fresh = false; when = now; g_engine->saveGameState(0, "RetroDepth"); }
+    }
+    auto s = grimTake(); if (!s) return; s->frame = ++g.frame;
+    std::lock_guard<std::mutex> l(g.m);
+    if (s->inputOn && !s->page && g.screen && !g.screen->overlay) g.card = g.screen;
+    g.room = std::move(s);
+}
+
 void push(const Common::Event &e) { std::lock_guard<std::mutex> l(g.m); g.events.push_back(e); }
 
 } // namespace
@@ -457,10 +477,10 @@ static int runGame() {
     Scumm::g_rdsBlastHook = [](Scumm::ScummEngine *e, const Scumm::BompDrawData &d, int id) { captureBlast(*e, d, id); };
     Scumm::g_rdsStageHook = [](Scumm::ScummEngine *e, int part) { captureStage(*e, part); };
     Scumm::g_rdsVideoHook = [](bool fight) { g.ran = true; g.video = fight ? 2 : 1; std::lock_guard<std::mutex> l(g.m); g.room = nullptr; };      // a video is a flat picture
-    sciStart(onSci); gobStart(onGob); kyraStart(onKyra); skyStart(onSky); bladeStart(onBlade);
+    sciStart(onSci); gobStart(onGob); kyraStart(onKyra); skyStart(onSky); bladeStart(onBlade); grimStart(onGrim);
     const int code = scummvm_main((int)a.size(), v.data());
     Scumm::g_rdsFrameHook = nullptr; Scumm::g_rdsActorHook = nullptr; Scumm::g_rdsBlastHook = nullptr; Scumm::g_rdsStageHook = nullptr; Scumm::g_rdsVideoHook = nullptr;
-    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr); skyStart(nullptr); bladeStart(nullptr);
+    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr); skyStart(nullptr); bladeStart(nullptr); grimStart(nullptr);
     sys->stop();
     g_system->destroy(); g_system = nullptr;
     return code;
@@ -544,6 +564,7 @@ void ScummHost::key(Key k, char letter) {
         if (k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; } if (k != Key::Escape && k != Key::Period && k != Key::Return) return;
         g.blade = k == Key::Escape ? g.video == ScummHost::Movie ? 1 : 0 : 2; return;
     }
+    if (grimRuns() && k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; }
     if (auto s = room(); (s && (s->where || s->game.rfind("gob", 0) == 0)) || g.sierra || kyraMenu()) { if (k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; } if (k == Key::Period) k = Key::Escape; }     // Sierra: Escape puts a message away
     e.kbd = Common::KeyState(t[(int)k].c, t[(int)k].a);
     e.type = Common::EVENT_KEYDOWN; push(e); e.type = Common::EVENT_KEYUP; push(e);

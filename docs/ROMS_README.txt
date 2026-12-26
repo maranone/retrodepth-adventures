@@ -20,11 +20,13 @@ Put each game's folder in here, unpacked (not as a zip), for example:
   roms\Gabriel Knight\RESOURCE.MAP, RESOURCE.000, RESOURCE.AUD or AUD folder (voices), and everything else in its folder
   roms\Beneath a Steel Sky\SKY.DSK, SKY.DNR (also the free version from scummvm.org or GOG)
   roms\Blade Runner\STARTUP.MIX, COREANIM.DAT, HDFRAMES.DAT (or CDFRAMES1.DAT ... CDFRAMES4.DAT), all other .MIX and .TLK files (the original of 1997)
+  roms\Grim Fandango\DATA000.LAB ... DATA004.LAB, VOX0000.LAB ... VOX0004.LAB, MOVIE00.LAB ..., YEAR0MUS.LAB ... YEAR4MUS.LAB, GRIM.TAB, CREDITS.LAB, IMUSE.PSL from both CDs, and
+                      gfupd101.exe, the official update, not unpacked: https://downloads.scummvm.org/frs/extras/patches/gfupd101.exe
 
 Games from GOG: install the game, then copy its whole folder into here (GOG Galaxy: right-click the game, Manage installation, Show folder).
 Subfolders are searched too. The new editions do not work directly: Day of the Tentacle Remastered, Full Throttle Remastered, and the
 Special Editions of Monkey Island 1 and 2. Those games need their original versions. The same goes for Blade Runner's Enhanced Edition,
-but GOG delivers the original with it: use the folder with STARTUP.MIX.
+but GOG delivers the original with it: use the folder with STARTUP.MIX. Grim Fandango Remastered does not work.
 
 Any language works. Several versions of a game can sit side by side.
 Voices and music may be in the original format, FLAC, OGG or MP3.

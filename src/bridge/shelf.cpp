@@ -36,7 +36,7 @@ const Known kKnown[] = {{"tentacle", "Day of the Tentacle"}, {"monkey", "Monkey 
     {"monkey2", "Monkey Island 2"}, {"atlantis", "Fate of Atlantis"}, {"samnmax", "Sam & Max"}, {"ft", "Full Throttle", ".la0", ".la1"}, {"dig", "The Dig", ".la0", ".la1"},
     {"comi", "Curse of Monkey Island", ".la0", ".la2"}};
 // Older games with depth: their files are called the same in all of them.
-const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}, {"bladerunner", ""}};      // the games of version.txt this version knows
+const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}, {"bladerunner", ""}, {"grim", ""}};      // the games of version.txt this version knows
 // Sierra's games all have files of the same names: the version is told by the size of the index, some languages by that of the messages.
 struct Sierra { int map; const char *title, *language; int msg = 0; };
 // Coktel Vision's: told by the size of their only common file. Those with several languages: see speaks().
@@ -92,12 +92,12 @@ std::string language(const std::map<std::string, fs::path> &files) {
     if (r.empty()) { std::string k; k.reserve(d.size() * 2); for (char c : d) { k += (char)(c & 127); if (c & 128) k += ' '; } r = wording(k, 4); } return r;      // SCUMM 2: a space is the top bit of the letter before it
 }
 
-// Newest saved position: <name>.sNN, Sierra's: <name>.NNN
+// Newest saved position: <name>.sNN, Sierra's: <name>.NNN, Grim Fandango's: grimNN.gsv
 int newest(const fs::path &dir) {
     int slot = -1; fs::file_time_type when{}; std::error_code e;
     for (auto &f : fs::directory_iterator(dir, e)) {
-        const std::string x = lower(utf8(f.path().extension())); int n = 0;
-        if (x.size() != 4 || (std::sscanf(x.c_str(), ".s%2d", &n) != 1 && !(x[1] >= '0' && x[1] <= '9' && std::sscanf(x.c_str(), ".%3d", &n) == 1))) continue;
+        const std::string x = lower(utf8(f.path().extension())); int n = 0; const bool grim = x == ".gsv" && std::sscanf(lower(utf8(f.path().filename())).c_str(), "grim%2d.gsv", &n) == 1;
+        if (!grim) if (x.size() != 4 || (std::sscanf(x.c_str(), ".s%2d", &n) != 1 && !(x[1] >= '0' && x[1] <= '9' && std::sscanf(x.c_str(), ".%3d", &n) == 1))) continue;
         const auto t = f.last_write_time(e); if (slot < 0 || t > when) { slot = n; when = t; }
     }
     return slot;
@@ -185,6 +185,11 @@ void Shelf::scan() {
             if (!files.count("hdframes.dat") && !files.count("cdframes.dat") && !files.count("cdframes1.dat")) g.note += g.note.empty() ? "Files of the CDs are missing" : ", files of the CDs are missing"; games.push_back(std::move(g)); found = true;
         }
         if (!found && files.count("bladerunner.kpf")) { ShelfGame g; g.kind = ShelfGame::No; g.title = "Blade Runner"; g.dir = utf8(dir); g.note = "Enhanced Edition: use the original that comes with it"; games.push_back(std::move(g)); found = true; }
+        // Grim Fandango, the original of 1998: the language is in the size of its credits. The remaster packs its files differently.
+        if (!found && files.count("data000.lab") && files.count("data001.lab") && files.count("vox0000.lab")) {
+            ShelfGame g; g.title = "Grim Fandango"; place(g, dir, "grim"); const auto size = files.count("credits.lab") ? fs::file_size(files["credits.lab"], e) : 0; g.note = files.count("local.lab") ? "Translated" : size ? "English" : ""; int gone = 0; for (const char *n : {"data002.lab", "data003.lab", "data004.lab", "movie01.lab", "movie02.lab", "movie03.lab", "movie04.lab", "vox0001.lab", "vox0002.lab", "vox0003.lab", "vox0004.lab", "year1mus.lab", "year2mus.lab", "year3mus.lab", "year4mus.lab"}) gone += !files.count(n);
+            if (gone) g.note = std::to_string(gone) + " files of the CDs are missing"; games.push_back(std::move(g)); found = true;
+        }
         if (!found && files.count("intro.stk")) {
             const auto size = (int)fs::file_size(files["intro.stk"], e); const Gob *is = nullptr; for (auto &k : kGob) if (k.size == size) { is = &k; break; }
             ShelfGame g; place(g, dir, "gob"); if (is) {
@@ -294,7 +299,7 @@ void Shelf::draw(ScreenFrame &f, int letters) const {
     c.take(f);
 }
 
-static void quickBox(int i, int &x, int &y, int &w, int &h) { w = 584; h = 196; x = 40 + i % 2 * (w + 32); y = 40 + i / 2 * (h + 28); }
+static void quickBox(int i, int &x, int &y, int &w, int &h) { w = 584; h = 160; x = 40 + i % 2 * (w + 32); y = 30 + i / 2 * (h + 24); }
 int QuickMenu::hit(float px, float py, int n) { for (int i = 0; i < n; ++i) { int x, y, w, h; quickBox(i, x, y, w, h); if (px >= x && px < x + w && py >= y && py < y + h) return i; } return -1; }
 void QuickMenu::draw(ScreenFrame &f, const std::vector<std::string> &labels, int hot) {
     Canvas c; c.back();
@@ -302,9 +307,13 @@ void QuickMenu::draw(ScreenFrame &f, const std::vector<std::string> &labels, int
         int x, y, w, h; quickBox(i, x, y, w, h); std::string t = labels[i]; const bool off = t[0] == '-', set = t[0] == '*', on = i == hot && !off; if (off || set) t.erase(0, 1);
         if (set) c.box(x - 6, y - 6, w + 12, h + 12, RGB(60, 190, 110)); c.box(x, y, w, h, off ? RGB(24, 26, 40) : on ? kGold : RGB(58, 62, 100));
         std::string sub; if (const auto k = t.find('|'); k != std::string::npos) { sub = t.substr(k + 1); t.resize(k); }
-        c.text(t, x + 10, y + (sub.empty() ? 66 : 42), w - 20, 70, 48, off ? RGB(96, 100, 124) : on ? RGB(20, 20, 30) : kWhite, DT_CENTER, true); if (!sub.empty()) c.text(sub, x + 10, y + 112, w - 20, 50, 32, off ? RGB(80, 84, 106) : on ? RGB(40, 40, 50) : kGrey, DT_CENTER);
+        c.text(t, x + 10, y + (sub.empty() ? 48 : 26), w - 20, 70, 48, off ? RGB(96, 100, 124) : on ? RGB(20, 20, 30) : kWhite, DT_CENTER, true); if (!sub.empty()) c.text(sub, x + 10, y + 92, w - 20, 50, 32, off ? RGB(80, 84, 106) : on ? RGB(40, 40, 50) : kGrey, DT_CENTER);
     }
     c.take(f);
+}
+
+void QuickMenu::hint(ScreenFrame &f, const std::string &big, const std::string &small) {
+    Canvas c; c.back(); c.text(big, 20, 14, 1240, 76, 52, kWhite, DT_CENTER, true); c.text(small, 20, 96, 1240, 60, 36, kGold, DT_CENTER); c.take(f); f.h = 170; f.rgba.resize((std::size_t)f.w * f.h);
 }
 
 #ifndef _WIN32
