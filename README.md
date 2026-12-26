@@ -34,7 +34,7 @@ The pictures are the original ones. Every room was given depth by hand.
 
 ## Play
 
-1. Download the zip from [Releases](https://github.com/maranone/retrodepth-adventures/releases/latest) and unpack it. Windows 10 or 11, 64 bit.
+1. Download the zip from [Releases](https://github.com/maranone/retrodepth-adventures/releases/latest) and unpack it ([what is new](CHANGELOG.md)). Windows 10 or 11, 64 bit.
 2. Put each game's folder into `roms` (unpacked, not as a zip).
 3. Start `retrodepth-vr.exe` (connect the headset first: Virtual Desktop, Meta Link or SteamVR) or `retrodepth-desktop.exe`.
 
