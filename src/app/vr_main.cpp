@@ -1001,7 +1001,14 @@ static int menutest(Vr &a, const std::string &out) {
         if (up && i == 0) {                                                                                      // play until there is something to continue
             wait([&] { if (a.cur && a.cur->snap->skippable) { a.host.key(Key::Escape); run(30); } return a.cur && a.cur->snap->inputOn && !a.actions().empty(); }, 25000); a.host.save(1); run(120);
         } else run(200);
-        snap("_game" + std::to_string(i)); const int now = a.cur ? a.cur->snap->room : -1; a.host.leaveGame(); const bool back = wait([&] { return a.host.inMenu() && a.scr->w == 1280 && !a.cur; }, 8000); bad += !up || !back;
+        snap("_game" + std::to_string(i)); const int now = a.cur ? a.cur->snap->room : -1; bool own = false;
+        if (const char *b = std::getenv("RDS_MENU_LAUNCHER")) {      // "x,y" in hundredths: the player's way, "Return to Launcher" in ScummVM's menu
+            int bx = 50, by = 50; std::sscanf(b, "%d,%d", &bx, &by); a.host.key(Key::F5); own = wait([&] { return a.scr && a.scr->overlay; }, 5000); run(20); snap("_own" + std::to_string(i));
+            if (own) { a.host.mouseMove(a.scr->w * bx / 100, a.scr->h * by / 100); run(10); a.host.mouseButton(false, true); run(6); a.host.mouseButton(false, false); }
+            std::printf("VR games menu: ScummVM's menu %s\n", own ? "open" : "NOT open"); bad += !own;
+        }
+        if (!own) a.host.leaveGame();
+        const bool back = wait([&] { return a.host.inMenu() && a.scr->w == 1280 && !a.cur; }, 8000); bad += !up || !back;
         std::printf("VR games menu: card %d%s -> %s, room %d then %d, back in the menu: %s\n", again ? 0 : i, again ? " (continue)" : "", id.c_str(), room, now, back ? "yes" : "NO");
     }
     snap("_after"); press(1280 - 130, 960 - 54); const bool end = wait([&] { return !a.host.running(); }, 5000) || !a.host.running(); std::printf("VR games menu: Quit closes the program: %s\n", end ? "yes" : "NO");

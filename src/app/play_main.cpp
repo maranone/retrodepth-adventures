@@ -260,7 +260,14 @@ static int menutest(App &a, SDL_Window *win, const std::string &out) {
         const bool good = a.in3d() && x1 > 40 && y1 > 40 && w1 < -.3f && p1 > .3f && z1 < -40 && h0 && h1 && std::abs(gx0 - gx1) < 2 && std::abs(gy0 - gy1) < 2;
         std::printf("PLAY moving: right %.0f, up %.0f, turned right %.0f and up %.0f degrees, forward %.0f; same thing under the pointer while going back: %d,%d / %d,%d: %s\n", x1, y1, -w1 * 57.3f, p1 * 57.3f, -z1, gx0, gy0, gx1, gy1, good ? "ok" : "WRONG");
     }
-    a.host.leaveGame(); const bool back = wait([&] { return a.host.inMenu() && a.scr->w == 1280; }, 8000); shot("_menu.png"); press(1150, 906); const bool end = wait([&] { return !a.host.running(); }, 5000);
+    bool own = false;
+    if (const char *k = std::getenv("RDS_MENU_LAUNCHER")) {      // as in VR: "Return to Launcher" in ScummVM's own menu
+        int bx = 50, by = 50; std::sscanf(k, "%d,%d", &bx, &by); a.host.key(Key::F5); own = wait([&] { return a.scr && a.scr->overlay; }, 5000); wait([] { return false; }, 500);
+        if (own) { a.host.mouseMove(a.scr->w * bx / 100, a.scr->h * by / 100); SDL_Delay(200); a.host.mouseButton(false, true); SDL_Delay(100); a.host.mouseButton(false, false); }
+        std::printf("PLAY games menu: ScummVM's menu %s\n", own ? "open" : "NOT open");
+    }
+    if (!own) a.host.leaveGame();
+    const bool back = wait([&] { return a.host.inMenu() && a.scr->w == 1280; }, 8000); shot("_menu.png"); press(1150, 906); const bool end = wait([&] { return !a.host.running(); }, 5000);
     std::printf("PLAY games menu: pointer %d, started %d, back %d, quit %d: %s\n", hit, up, back, end, hit && up && back && end ? "ok" : "WRONG"); return hit && up && back && end ? 0 : 3;
 }
 

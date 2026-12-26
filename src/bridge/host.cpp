@@ -249,11 +249,13 @@ public:
         BaseBackend::initBackend();
         if (!g.opt.fast) ticker = std::thread([this] { tick(); });
     }
+    bool toldQuit = false;
     bool pollEvent(Common::Event &e) override {
         if (!g.opt.fast) { const uint32 now = getMillis(); static_cast<Mixer *>(_mixerManager)->pump(now - lastPump); lastPump = now; }
         if (g.quit.exchange(false)) { e.type = Common::EVENT_QUIT; return true; }
         // "Return to launcher", or a game that failed to start: ScummVM opens its launcher, which we do not use.
-        if (!g_engine && (g.ran || !ConfMan.getActiveDomain())) { e.type = Common::EVENT_QUIT; return true; }
+        // Said once, then silence while it is quitting: ScummVM asks until there is nothing more, so "quit" every time would never end.
+        if (!g_engine && (g.ran || !ConfMan.getActiveDomain())) { toldQuit = !toldQuit && !getEventManager()->shouldQuit(); e.type = Common::EVENT_QUIT; return toldQuit; }
         std::lock_guard<std::mutex> l(g.m);
         if (!g.later.empty() && getMillis(true) >= g.later.front().first) { e = g.later.front().second; g.later.pop_front(); return true; }
         if (g.events.empty()) return false;
