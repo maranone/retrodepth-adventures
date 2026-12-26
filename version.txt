@@ -1,4 +1,4 @@
-version 1.3.0
+version 1.4.0
 game tentacle Day of the Tentacle
 game monkey Monkey Island 1
 game monkey2 Monkey Island 2
@@ -18,3 +18,4 @@ game gob2 Gobliins 2
 game kyra1 Kyrandia
 game gk1 Gabriel Knight
 game sky Beneath a Steel Sky
+game bladerunner Blade Runner

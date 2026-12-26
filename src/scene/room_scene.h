@@ -27,6 +27,7 @@ struct Mesh {
     std::vector<Vtx> v;                        // triangles
     int texW = 0, texH = 0;
     std::vector<std::uint8_t> tex;             // palette indices
+    std::vector<std::uint16_t> rich;           // or true colours, 5:6:5 (Blade Runner)
     std::vector<std::pair<int, int>> under;    // props: pixels where it goes on behind nearer ones, and the pixels of its own shown there
 };
 
@@ -72,6 +73,7 @@ struct RoomFile {
 RoomFile loadRoomFile(const std::string &path);
 
 struct RoomScene {
+    bool deep = false; std::uint64_t shape = 0; float tilt = 0; std::shared_ptr<struct DeepWork> work; std::shared_ptr<const std::vector<Mesh>> solid;      // Blade Runner: see deep_scene.cpp; tilt: how far the picture looks down; solid: the shapes, shared, for they are big: `fixed` only has their pictures
     int room = 0, w = 0, h = 0; bool curved = false;      // curved: built with smooth outlines
     bool surround = false;                     // wanted: bend the room around the viewer (set before updateScene)
     bool flat = true;                          // no usable floor: shown as a picture

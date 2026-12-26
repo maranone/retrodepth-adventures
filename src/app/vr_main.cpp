@@ -319,7 +319,7 @@ struct Vr {
     bool onBadge() const { return badge && room() && cur->snap->page == RoomSnapshot::Badge; }
     bool fighting() const { return room() && cur->snap->fight; } char flown = 0, lastKey = 0; int blows = 0;
     bool loom() const { return room() && cur->snap->game == "loom"; }                          // no verbs: one pull takes a look at a thing, two (or the grip) use it; the distaff lies on the panel
-    void openBox() { if (cur->snap->where) { host.act(ActBox); return; } steps = {{Step::Move, 20, 188}, {Step::Click, 0, 0}}; }
+    void openBox() { if (cur->snap->where || cur->snap->deep) { host.act(ActBox); return; } steps = {{Step::Move, 20, 188}, {Step::Click, 0, 0}}; }
     void closeWheel() {
         if (wheel.pick >= 0 && pointerGame()) {
             const int want = wheel.v[wheel.pick].id, was = cur->snap->act; if (want == ActBox) openBox(); else if (opens(want)) host.act(want);
@@ -367,7 +367,9 @@ struct Vr {
     float pitch = 0; V3 hinge{1, 0, 0}, shift{}, pivot, axis{1, 0, 0}; bool levelled = false;   // pivot: the head in the world; axis: its left-right direction, level, in tracked space
     V3 tilt(V3 d, float a) const { return a == 0 ? d : d * std::cos(a) + cross(hinge, d) * std::sin(a) + hinge * (dot(hinge, d) * (1 - std::cos(a))); }
     V3 tilted(V3 p) const { return shift + tilt(p, pitch); }
-    void level() { pitch = 0; shift = {}; }
+    // Blade Runner's cameras look down: its floors are made level, up to an angle that is still comfortable to look at.
+    static constexpr float kLean = .22f;
+    void level() { pitch = 0; shift = {}; if (cur && cur->scene.deep) { hinge = turn(front, V3{1, 0, 0}); pitch = std::clamp(cur->scene.tilt, -kLean, kLean); shift = home - tilt(home, pitch); } }
     void tiltBy(float a) {                                // around the head, which stays where it is
         if (levelled) return;                              // it stops when level, until the stick is let go
         const V3 h = tilt(pivot - shift, -pitch); const float was = pitch;
@@ -380,7 +382,7 @@ struct Vr {
     // The panel (verbs) and the plain screen (ScummVM's menus): corners relative to the player.
     void panel(V3 c[4]) const {
         // Just below the room's lower edge, so that it never covers the floor.
-        const Perspective &p = cur->scene.p; const float edge = std::atan((cur->snap->h - p.horizon) / p.dist) + .10f;
+        const Perspective &p = cur->scene.p; const float edge = std::atan((cur->snap->h - p.horizon) / p.dist) + .10f + (cur->scene.deep ? std::clamp(pitch, -kLean, kLean) : 0);
         const float hw = .46f, h = 2 * hw * (1 - split()) * vh() / vw(), a = std::clamp(edge + .15f, .3f, 1.f), z = -.85f;
         const V3 top{0, z * std::tan(edge), z}, dn{0, -std::cos(a) * h, std::sin(a) * h}, s{hw, 0, 0};
         c[0] = top - s; c[1] = top + s; c[2] = top + dn - s; c[3] = top + dn + s;
@@ -406,7 +408,7 @@ struct Vr {
     static void plain(V3 c[4]) { c[0] = {-1.2f, .9f, -2.2f}; c[1] = {1.2f, .9f, -2.2f}; c[2] = {-1.2f, -.9f, -2.2f}; c[3] = {1.2f, -.9f, -2.2f}; }
 
     // Films (Full Throttle has many) on a bigger screen, a little farther away.
-    void flatScreen(V3 c[4]) const { plain(c); if (host.video()) for (int i = 0; i < 4; ++i) c[i] = {c[i].x * 1.8f, c[i].y * 1.8f, -2.7f}; }
+    void flatScreen(V3 c[4]) const { plain(c); if (host.video() && host.video() != ScummHost::Page) for (int i = 0; i < 4; ++i) c[i] = {c[i].x * 1.8f, c[i].y * 1.8f, -2.7f}; }
 
     // Nothing on the panel (a scene, a page of its own): it is not there, and does not stand in the way of the pointer.
     std::vector<float> gpu; bool blank = false; Uint32 leftSince = 0;
@@ -420,9 +422,9 @@ struct Vr {
         auto b = build.latest(); if (b == cur) return;
         cur = b; if (!cur) return;
         const RoomScene &s = cur->scene;
-        if (upRoom != s.room || upGeo != s.geometry) r.setFixed(s.fixed); else if (upTex != s.texture) r.setFixedTextures(s.fixed);
+        if (upRoom != s.room || upGeo != s.geometry) r.setRoom(s, true); else if (upTex != s.texture) r.setRoom(s, false);
         upRoom = s.room; upGeo = s.geometry; upTex = s.texture;
-        if (s.p.bend > 0 && (aroundAge++ % 20 == 0 || aroundRoom != s.geometry)) { r.setAround(s, cur->snap->picture, cur->snap->palette); aroundRoom = s.geometry; }
+        if ((s.p.bend > 0 || s.deep) && (aroundAge++ % 20 == 0 || aroundRoom != s.geometry)) { r.setAround(s, cur->snap->picture, cur->snap->palette); aroundRoom = s.geometry; }
         for (int i = 0; i < 3; ++i) if (cur->board[i] && cur->board[i] != upBoard[i]) { upBoard[i] = cur->board[i]; r.setBoard(i, *upBoard[i]); }
         r.setActors(s.actors); r.setText(s.text); r.setPalette(cur->snap->palette);
         if (const Glow g = outline(s, *cur->snap, cur->snap->onObject, cur->snap->onActor); !g.px.empty() || big < .1f) { r.setGlow(g); edged = std::count_if(g.px.begin(), g.px.end(), [](auto p) { return p != 0; }); }
@@ -473,7 +475,7 @@ struct Vr {
         const int way = (int)y - (int)x;
         if (sizing && way != sizing) {                   // let go
             if (held < kTap && sizing > 0) { if (scene) { host.key(Key::Escape); ++skips; sceneSince = videoSince = 0; scene = false; xr.buzz(0); } }
-            else if (held < kTap) { if (sizing < 0 && cur && !cur->snap->skippable && !cur->scene.text.empty()) { host.key(Key::Period); ++taps; } }
+            else if (held < kTap) { if (sizing < 0 && cur && !cur->snap->skippable && (!cur->scene.text.empty() || (cur->snap->deep && cur->snap->talker))) { host.key(Key::Period); ++taps; } }
             else saveSize();
             sizing = 0; stopped = false; return;
         }
@@ -568,11 +570,11 @@ struct Vr {
         measure();
         // Scenes that can be skipped: only a short tap of Y skips them; a pull of the trigger does nothing there.
         if (!cur || !scr || scr->overlay || !cur->snap->skippable) sceneSince = 0; else if (!sceneSince) sceneSince = std::max<Uint32>(SDL_GetTicks(), 1);
-        if (host.video() == ScummHost::Movie) { if (!videoSince) videoSince = std::max<Uint32>(SDL_GetTicks(), 1); } else videoSince = 0;
+        if (host.video() == ScummHost::Movie || host.video() == ScummHost::Page) { if (!videoSince) videoSince = std::max<Uint32>(SDL_GetTicks(), 1); } else videoSince = 0;
         scene = (sceneSince && SDL_GetTicks() - sceneSince > kScene) || (videoSince && SDL_GetTicks() - videoSince > kScene);
         for (int h = 0; h < 2; ++h) {
             const bool t = wasTrig[h] ? trig[h] > .35f : trig[h] > .55f, g = wasGrip[h] ? gr[h] > .35f : gr[h] > .6f;
-            if (scene && ((t && !wasTrig[h]) || (g && !wasGrip[h]))) { wasTrig[h] = t; wasGrip[h] = g; continue; }
+            if (scene && host.video() != ScummHost::Page && ((t && !wasTrig[h]) || (g && !wasGrip[h]))) { wasTrig[h] = t; wasGrip[h] = g; continue; }
             if (h == hand && fighting()) {                                 // The Last Crusade: digits instead of clicks
                 if (cur->snap->fight == RoomSnapshot::Fists) { if (hit.on && ((t && !wasTrig[h]) || (g && !wasGrip[h]))) if (const char k = fightKey(*cur->snap, hit.gx, hit.gy, !(t && !wasTrig[h]))) { host.key(Key::Letter, k); lastKey = k; ++blows; xr.buzz(h); } }
                 else { const char k = t ? hit.on ? fightKey(*cur->snap, hit.gx, hit.gy, false) : flown : flown ? '5' : 0; if (k && k != flown) { host.key(Key::Letter, k); lastKey = k; ++blows; } flown = t ? k : 0; }
@@ -626,7 +628,7 @@ struct Vr {
         else {
             const Perspective &p = cur->scene.p; const float k = px(), cy = std::cos(yaw), sy = std::sin(yaw); const V3 o = world(V3{-p.eyeX, p.horizon, -p.dist} * k);
             const Mat4 m = mul(vp, {cy * k, 0, -sy * k, 0, 0, k, 0, 0, sy * k, 0, cy * k, 0, o.x, o.y, o.z, 1});
-            if (p.bend > 0) { const V3 l = local(e) * (1 / k); const float cam[3] = {l.x + p.eyeX, l.y - p.horizon, l.z + p.dist}; r.drawAround(m, cam); }
+            if (p.bend > 0 || cur->scene.deep) { const V3 l = local(e) * (1 / k); const float cam[3] = {l.x + p.eyeX, l.y - p.horizon, l.z + p.dist}; r.drawAround(m, cam); }
             if (brought && !cur->scene.text.empty()) { const Mat4 tm = textMatrix(vp); r.draw(m, &tm); } else r.draw(m);
             if (pointerGame()) boards(vp); else if (split() < .99f && !blank) { panel(c); quad(c, split(), 1); }
         }
@@ -791,6 +793,34 @@ static int selftest(Vr &a, const std::string &out, int room) {
     aimAt({0, -.2f, -2}); a.metres = Vr::kNormal; a.lifeSize = false;     // not what an earlier test left behind
     std::setvbuf(stdout, nullptr, _IONBF, 0);              // a test cut short still shows how far it came
     const Uint32 t0 = SDL_GetTicks(); int ready = 0; bool jumped = !room;
+    if (std::getenv("RDS_BLADE")) {                        // Blade Runner
+        auto aim = [&](V3 w) { aimAt(a.tilt(w - a.shift, -a.pitch)); };      // the floor is made level: from the world to the real hand
+        auto until = [&](auto f, int ms) { const Uint32 t = SDL_GetTicks(); while (a.host.running() && SDL_GetTicks() - t < (Uint32)ms) { run(2); if (f()) return true; } return false; }; auto pull = [&](const char *w) { env(w, 1); run(6); env(w, 0); run(6); };
+        auto tapped = [&](const char *b) { _putenv_s("XRMOCK_BUTTONS", b); run(5); _putenv_s("XRMOCK_BUTTONS", "0"); run(5); };
+        auto calm = [&] { return a.room() && a.cur->snap->inputOn && !a.cur->snap->page; }; int skipped = 0, bad = 0; auto say = [&](const char *w, bool ok) { bad += !ok; std::printf("VR blade %s: %s\n", w, ok ? "ok" : "WRONG"); };
+        auto spotOf = [&](float col, float row, V3 &w) { const auto &s = a.cur->scene; float d[3], c, r_, dist = 0; s.p.ray(col, row, d); const float o[3] = {s.p.eyeX, -s.p.horizon, s.p.dist}; if (!pick(s, o, d, c, r_, &dist)) return false; w = a.world(V3{d[0], d[1], d[2]} * (dist * a.px())); return true; };
+        until([&] { static Uint32 t = 0; if (a.host.video() == ScummHost::Movie && SDL_GetTicks() - t > 1500) { t = SDL_GetTicks(); const int k = a.skips; tapped("8"); skipped += a.skips - k; } else if (a.room() && a.cur->snap->talker && SDL_GetTicks() - t > 900) { t = SDL_GetTicks(); tapped("4"); } return calm(); }, 45000);
+        std::printf("VR blade: in control after %.0f s, %d films skipped, %d lines of speech\n", (SDL_GetTicks() - t0) / 1000.f, skipped, a.taps); say("start", calm()); if (!calm()) { snap("_nostart"); return 3; }
+        if (room) { a.host.jumpToRoom(room); say("jump", until([&] { return a.room() && a.cur->snap->in(room) && calm(); }, 25000)); run(60); if (!calm()) { snap("_nojump"); return 3; } }
+        run(40); snap("_home"); { int n = 0, near_ = 0, behind = 0, on = 0; for (int y = 60; y < 460; y += 80) for (int x = 60; x < 640; x += 104) { V3 w; if (!a.room() || !spotOf((float)x, (float)y, w)) continue; aim(w); run(5); ++n; auto away = [](V3 v) { return std::sqrt(dot(v, v)); }; const V3 hand = a.tilted(V3{.2f, -.3f, -.3f}); const bool right = a.hit.on && std::abs(a.hit.gx - x) < 5 && std::abs(a.hit.gy - y) < 5; near_ += right; behind += !right && a.hit.on && away(a.hit.at - hand) < away(w - hand) * .98f; on += a.onThing(); } std::printf("VR blade: %d of %d places hit where aimed, %d more are behind something for the hand, %d on things\n", near_, n, behind, on); say("pointing", near_ + behind >= n - 1 && near_ > 4); }
+        int things = 0, lit = 0; const auto s0 = a.cur->snap; for (const auto &k : s0->objects) if (k.w * k.h < 90000 && things < 8) { V3 w; if (!a.room() || !spotOf(k.x + k.w * .5f, k.y + k.h * .5f, w)) continue; aim(w); run(12); ++things; if (a.onThing()) { ++lit; if (lit == 1) { run(10); snap("_thing"); } } } std::printf("VR blade: %d of %d things light up\n", lit, things);
+        { const auto s = a.cur->snap; int n = 0, on = 0; for (std::size_t i = 0; i < s->actors.size(); ++i) { const auto &k = s->actors[i]; if (k.id > 999 || k.bx < 5 || k.bx + k.bw > 635 || k.bh < 30) continue; const auto &sc = a.cur->scene; float d[3]; sc.p.ray(k.bx + k.bw * .5f, k.by + k.bh * .3f, d); aim(a.world(V3{d[0], d[1], d[2]} * (s->solids[i].t * a.px()))); run(14); ++n; if (a.cur->snap->onActor == k.id) { ++on; run(8); if (on == 1) snap("_actor"); } } std::printf("VR blade: %d of %d people light up\n", on, n); }
+        auto hero = [&] { V3 r_{}; if (a.room()) for (std::size_t i = 0; i < a.cur->snap->actors.size(); ++i) if (a.cur->snap->actors[i].id == a.cur->snap->ego) r_ = {(float)a.cur->snap->actors[i].x, (float)a.cur->snap->actors[i].y, a.cur->snap->solids[i].t}; return r_; };
+        { const V3 h = hero(); bool went = false; for (int x : {320, 200, 440, 120, 520}) { V3 w; if (went || !a.room() || !spotOf((float)x, 400, w)) continue; aim(w); run(8); pull("XRMOCK_RIGHT_TRIGGER"); went = until([&] { const V3 q = hero(); return std::fabs(q.x - h.x) + std::fabs(q.y - h.y) > 12; }, 3500); } run(40); snap("_walked"); say("walking", went); until(calm, 8000); }
+        { const auto c0 = a.cur && a.cur->snap ? a.cur->snap->cursor.pixels : std::vector<std::uint8_t>{}; pull("XRMOCK_RIGHT_GRIP"); run(60); snap("_gun"); const bool drew = a.room() && a.cur->snap->cursor.pixels != c0; pull("XRMOCK_RIGHT_GRIP"); run(60); std::printf("VR blade: the grip %s\n", drew ? "draws the gun" : "did nothing here"); }
+        if (std::getenv("RDS_TALK")) {                   // talks to everybody until there are answers to choose from
+            bool got = false; auto asks = [&] { return a.cur && a.cur->snap->page == RoomSnapshot::Answers && !a.cur->snap->ui.empty(); }; Uint32 t = 0; auto hush = [&] { if (a.room() && a.cur->snap->talker && SDL_GetTicks() - t > 700) { t = SDL_GetTicks(); tapped("4"); } };
+            until(calm, 9000); std::vector<int> who; if (a.cur) for (const auto &k : a.cur->snap->actors) if (k.id != a.cur->snap->ego && k.id < 999) who.push_back(k.id);
+            for (int go = 0; go < 3 && !got; ++go) for (int id : who) { if (got) break; const auto s = a.cur ? a.cur->snap : nullptr; if (!s) break; for (std::size_t i = 0; i < s->actors.size(); ++i) if (s->actors[i].id == id) { const auto &k = s->actors[i]; float d[3]; a.cur->scene.p.ray(k.bx + k.bw * .5f, k.by + k.bh * .3f, d); aim(a.world(V3{d[0], d[1], d[2]} * (s->solids[i].t * a.px()))); run(14); pull("XRMOCK_RIGHT_TRIGGER"); break; }
+                Uint32 busy = SDL_GetTicks(); int said = a.taps; until([&] { hush(); if (!calm()) busy = SDL_GetTicks(); return asks() || SDL_GetTicks() - busy > 4000; }, 35000); got = asks(); said = a.taps - said; std::printf("VR blade: %d lines, ", said); std::printf("VR blade: talks to %d: %s\n", id, got ? "answers to choose from" : "none"); }
+            say("answers", got); if (got) { run(60); snap("_answers"); const auto s = a.cur->snap; const int n = (int)s->ui.size(); const auto &u = s->ui[0]; int hits = 0; for (const auto &p : s->ui) { aim(a.pieceAt(p)); run(12); hits += a.onThing(); if (hits == 1) snap("_choice"); } aim(a.pieceAt(u)); run(20); pull("XRMOCK_RIGHT_TRIGGER");
+                std::printf("VR blade: %d of %d answers light up\n", hits, n); say("choosing", hits && until([&] { return !asks() || a.cur->snap->talker; }, 4000)); for (int i = 0; i < 40; ++i) { until([&] { hush(); return calm(); }, 500); } }
+        }
+        if (until(calm, 8000)) { const V3 b = a.buttonAtWorld(0); aim(b); run(14); say("button", a.hit.button == 0); snap("_button"); pull("XRMOCK_RIGHT_TRIGGER"); const bool open = until([&] { return !a.cur; }, 3000); run(50); snap("_kia"); say("KIA opens", open); if (open) { V3 c[4]; a.flatScreen(c); auto sum = [&] { std::uint64_t h = 0; if (a.scr) for (int y = 40; y < 60; ++y) for (int x = 190; x < 460; ++x) h += a.scr->rgba[y * a.scr->w + x] & 0xFFFFFF; return h; }; const auto s1 = sum(); aim(a.pworld(c[0] + (c[1] - c[0]) * (100 / 640.f) + (c[2] - c[0]) * (24 / 480.f))); run(12); pull("XRMOCK_RIGHT_TRIGGER"); run(90); snap("_opt"); const auto s2 = sum(); say("click in the KIA", s2 != s1); } tapped("8"); say("KIA closes", until(calm, 5000)); }
+        env("XRMOCK_HEADX", .35f); env("XRMOCK_HEADY", .1f); run(20); snap("_right"); env("XRMOCK_HEADX", -.35f); env("XRMOCK_HEADZ", -.4f); run(20); snap("_left"); env("XRMOCK_HEADX", 0); env("XRMOCK_HEADY", 0); env("XRMOCK_HEADZ", 0);
+        a.host.save(5); run(120); { std::vector<float> w = a.work; std::sort(w.begin(), w.end()); std::printf("VR blade: a picture takes %.1f ms, 1 in 100 more than %.1f ms\n", w.empty() ? 0 : w[w.size() / 2], w.empty() ? 0 : w[w.size() * 99 / 100]); }
+        std::printf("VR blade: %d wrong\n", bad); return bad ? 3 : 0;
+    }
     if (const char *w = std::getenv("RDS_WATCH")) {        // only watch, from beside the home position: a picture every few seconds
         env("XRMOCK_HEADX", .3f); env("XRMOCK_HEADY", .1f); const int step = std::atoi(w);
         if (const char *k = std::getenv("RDS_AIM")) { float x = 0, y = 0; std::sscanf(k, "%f,%f", &x, &y); aimAt({x, y, -2}); }     // where the hand points (metres, two metres away)
@@ -1087,7 +1117,7 @@ static int menutest(Vr &a, const std::string &out) {
     auto wait = [&](auto ok, Uint32 ms) { const Uint32 t = SDL_GetTicks(); while (SDL_GetTicks() - t < ms && a.host.running()) { run(2); if (ok()) return true; } return false; };
     auto snap = [&](const std::string &n) { a.shot = out + n; run(1); };
     auto press = [&](float x, float y) {
-        run(3); V3 c[4]; Vr::plain(c); const V3 w = a.pworld(c[0] + (c[1] - c[0]) * (x / 1280) + (c[2] - c[0]) * (y / 960)), o{.2f, -.3f, -.3f}, d = unit(w - o);
+        run(3); V3 c[4]; Vr::plain(c); const V3 w = a.pworld(c[0] + (c[1] - c[0]) * (x / 1280) + (c[2] - c[0]) * (y / 960)), o{.2f, -.3f, -.3f}, d = unit(a.tilt(w - a.shift, -a.pitch) - o);
         env("XRMOCK_AIM_YAW", std::atan2(-d.x, -d.z) * 57.29578f); env("XRMOCK_AIM_PITCH", std::asin(d.y) * 57.29578f); run(10); snap("_hover"); env("XRMOCK_RIGHT_TRIGGER", 1); run(6); env("XRMOCK_RIGHT_TRIGGER", 0); run(6);
     };
     auto card = [](int i, float u, float &x, float &y) { x = 40 + i % 3 * 408 + 384 * u; y = 150 + i / 3 * 376 + 317; };
@@ -1104,7 +1134,7 @@ static int menutest(Vr &a, const std::string &out) {
         card(again ? 0 : i % 6, again ? .25f : .75f, x, y); press(x, y);          // the last time: "Continue" on the first card
         const bool up = wait([&] { return !a.host.inMenu() && (a.cur || (a.scr && a.scr->w < 1000)); }, 15000); if (up) wait([&] { return a.cur != nullptr; }, 3000); std::string id = !up ? "-" : a.cur ? a.cur->snap->game : "a flat game"; const int room = up && a.cur ? a.cur->snap->room : -1;
         if (up && i == 0) {                                                                                      // play until there is something to continue
-            wait([&] { if (a.cur && a.cur->snap->skippable) { a.host.key(Key::Escape); run(30); } return a.cur && a.cur->snap->inputOn && !a.actions().empty(); }, 25000); a.host.save(1); run(120);
+            wait([&] { if (a.cur ? a.cur->snap->skippable : a.scr && a.scr->w < 1000) { a.host.key(Key::Escape); run(30); } return a.cur && a.cur->snap->inputOn && !a.actions().empty(); }, 30000); a.host.save(1); run(120);
         } else run(200);
         snap("_game" + std::to_string(i)); const int now = a.cur ? a.cur->snap->room : -1; bool own = false;
         if (const char *b = std::getenv("RDS_MENU_LAUNCHER")) {      // "x,y" in hundredths: the player's way, "Return to Launcher" in ScummVM's menu

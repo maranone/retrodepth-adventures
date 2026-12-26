@@ -2,6 +2,10 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## 1.4.0 (2026-12-26)
+- New game in 3D, on Windows and on the Quest: Blade Runner (the original of 1997). The game itself knows how far away every dot of its pictures is: its streets, rooms and characters are fully 3D, and the floor is level under your feet.
+- The KIA has a button below the room (key 8 on the desktop). The answers in conversations are shown larger.
+
 ## 1.3.0 (2026-12-26)
 - New: a version for Meta Quest 2, Pro, 3 and 3S that needs no PC. All 19 games. How to install it: [QUEST.md](docs/QUEST.md). It is new: please report how it runs.
 - Fixed, on Windows too: a game with damaged or missing files no longer gets stuck when it starts. The menu comes back and says so.

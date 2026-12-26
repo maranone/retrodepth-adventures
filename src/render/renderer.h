@@ -12,6 +12,7 @@ class Renderer {
 public:
     void init();                               // needs a current GL 3.3 context
     void setFixed(const std::vector<Mesh> &m); // shapes and textures
+    void setRoom(const RoomScene &s, bool shapes);   // both, or only the pictures
     void setFixedTextures(const std::vector<Mesh> &m);
     void setActors(const std::vector<Mesh> &m);
     void setPalette(const std::array<std::uint8_t, 768> &p);
@@ -32,12 +33,12 @@ public:
     void setAround(const RoomScene &s, const std::vector<std::uint8_t> &picture, const std::array<std::uint8_t, 768> &pal);
     void drawAround(const Mat4 &viewProj, const float cam[3]);   // cam: the player, in room units
 private:
-    struct Gpu { unsigned vao = 0, vbo = 0, tex = 0; int n = 0, bit = 0, actor = 0; float w = 1, h = 1; };
+    struct Gpu { unsigned vao = 0, vbo = 0, tex = 0; int n = 0, bit = 0, actor = 0; float w = 1, h = 1; bool rich = false; };
     bool coarse_ = false;                      // the flat picture has few dots
     std::vector<Gpu> fixed_, actors_, text_, board_[3];
     float aroom_[3] = {};   // floor height, wall distance, has a sky
     unsigned prog_ = 0, pal_ = 0, sprog_ = 0, stex_ = 0, svao_ = 0, qprog_ = 0, qvao_ = 0, qvbo_ = 0, aprog_ = 0, gprog_ = 0, gsam_ = 0, atex_ = 0, asky_ = 0, avao_ = 0, avbo_ = 0; int an_ = 0; Perspective ap_; float aw_ = 1, ah_ = 1; int uVp_ = -1, uSize_ = -1, uRows_ = -1;
-    unsigned gtex_ = 0; int uGlow_ = -1, uBit_ = -1, gActor_ = 0; bool gOn_ = false, gfresh_ = true;
-    void upload(std::vector<Gpu> &g, const std::vector<Mesh> &m);
+    unsigned gtex_ = 0; int uGlow_ = -1, uBit_ = -1, uRich_ = -1, uPush_ = -1, gActor_ = 0; bool gOn_ = false, gfresh_ = true;
+    void upload(std::vector<Gpu> &g, const std::vector<Mesh> &m); void one(const Gpu &g);
 };
 }

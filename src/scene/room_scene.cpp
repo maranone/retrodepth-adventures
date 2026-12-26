@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "room_scene.h"
+#include "deep_scene.h"
 #include "fill.h"
 #include <algorithm>
 #include <atomic>
@@ -652,7 +653,7 @@ bool pick(const RoomScene &s, const float o[3], const float d[3], float &col, fl
         const float v = (d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / k; if (v < -1e-5f || u + v > 1.00001f) return;
         const float t = (e2[0] * r[0] + e2[1] * r[1] + e2[2] * r[2]) / k; if (t > 1e-3f && t < best) best = t;
     };
-    for (auto *l : {&s.fixed, &s.actors}) for (auto &m : *l) for (std::size_t a = 0; a < m.v.size(); a += Mesh::kBlock) {
+    for (auto *l : {s.solid ? s.solid.get() : &s.fixed, &s.actors}) for (auto &m : *l) for (std::size_t a = 0; a < m.v.size(); a += Mesh::kBlock) {
         if (const std::size_t n = a / Mesh::kBlock; n < m.box.size()) {
             float in = 0, out = best;
             for (int k = 0; k < 3 && in <= out; ++k) {
@@ -681,7 +682,15 @@ float Perspective::floorT(float row) const {
     return d <= 0 ? kMaxT : std::min(kMaxT, (frontRow - vanish) / d);
 }
 
+void bounds(std::vector<Mesh> &l) {
+        for (auto &m : l) {
+            m.box.assign((m.v.size() + Mesh::kBlock - 1) / Mesh::kBlock, {1e9f, 1e9f, 1e9f, -1e9f, -1e9f, -1e9f});
+            for (std::size_t i = 0; i < m.v.size(); ++i) { auto &b = m.box[i / Mesh::kBlock]; const float q[3] = {m.v[i].x, m.v[i].y, m.v[i].z}; for (int k = 0; k < 3; ++k) { b[k] = std::min(b[k], q[k]); b[k + 3] = std::max(b[k + 3], q[k]); } }
+        }
+}
+
 void updateScene(RoomScene &o, const RoomSnapshot &s, const RoomSnapshot *prev, const std::string &roomDir) {
+    if (s.deep) { updateDeep(o, s, roomDir); o.curved = smoothEdges; buildText(o, s); return; } if (o.deep) { o.deep = false; o.fixed.clear(); o.solid = nullptr; }
     const bool same = prev && prev->room == s.room && prev->w == s.w && prev->h == s.h && o.room == s.room && !o.fixed.empty() && (o.p.bend > 0) == o.surround && o.curved == smoothEdges; o.curved = smoothEdges;
     if (!same) {
         char name[32]; std::snprintf(name, sizeof name, "/%03d.room", s.room);
@@ -689,12 +698,6 @@ void updateScene(RoomScene &o, const RoomSnapshot &s, const RoomSnapshot *prev, 
         for (auto &e : o.file.errors) std::fprintf(stderr, "room %d: %s\n", s.room, e.c_str());
         o.room = s.room; o.w = s.w; o.h = s.h; o.flat = !layout(o, s);
     }
-    auto bounds = [](std::vector<Mesh> &l) {
-        for (auto &m : l) {
-            m.box.assign((m.v.size() + Mesh::kBlock - 1) / Mesh::kBlock, {1e9f, 1e9f, 1e9f, -1e9f, -1e9f, -1e9f});
-            for (std::size_t i = 0; i < m.v.size(); ++i) { auto &b = m.box[i / Mesh::kBlock]; const float q[3] = {m.v[i].x, m.v[i].y, m.v[i].z}; for (int k = 0; k < 3; ++k) { b[k] = std::min(b[k], q[k]); b[k + 3] = std::max(b[k + 3], q[k]); } }
-        }
-    };
     if (!same || (!o.flat && prev->masks != s.masks) || objectStates(o, s) != o.shown) { buildFixed(o, s); bounds(o.fixed); }
     else if (prev->picture != s.picture) paint(o, s);
     refill(o, s);
@@ -781,6 +784,7 @@ void closeHoles(std::vector<std::uint8_t> &on, int w, int h) {
 }
 Glow outline(const RoomScene &o, const RoomSnapshot &s, int object, int actor) {
     Glow g;
+    if (actor && o.deep) { g.actor = actor; g.w = g.h = 1; g.px.assign(1, 1); return g; }      // a solid body: the renderer draws the line around it
     if (actor) {
         for (auto &a : s.actors) if (a.id == actor && a.bw > 0 && a.bh > 0) {
             std::vector<std::uint8_t> on((std::size_t)a.bw * a.bh); for (std::size_t i = 0; i < on.size(); ++i) on[i] = a.alpha[i] == 255;

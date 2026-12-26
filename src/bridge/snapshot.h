@@ -49,12 +49,26 @@ struct UiPiece {
 enum Act { ActNone, ActWalk, ActLook, ActPick, ActTalk, ActUse, ActItem, ActMax, ActBox, ActSmell, ActTaste, ActDeeds, ActMagic, ActAsk, ActOpen, ActMove, ActTape, ActPanel };      // deeds, magic: a menu of running and resting, of spells; tape and panel (Gabriel Knight): the recorder, the settings
 inline bool opens(int act) { return act == ActBox || act == ActDeeds || act == ActMagic || act == ActTape || act == ActPanel; }
 
+// Blade Runner: a room the game itself knows in three dimensions. The picture has true colours, every dot its real distance.
+struct Deep {
+    int w = 640, h = 480; float dist = 640, tilt = 0;           // picture plane in dots from the eye; how far the camera looks down (radians)
+    std::uint64_t shape = 0;                                    // changes with the distances
+    std::shared_ptr<const std::vector<float>> near_;            // per dot: 1 / t; 99: "in front of everybody", the game knows no distance; 0: "behind everybody", sky or not worth telling
+    std::vector<std::uint16_t> rgb;                             // 5:6:5
+};
+// A character or thing as a solid body. Same order as `actors`.
+struct Solid {
+    std::vector<float> v;                                       // triangles; per corner x, y (up), t, u, v: x and y in dots of the picture plane at t = 1, from its middle
+    int texW = 0, texH = 0; std::vector<std::uint16_t> tex; float t = 1;
+};
+
 struct RoomSnapshot {
+    std::shared_ptr<const Deep> deep; std::vector<Solid> solids;      // Blade Runner only
     std::string game;                   // ScummVM game id: the folder of its room files
     std::uint64_t frame = 0;
     int room = 0;                       // names its room file: the room, in SCI games the picture (several rooms may share one)
     int where = 0;                      // SCI: the number of the room in the scripts; else 0
-    bool in(int r) const { if (r >= 100000) return room == r - 100000; return where ? where == r : room == r; }
+    bool in(int r) const { if (deep) return room % 1000 == r; if (r >= 100000) return room == r - 100000; return where ? where == r : room == r; }
     std::uint64_t roomHash = 0;         // of `clean`: identifies the room's art, independent of language
     int w = 0, h = 0;                   // whole room
     std::vector<std::uint8_t> clean;    // room picture without objects (palette index)

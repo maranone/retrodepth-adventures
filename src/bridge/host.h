@@ -44,7 +44,7 @@ public:
     void mouseMove(int x, int y);                         // game screen pixels (320 x 200)
     void mouseButton(bool right, bool down);
     void key(Key k, char ascii = 0);
-    enum { NoVideo, Movie, Fight }; int video() const;     // a video is on the screen. Fight: it answers to the mouse
+    enum { NoVideo, Movie, Fight, Page }; int video() const;     // a video is on the screen. Fight: it answers to the mouse. Page: a screen of the game's own (Blade Runner's KIA) that Escape closes
     void act(int a);                                      // Sam & Max: choose an action (Act in snapshot.h)
     void save(int slot);
     void debugVars();                                     // tools only: prints the game's variables that changed since the last call

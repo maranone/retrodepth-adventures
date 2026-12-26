@@ -36,7 +36,7 @@ const Known kKnown[] = {{"tentacle", "Day of the Tentacle"}, {"monkey", "Monkey 
     {"monkey2", "Monkey Island 2"}, {"atlantis", "Fate of Atlantis"}, {"samnmax", "Sam & Max"}, {"ft", "Full Throttle", ".la0", ".la1"}, {"dig", "The Dig", ".la0", ".la1"},
     {"comi", "Curse of Monkey Island", ".la0", ".la2"}};
 // Older games with depth: their files are called the same in all of them.
-const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}};      // the games of version.txt this version knows
+const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}, {"bladerunner", ""}};      // the games of version.txt this version knows
 // Sierra's games all have files of the same names: the version is told by the size of the index, some languages by that of the messages.
 struct Sierra { int map; const char *title, *language; int msg = 0; };
 // Coktel Vision's: told by the size of their only common file. Those with several languages: see speaks().
@@ -179,6 +179,12 @@ void Shelf::scan() {
             const auto n = (fs::file_size(files["sky.dnr"], e) - 4) / 8; ShelfGame g; g.title = "Beneath a Steel Sky"; place(g, dir, "sky"); const std::string l = speaks(g.dir); g.note = l == "es" ? "Spanish" : l == "fr" ? "French" : l == "de" ? "German" : l == "it" ? "Italian" : "English";
             g.note += n > 5000 ? ", with voices" : n < 300 || n == 1711 ? ", demo" : ", floppy version"; if (files.count("mt32_control.rom") && files.count("mt32_pcm.rom")) g.note += ", MT-32 music"; games.push_back(std::move(g)); found = true;
         }
+        // Blade Runner: the original of 1997. The remaster has it among its files; by itself it is another program.
+        if (!found && files.count("startup.mix") && files.count("coreanim.dat")) {
+            const auto size = fs::file_size(files["startup.mix"], e); ShelfGame g; g.title = "Blade Runner"; place(g, dir, "bladerunner"); g.note = size == 2312374 ? "English" : size == 2314301 ? "German" : size == 2314526 ? "French" : size == 2314461 ? "Italian" : size == 2312976 ? "Spanish" : size == 2483111 || size == 2678672 || size == 2810053 ? "Russian" : "";
+            if (!files.count("hdframes.dat") && !files.count("cdframes.dat") && !files.count("cdframes1.dat")) g.note += g.note.empty() ? "Files of the CDs are missing" : ", files of the CDs are missing"; games.push_back(std::move(g)); found = true;
+        }
+        if (!found && files.count("bladerunner.kpf")) { ShelfGame g; g.kind = ShelfGame::No; g.title = "Blade Runner"; g.dir = utf8(dir); g.note = "Enhanced Edition: use the original that comes with it"; games.push_back(std::move(g)); found = true; }
         if (!found && files.count("intro.stk")) {
             const auto size = (int)fs::file_size(files["intro.stk"], e); const Gob *is = nullptr; for (auto &k : kGob) if (k.size == size) { is = &k; break; }
             ShelfGame g; place(g, dir, "gob"); if (is) {

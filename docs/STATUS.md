@@ -220,3 +220,16 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - Tests: `QABI=x86_64 bash quest/build.sh test` puts the simulated headset into the package, for Android's emulator; orders in `RetroDepth/args.txt`.
   The emulator cannot run the ARM build: its translator lacks an instruction. Not tested yet: a real headset, its speed, the smoothing of edges while drawing.
 - `steady()` in `vr_main.cpp`: lowers the detail (100 to 60 %) when pictures come late.
+
+## Blade Runner (26 December 2026)
+
+- Bridge `src/bridge/capture_blade.*`, scene `src/scene/deep_scene.*`. The engine keeps a 16-bit distance for every dot of its rooms (640x480) and a camera
+  for every picture: the room becomes one mesh, torn where the distance jumps; behind it a coarse sheet fills what comes into view when leaning.
+- Characters are stacks of slices in the engine; they become solid bodies with the engine's own light.
+- Rooms: scene number + 1. All 108 scenes with a view open in 3D (67, the lift's panel, is flat by nature). From home at most 2.8 % of the dots differ, mostly well under 1 %.
+- 28 rooms have a file, for parts without a distance.
+- The view is turned so that the floor is level, up to 13 degrees.
+- Answers are drawn up to four times larger at the lower edge; `g_rdsAnswerTop/Line` tell the engine where its lines are. They only appear with the mood "user choice".
+- Films, KIA, ESPER, the Voigt-Kampff test and the lift are flat screens.
+- Checks: `RDS_BLADE=1` with `--selftest` (VR: films, speech, pointing, people, walking, gun, KIA; `RDS_TALK=1` also a conversation), ok on the PC and in the Quest emulator; desktop self-test ok.
+- Tried with the French version only. Not tried: playing it through, a fight, ESPER and Voigt-Kampff by hand, the subtitles from scummvm.org, a real headset.

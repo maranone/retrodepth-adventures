@@ -27,3 +27,10 @@
 *.nut
 *.NUT
 __pycache__/
+*.mix
+*.MIX
+*.tlk
+*.TLK
+HDFRAMES.DAT
+CDFRAMES*.DAT
+COREANIM.DAT

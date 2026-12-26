@@ -1,0 +1,11 @@
+# the hall of pillars: only the ledge at the lower right is known
+layer near t 1.15
+poly 318,0 420,0 384,60 372,150 372,480 322,480 322,140
+layer left t 1.35
+poly 0,0 130,0 100,60 94,130 94,480 38,480 38,130
+layer right t 1.45
+poly 500,0 590,0 586,480 540,480 540,130
+layer middle t 1.9
+poly 128,60 200,60 184,150 184,480 134,480 134,150
+layer back t 3
+poly 0,0 640,0 640,300 0,300

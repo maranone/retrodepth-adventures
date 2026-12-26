@@ -4,7 +4,7 @@
 
 Classic point-and-click adventures **inside** their rooms: lean, look around and walk about, in a VR headset or on a normal screen.
 For Windows, and now also directly on a **Meta Quest** without a PC.
-The pictures are the original ones. Every room was given depth by hand.
+The pictures are the original ones. The rooms were given depth by hand; Blade Runner brings its own.
 
 ## Games that are ready
 
@@ -28,8 +28,9 @@ The pictures are the original ones. Every room was given depth by hand.
 | The Legend of Kyrandia (the first one) | DOS, CD or floppy | **1.1** |
 | Gabriel Knight: Sins of the Fathers | DOS, CD or floppy | **1.2** |
 | Beneath a Steel Sky (a [free game](https://www.scummvm.org/games/)) | DOS, CD or floppy | **1.2** |
+| Blade Runner | Windows, the original of 1997 | **1.4** |
 
-**New in 1.2, besides the games:** smooth pictures (see below), and copies from GOG explained step by step.
+**New in 1.4:** Blade Runner. The game knows how far away every dot of its pictures is, so its streets and rooms, and the characters in them, are fully 3D.
 
 **No games are included.** You need your own copies.
 
@@ -56,7 +57,8 @@ GOG copies should work if they contain the original game files. Not every GOG re
 3. Copy the whole folder into `roms`. No need to pick out files: subfolders are searched too.
 
 The new editions do not work directly, because their files are packed differently: Day of the Tentacle Remastered, Full Throttle Remastered,
-and the Special Editions of Monkey Island 1 and 2. Those games need their original versions.
+and the Special Editions of Monkey Island 1 and 2. Those games need their original versions. Blade Runner's Enhanced Edition does not work either,
+but GOG delivers the original game with it: use the folder with `STARTUP.MIX`.
 
 **Smooth or original pictures:** outlines are drawn as curves and colours flow into each other, without AI, from your own game files. Text and the
 games' own menus stay as they are. If you prefer the pixels everywhere: the button *Pictures* in the menu, F2, or hold the left stick pressed. It is remembered.

@@ -31,9 +31,9 @@ struct App {
         auto n = host.room();
         if (!n) { cur = nullptr; return; }
         if (n == cur && smoothEdges == smoothLook) return;
-        smoothEdges = smoothLook.load(); const bool room = !cur || cur->room != n->room; const unsigned had = scene.texture;
+        smoothEdges = smoothLook.load(); const bool room = !cur || cur->room != n->room; const unsigned had = scene.texture, shapes = scene.geometry;
         updateScene(scene, *n, cur.get(), "rooms/" + n->game);
-        if (scene.texture != had) r.setFixed(scene.fixed);
+        if (scene.texture != had) r.setRoom(scene, !scene.deep || room || scene.geometry != shapes);
         r.setActors(scene.actors); r.setText(n->game == "gk1" ? std::vector<Mesh>{} : scene.text);      // here there is room for its lines below the picture
         r.setPalette(n->palette); r.setGlow(outline(scene, *n, n->onObject, n->onActor)); r.glow = 1;      // what the mouse is on
         if (cur && cur->room != n->room) home();
@@ -66,7 +66,7 @@ struct App {
         if (cur->game == "ft") { if (n < 5 && cur->inputOn && cur->page != RoomSnapshot::Answers) host.key(Key::Letter, "pketi"[n]); return; }      // fist, boot, eyes, mouth, inventory: the game's own keys
         if (cur->game == "comi") { if ((n < 4 || n == 7) && cur->inputOn && cur->page != RoomSnapshot::Answers) host.key(Key::Letter, n == 7 ? 'i' : "euti"[n]); return; }      // eyes, hand, mouth, chest
         if (cur->page == RoomSnapshot::Box) { if (n == 7) { if (cur->shutEdge) { press(cur->shut.x, cur->shut.y); box = 2; called = 0; } else if (cur->where) press(cur->shut.x, cur->shut.y); else press(220, 36); } }
-        else if (cur->page == RoomSnapshot::NoPage) { int id = n == 5 ? ActItem : n == 6 ? ActMax : n == 7 ? ActBox : n + ActWalk; if (cur->where && (n == 2 || n == 6)) { const bool qfg = cur->game == "qfg1vga"; id = n == 2 ? qfg ? ActDeeds : ActSmell : qfg ? ActMagic : ActTaste; } for (auto &b : cur->bar) if (b.id == id) { if (id == ActBox && !cur->where) press(20, 188); else host.act(id); if (id == ActBox) called = std::max<Uint32>(SDL_GetTicks(), 1); } }
+        else if (cur->page == RoomSnapshot::NoPage) { int id = n == 5 ? ActItem : n == 6 ? ActMax : n == 7 ? ActBox : n + ActWalk; if (cur->where && (n == 2 || n == 6)) { const bool qfg = cur->game == "qfg1vga"; id = n == 2 ? qfg ? ActDeeds : ActSmell : qfg ? ActMagic : ActTaste; } for (auto &b : cur->bar) if (b.id == id) { if (id == ActBox && !cur->where && !cur->deep) press(20, 188); else host.act(id); if (id == ActBox) called = std::max<Uint32>(SDL_GetTicks(), 1); } }
     }
     // Loom: one click takes a look, two use the thing. The right button does the two.
     bool loom() const { return cur && cur->game == "loom"; }
@@ -159,6 +159,7 @@ struct App {
 };
 
 static int selftest(App &a, const std::string &out) {
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
     const int W = 1280, H = 960; unsigned rb[2];
     glGenFramebuffers(1, &a.fbo); glBindFramebuffer(GL_FRAMEBUFFER, a.fbo); glGenRenderbuffers(2, rb);
     glBindRenderbuffer(GL_RENDERBUFFER, rb[0]); glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, W, H); glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, rb[0]);
@@ -167,17 +168,17 @@ static int selftest(App &a, const std::string &out) {
     auto wait = [&](int frames) { const auto f0 = a.cur ? a.cur->frame : 0; const Uint32 t = SDL_GetTicks(); while (a.host.running() && SDL_GetTicks() - t < 3000) { a.update(); if (a.cur && a.cur->frame >= f0 + frames) break; SDL_Delay(1); } };
     auto verbs = [&] { if (!a.in3d() || a.scr->w != 320 || a.split() > .95f) return 0; int n = 0; for (int y = (int)(a.split() * 200); y < 200; ++y) for (int x = 0; x < 320; ++x) n += (a.scr->rgba[y * 320 + x] & 0xFFFFFF) != 0; return n; };
     const Uint32 t0 = SDL_GetTicks(); int ready = 0;
-    while (a.host.running() && SDL_GetTicks() - t0 < 45000 && ready < 5) { wait(15); if (verbs() > 1500 || (a.in3d() && a.cur->twice && a.cur->inputOn && !a.cur->asking && a.cur->verbs.size() > 10) || (a.in3d() && a.cur->pointer && a.cur->inputOn && !a.cur->page && (a.cur->bar.size() > 4 || ((a.cur->game == "ft" || a.cur->game == "dig" || a.cur->game == "sky" || a.cur->game == "comi") && !a.cur->skippable)))) ++ready; else {
+    while (a.host.running() && SDL_GetTicks() - t0 < 45000 && ready < 5) { wait(15); if (verbs() > 1500 || (a.in3d() && a.cur->twice && a.cur->inputOn && !a.cur->asking && a.cur->verbs.size() > 10) || (a.in3d() && a.cur->pointer && a.cur->inputOn && !a.cur->page && (a.cur->bar.size() > 4 || ((a.cur->game == "bladerunner" || a.cur->game == "ft" || a.cur->game == "dig" || a.cur->game == "sky" || a.cur->game == "comi") && !a.cur->skippable)))) ++ready; else {
             ready = 0; const VerbButton *choice = nullptr;                 // a choice in the middle of the picture (difficulty): take the first
             if (a.in3d()) for (auto &b : a.cur->verbs) if (!choice && b.y + b.h < a.cur->viewTop + a.cur->h) choice = &b;
             VerbButton box; static int stuck = 0; ++stuck;                // or a box to tick (Monkey Island 2): the first object
             if (!choice && stuck > 20 && a.in3d() && a.cur->h >= 200 && !a.cur->objects.empty()) { const auto &k = a.cur->objects[stuck % a.cur->objects.size()]; box = {0, k.x - a.cur->camLeft, k.y, k.w, k.h}; choice = &box; }
             if (choice) { const int x = choice->x + choice->w / 2, y = choice->y + choice->h / 2; std::printf("PLAY choice in room %d at %d,%d\n", a.cur->room, x, y); shot("_choice.png"); a.host.mouseMove(x, y); wait(3); a.host.mouseButton(false, true); wait(3); a.host.mouseButton(false, false); wait(10); }
-            else a.host.key(Key::Escape);
+            else if (!a.cur || a.cur->game != "bladerunner") a.host.key(Key::Escape);      // there it opens the hero's computer
         } }
     shot("_start.png");
     std::printf("PLAY room %d verbs-visible=%s after %u ms\n", a.cur ? a.cur->room : -1, ready >= 5 ? "yes" : "no", SDL_GetTicks() - t0);
-    for (auto &b : a.cur->verbs) std::printf("PLAY button %d at %d,%d %dx%d%s\n", b.id, b.x, b.y, b.w, b.h, b.text ? " text" : "");
+    if (a.cur) for (auto &b : a.cur->verbs) std::printf("PLAY button %d at %d,%d %dx%d%s\n", b.id, b.x, b.y, b.w, b.h, b.text ? " text" : "");
     if (ready < 5) return 1;
     a.host.save(1); wait(5);                                               // tools/check_game.py starts from here
     int bad = 0, n = 0;                                                    // home view: a click must land on the pixel under it
@@ -234,6 +235,11 @@ static int selftest(App &a, const std::string &out) {
         a.choose(7); const bool open = until([&] { return a.cur->page == RoomSnapshot::Box && !a.box; }); wait(10); shot("_box.png"); int gx = 0, gy = 0; const bool flat_ = a.mouse(640, 480, gx, gy) && gx == 160 && gy == 100;
         a.choose(7); const bool shut = until([&] { return a.cur->page == RoomSnapshot::NoPage && !a.box; });
         std::printf("PLAY box: open %d, mouse %d, closed %d: %s\n", open, flat_, shut, open && flat_ && shut ? "ok" : "WRONG"); if (!(open && flat_ && shut)) ++bad;
+    } else if (a.cur->game == "bladerunner") {                             // Blade Runner: the hero's computer by its key, away by Escape
+        auto until = [&](auto ok) { const Uint32 t = SDL_GetTicks(); while (SDL_GetTicks() - t < 5000 && !ok()) { a.update(); a.pressing(); SDL_Delay(2); } return ok(); };
+        for (int i = 0; i < 60 && !(a.cur && a.cur->inputOn && !a.cur->talker && !a.cur->bar.empty()); ++i) { a.host.key(Key::Period); wait(10); }
+        a.choose(7); const bool open = until([&] { return !a.cur && a.scr; }); SDL_Delay(1500); a.update(); shot("_box.png"); a.host.key(Key::Escape); const bool shut = until([&] { return a.cur && a.cur->inputOn; });
+        std::printf("PLAY KIA: open %d, closed %d: %s\n", open, shut, open && shut ? "ok" : "WRONG"); if (!shut) return 3; if (!open) ++bad;
     } else if (a.cur->pointer) {                                           // Sam & Max: the box by its key, what is in it by the mouse
         auto until = [&](auto ok) { const Uint32 t = SDL_GetTicks(); while (SDL_GetTicks() - t < 4000 && !ok()) { a.update(); a.pressing(); SDL_Delay(2); } return ok(); };
         a.host.act(ActLook); const bool look = until([&] { return a.cur->act == ActLook; }); a.choose(7); const bool open = until([&] { return a.cur->page == RoomSnapshot::Box && !a.box; }); wait(10); shot("_box.png");

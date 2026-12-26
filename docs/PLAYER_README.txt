@@ -15,7 +15,8 @@ GAMES   Day of the Tentacle, The Secret of Monkey Island, Monkey Island 2,
         Gobliiins and Gobliins 2 (DOS, CD or 256 colour version),
         The Legend of Kyrandia (the first one; DOS, CD or floppy version),
         Gabriel Knight: Sins of the Fathers (DOS, CD or floppy version),
-        Beneath a Steel Sky (DOS, CD or floppy version).
+        Beneath a Steel Sky (DOS, CD or floppy version),
+        Blade Runner (Windows, the original of 1997, not the Enhanced Edition).
 
         Green card: 3D, made by hand. Yellow: runs on a flat screen, no depth yet. Red: files missing or not supported.
 
@@ -132,6 +133,14 @@ BENEATH A STEEL SKY has no verbs: one button looks, the other uses.
   Desktop          left mouse button: look, walk; right mouse button: use, take, talk; your things: key 8, or move the mouse to the upper edge
   The CD holds several languages (the voices are English). The one of Windows is used, or English. For another one put an empty file
   called spanish.txt, english.txt, french.txt, german.txt or italian.txt into the game's folder. The opening film: tap Y (Esc) to skip it.
+
+BLADE RUNNER has no verbs: a click walks, talks, takes or looks, whatever fits. The gun is the other button.
+  VR               trigger: do it, or shoot when the gun is drawn; grip: draw the gun or put it away.
+                   The small device below the room: the KIA, your computer with the clues, the settings, save and load. Y closes it.
+                   Answers: point at a line and pull the trigger. A pull of the trigger twice in a row makes McCoy run.
+  Desktop          left mouse button: do it, shoot; right mouse button: gun; KIA: key 8 or Esc; Esc also closes it and skips films
+  The game chooses McCoy's answers by itself. To choose them yourself, choose the question mark beside the four faces in the settings of the KIA.
+  Its KIA, its photo machine (ESPER) and the films are the original screens, flat and large. The streets and rooms are 3D.
 
 SOUND   Speech comes from whoever is speaking: turn your head or go closer. Best with headphones.
         (The CD version of Monkey Island 1 has no speech.)

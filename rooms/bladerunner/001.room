@@ -1,0 +1,3 @@
+# Animoid Row: signs far away, and the ground at the lower right
+plain 0,0 640,0 640,200 0,200
+plain 380,480 640,250 640,480

@@ -33,6 +33,7 @@
 #include "capture_gob.h"
 #include "capture_kyra.h"
 #include "capture_sky.h"
+#include "capture_blade.h"
 #include "voice.h"
 #include "name.h"
 
@@ -62,7 +63,7 @@ struct Shared {
     HostOptions opt; bool fromMenu = false;
     std::thread thread;
     std::atomic<bool> sierra{false}, running{false}, quit{false}, close{false}, menu{false}, ran{false}, menuThing{false}, vars{false}; std::atomic<bool> naming{false};   // close: the whole program; ran: a game engine has started
-    std::atomic<int> video{0}, code{0}, jump{0}, save{-1}, place{-1}, act{0};
+    std::atomic<int> blade{-1}, video{0}, code{0}, jump{0}, save{-1}, place{-1}, act{0};
     mutable std::mutex m;
     std::shared_ptr<const RoomSnapshot> room;
     std::shared_ptr<const ScreenFrame> screen, card;      // card: the last picture with the player in control
@@ -140,12 +141,13 @@ public:
 #ifdef USE_RGB_COLOR
     Graphics::PixelFormat getScreenFormat() const override { return scr.format; }
     Common::List<Graphics::PixelFormat> getSupportedFormats() const override {
-        Common::List<Graphics::PixelFormat> l; l.push_back(Graphics::PixelFormat::createFormatCLUT8()); return l;
+        Common::List<Graphics::PixelFormat> l; if (rich()) l.push_back(Graphics::PixelFormat(2, 5, 6, 5, 0, 11, 5, 0, 0)); else l.push_back(Graphics::PixelFormat::createFormatCLUT8()); return l;
     }
 #endif
     void initSize(uint w, uint h, const Graphics::PixelFormat *) override {
-        scr.free(); scr.create(w, h, Graphics::PixelFormat::createFormatCLUT8()); ++change;
+        scr.free(); scr.create(w, h, rich() ? Graphics::PixelFormat(2, 5, 6, 5, 0, 11, 5, 0, 0) : Graphics::PixelFormat::createFormatCLUT8()); ++change;
     }
+    static bool rich() { return ConfMan.get("engineid") == "bladerunner"; }      // the one game with true colours
     int getScreenChangeID() const override { return change; }
     void beginGFXTransaction() override {}
     OSystem::TransactionError endGFXTransaction() override { return OSystem::kTransactionSuccess; }
@@ -190,6 +192,7 @@ public:
             for (int x = 0; x < src.w; ++x) {
                 uint32 &d = f->rgba[(std::size_t)y * src.w + x];
                 if (overlay) { byte r, gr, b; ofmt.colorToRGB(*(const uint16 *)src.getBasePtr(x, y), r, gr, b); d = 0xFF000000u | r | gr << 8 | b << 16; }
+                else if (scr.format.bytesPerPixel == 2) { const uint16 c = *(const uint16 *)src.getBasePtr(x, y); d = 0xFF000000u | (c >> 11) * 255 / 31 | ((c >> 5 & 63) * 255 / 63) << 8 | ((c & 31) * 255 / 31) << 16; }
                 else d = rgb(pal, *(const byte *)src.getBasePtr(x, y));
             }
         std::lock_guard<std::mutex> l(g.m);
@@ -378,6 +381,27 @@ void onSky() {
     g.room = std::move(s);
 }
 
+// Westwood's Blade Runner.
+void onBlade(BladeEvent what) {
+    g.ran = true; if (const int k = g.blade.exchange(-1); k >= 0) bladeKey(k); if (what == BladeEvent::Same) return;
+    if (g.vars.exchange(false)) bladeVars();
+    g.video = what == BladeEvent::Film ? ScummHost::Movie : what == BladeEvent::Page ? ScummHost::Page : 0;
+    if (what == BladeEvent::Film && (g.jump || g.opt.fast)) bladeKey(1);      // tools: no films
+    if (what != BladeEvent::Frame) { std::lock_guard<std::mutex> l(g.m); g.room = nullptr; return; }
+    if (int a = g.act; a && bladeChooseAct(a)) g.act.compare_exchange_strong(a, 0);
+    if (const int k = g.save; k >= 0 && bladeCanSave()) { g.save = -1; bladeSave(k, "rds"); }
+    if (const int p = g.place.exchange(-1); p >= 0) bladePlace(p >> 12, p & 4095);
+    if (g.jump && bladeCanSave()) { bladeJump(g.jump.exchange(0)); return; }
+    {   // the game itself saves only between its acts; "Continue" in the menu needs more
+        static auto when = std::chrono::steady_clock::now(); static bool fresh = true; const auto now = std::chrono::steady_clock::now(); if (g.frame < 5) { when = now; fresh = true; }
+        if (!g.opt.fast && now - when > std::chrono::seconds(fresh ? 20 : 90) && bladeCanSave()) { fresh = false; when = now; bladeSave(0, "RetroDepth"); }
+    }
+    auto s = bladeTake(); if (!s) return; s->frame = ++g.frame;
+    std::lock_guard<std::mutex> l(g.m);
+    if (s->inputOn && !s->page && g.screen && !g.screen->overlay) g.card = g.screen;
+    g.room = std::move(s);
+}
+
 void push(const Common::Event &e) { std::lock_guard<std::mutex> l(g.m); g.events.push_back(e); }
 
 } // namespace
@@ -433,10 +457,10 @@ static int runGame() {
     Scumm::g_rdsBlastHook = [](Scumm::ScummEngine *e, const Scumm::BompDrawData &d, int id) { captureBlast(*e, d, id); };
     Scumm::g_rdsStageHook = [](Scumm::ScummEngine *e, int part) { captureStage(*e, part); };
     Scumm::g_rdsVideoHook = [](bool fight) { g.ran = true; g.video = fight ? 2 : 1; std::lock_guard<std::mutex> l(g.m); g.room = nullptr; };      // a video is a flat picture
-    sciStart(onSci); gobStart(onGob); kyraStart(onKyra); skyStart(onSky);
+    sciStart(onSci); gobStart(onGob); kyraStart(onKyra); skyStart(onSky); bladeStart(onBlade);
     const int code = scummvm_main((int)a.size(), v.data());
     Scumm::g_rdsFrameHook = nullptr; Scumm::g_rdsActorHook = nullptr; Scumm::g_rdsBlastHook = nullptr; Scumm::g_rdsStageHook = nullptr; Scumm::g_rdsVideoHook = nullptr;
-    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr); skyStart(nullptr);
+    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr); skyStart(nullptr); bladeStart(nullptr);
     sys->stop();
     g_system->destroy(); g_system = nullptr;
     return code;
@@ -516,6 +540,10 @@ void ScummHost::key(Key k, char letter) {
         {Common::KEYCODE_SPACE, ' '}, {Common::KEYCODE_F5, Common::ASCII_F5}, {Common::KEYCODE_UP, 0}, {Common::KEYCODE_DOWN, 0},
         {Common::KEYCODE_LEFT, 0}, {Common::KEYCODE_RIGHT, 0}, {(Common::KeyCode)letter, (uint16)letter}, {Common::KEYCODE_F9, Common::ASCII_F9}};
     Common::Event e;
+    if (bladeRuns()) {      // it knows actions, not keys. The menu button: saving, loading, back to the launcher, as in all the others
+        if (k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; } if (k != Key::Escape && k != Key::Period && k != Key::Return) return;
+        g.blade = k == Key::Escape ? g.video == ScummHost::Movie ? 1 : 0 : 2; return;
+    }
     if (auto s = room(); (s && (s->where || s->game.rfind("gob", 0) == 0)) || g.sierra || kyraMenu()) { if (k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; } if (k == Key::Period) k = Key::Escape; }     // Sierra: Escape puts a message away
     e.kbd = Common::KeyState(t[(int)k].c, t[(int)k].a);
     e.type = Common::EVENT_KEYDOWN; push(e); e.type = Common::EVENT_KEYUP; push(e);

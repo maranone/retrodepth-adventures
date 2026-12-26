@@ -47,7 +47,7 @@ int main(int argc, char **argv) {
     auto adopt = [&](std::shared_ptr<const RoomSnapshot> n) {
         const unsigned had = scene.texture;
         updateScene(scene, *n, cur.get(), "rooms/" + n->game);
-        if (scene.texture != had) r.setFixed(scene.fixed);
+        if (scene.texture != had) r.setRoom(scene, true);
         r.setActors(scene.actors); r.setPalette(n->palette); cur = std::move(n);
     };
 
@@ -71,6 +71,15 @@ int main(int argc, char **argv) {
             if (name) stbi_write_png((shot + name).c_str(), w, h, 4, f.data(), w * 4);
             glDeleteFramebuffers(1, &fb); glDeleteRenderbuffers(2, rb); return f;
         };
+        if (cur->deep) {                                   // Blade Runner: its own views and numbers
+            r.smooth = true; const float L = scene.p.dist * .25f; const auto one = render({}, 1, nullptr); int holes = 0; long long off = 0; for (std::size_t i = 0; i < one.size() && i < cur->deep->rgb.size(); ++i) { const int c = cur->deep->rgb[i]; const int d = std::abs((int)(one[i] >> 8 & 255) - (c >> 5 & 63) * 255 / 63); off += d > 60; }
+            const struct { Eye e; const char *n; } v[] = {{{}, "_home.png"}, {{-L, 0, 0, -.2f}, "_left.png"}, {{L, 0, 0, .2f}, "_right.png"}, {{0, L, 0, 0, -.25f}, "_up.png"}, {{L * .3f, 0, -L * 1.6f}, "_in.png"}};
+            for (auto &k : v) { auto f = render(k.e, 2, k.n); if (k.n[1] != 'i') holes += (int)std::count(f.begin(), f.end(), 0xFFFF00FFu); }
+            if (!cur->actors.empty()) { r.setGlow(outline(scene, *cur, 0, cur->actors[0].id)); r.glow = 1; render({}, 2, "_glow.png"); r.glow = 0; }
+            const Uint64 a = SDL_GetPerformanceCounter(); for (int i = 0; i < 5; ++i) { scene.shape = 0; updateScene(scene, *cur, nullptr, ""); } const Uint64 b = SDL_GetPerformanceCounter(); for (int i = 0; i < 20; ++i) updateScene(scene, *cur, cur.get(), ""); const Uint64 c = SDL_GetPerformanceCounter(); const double q = 1000. / SDL_GetPerformanceFrequency();
+            std::printf("DEEP %d triangles %zu + %zu, characters %zu, tilt %.0f, lens %.0f, off %.2f %%, shape %.1f ms, picture %.1f ms\n", room, (*scene.solid)[0].v.size() / 3, (*scene.solid)[1].v.size() / 3, scene.actors.size(), scene.tilt * 57.3f, scene.p.dist, off * 100. / one.size(), (b - a) * q / 5, (c - b) * q / 20);
+            for (auto &m : scene.actors) std::printf("  body %d: %zu triangles, t %.2f\n", m.id, m.v.size() / 3, m.t); std::fflush(stdout); std::_Exit(0);
+        }
         const auto home = render({}, 1, nullptr); render({}, 2, "_home.png");
         int bad = 0, badActor = 0, bx0 = 9999, by0 = 9999, bx1 = -1, by1 = -1;
         std::vector<std::uint8_t> act(cur->picture.size());

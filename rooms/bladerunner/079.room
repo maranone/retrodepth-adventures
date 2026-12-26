@@ -1,0 +1,4 @@
+# Runciter's: the wall and the sign above the line where the makers' distances end; the people at the left, painted on the ground
+plain 0,0 640,0 640,180 0,180
+layer people t .78
+poly 45,345 60,325 100,330 120,350 135,335 160,330 185,345 205,360 215,480 45,480

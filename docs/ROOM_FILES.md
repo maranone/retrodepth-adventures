@@ -43,4 +43,8 @@ A layer is followed by its shape. Layers are listed front to back.
 | `keep x,y ...` | `poly`: only the colours at these pixels. `around`: never peel these colours |
 | `drop x,y ...` | the colours at these pixels are not part of the object |
 
+**Blade Runner** (`rooms/bladerunner`) is different: the game has a distance for every dot, so most rooms need no file. A file only helps where
+the game has no distance or a false one. There `plain x,y ...` means: continue the surroundings of this outline over it; `layer NAME t N`
+with `poly` puts everything inside the outline at depth N.
+
 Check: `bash tools/rooms.sh out.png ROOM...` lists rooms with wrong pixels from home and draws the leaning views.

@@ -1,3 +1,293 @@
+diff --git a/engines/bladerunner/bladerunner.cpp b/engines/bladerunner/bladerunner.cpp
+index ee7a12ef..4640607d 100644
+--- a/engines/bladerunner/bladerunner.cpp
++++ b/engines/bladerunner/bladerunner.cpp
+@@ -99,6 +99,10 @@
+ 
+ namespace BladeRunner {
+ 
++// RetroDepth hooks: see src/bridge/capture_blade.cpp
++void (*g_rdsBladeHook)(BladeRunnerEngine *, int part) = nullptr;
++int g_rdsWho = -1;
++
+ const char *BladeRunnerEngine::kGameplayKeymapId = "bladerunner-gameplay";
+ const char *BladeRunnerEngine::kKiaKeymapId = "bladerunner-kia";
+ const char *BladeRunnerEngine::kCommonKeymapId = "bladerunner-common";
+@@ -1242,6 +1246,9 @@ void BladeRunnerEngine::gameTick() {
+ 
+ 	_overlays->tick();
+ 
++	if (g_rdsBladeHook)
++		g_rdsBladeHook(this, 0);
++
+ 	if (!inDialogueMenu) {
+ 		// TODO This is probably responsible for actors getting stuck in place
+ 		// after reaching a waypoint when dialoge menu is open
+@@ -1259,6 +1266,7 @@ void BladeRunnerEngine::gameTick() {
+ 	for (int i = 0, end = _gameInfo->getActorCount(); i != end; ++i) {
+ 		if (_actors[i]->getSetId() == setId) {
+ 			Common::Rect screenRect;
++			g_rdsWho = i;
+ 			if (_actors[i]->tick(backgroundChanged, &screenRect)) {
+ 				_zbuffer->mark(screenRect);
+ 			}
+@@ -1267,6 +1275,9 @@ void BladeRunnerEngine::gameTick() {
+ 
+ 	_items->tick();
+ 
++	if (g_rdsBladeHook)
++		g_rdsBladeHook(this, 1);
++
+ 	_itemPickup->tick();
+ 	_itemPickup->draw();
+ 
+@@ -1323,6 +1334,8 @@ void BladeRunnerEngine::gameTick() {
+ 	}
+ 
+ 	_mouse->tick(p.x, p.y);
++	if (g_rdsBladeHook)
++		g_rdsBladeHook(this, 2);
+ 	_mouse->draw(_surfaceFront, p.x, p.y);
+ 
+ 	if (_walkSoundId >= 0) {
+@@ -1338,7 +1351,11 @@ void BladeRunnerEngine::gameTick() {
+ 		_obstacles->draw();
+ 	}
+ 
++	if (g_rdsBladeHook)
++		g_rdsBladeHook(this, 3);
+ 	_subtitles->tick(_surfaceFront);
++	if (g_rdsBladeHook)
++		g_rdsBladeHook(this, 4);
+ 
+ 	 // Without this condition the game may flash back to the game screen
+ 	 // between and ending outtake and the end credits.
+@@ -2915,6 +2932,8 @@ void BladeRunnerEngine::ISez(const Common::String &str) {
+ }
+ 
+ void BladeRunnerEngine::blitToScreen(const Graphics::Surface &src) const {
++	if (g_rdsBladeHook)
++		g_rdsBladeHook(const_cast<BladeRunnerEngine *>(this), 5);
+ 	_framelimiter->wait();
+ 	_system->copyRectToScreen(src.getPixels(), src.pitch, 0, 0, src.w, src.h);
+ 	_system->updateScreen();
+diff --git a/engines/bladerunner/debugger.cpp b/engines/bladerunner/debugger.cpp
+index d6b535e8..644151f7 100644
+--- a/engines/bladerunner/debugger.cpp
++++ b/engines/bladerunner/debugger.cpp
+@@ -893,6 +893,22 @@ const struct SceneList {
+ 	{ 0, nullptr, 0, 0 }
+ };
+ 
++// RetroDepth: the set of a scene; the chapter, if the scene is not in this one
++bool rdsSceneSet(int scene, int &chapter, int &set) {
++	const int now = chapter == 3 || chapter == 5 ? chapter - 1 : chapter;
++	for (int pass = 0; pass < 2; ++pass) {
++		for (uint i = 0; sceneList[i].chapter != 0; ++i) {
++			if (sceneList[i].scene == scene && (pass || sceneList[i].chapter == now)) {
++				if (sceneList[i].chapter != now)
++					chapter = sceneList[i].chapter;
++				set = sceneList[i].set;
++				return true;
++			}
++		}
++	}
++	return false;
++}
++
+ // Auxialliary method to validate chapter, set and scene combination
+ // and if the triad is valid, then load that scene
+ bool Debugger::dbgAttemptToLoadChapterSetScene(int chapterId, int setId, int sceneId) {
+diff --git a/engines/bladerunner/dialogue_menu.cpp b/engines/bladerunner/dialogue_menu.cpp
+index 85a1ed46..39fb15c1 100644
+--- a/engines/bladerunner/dialogue_menu.cpp
++++ b/engines/bladerunner/dialogue_menu.cpp
+@@ -313,12 +313,14 @@ bool DialogueMenu::isOpen() const {
+ 	return _isVisible || _waitingForInput;
+ }
+ 
++int g_rdsAnswerTop = 0, g_rdsAnswerLine = 0; // where our program shows the answers, larger; 0: as the game does
++
+ void DialogueMenu::tick(int x, int y) {
+ 	if (!_isVisible || _listSize == 0) {
+ 		return;
+ 	}
+ 
+-	int line = (y - (_screenY + kBorderSize)) / kLineHeight;
++	int line = g_rdsAnswerLine ? (y - g_rdsAnswerTop) / g_rdsAnswerLine : (y - (_screenY + kBorderSize)) / kLineHeight;
+ 	line = CLIP(line, 0, _listSize - 1);
+ 
+ 	_selectedItemIndex = line;
+diff --git a/engines/bladerunner/dialogue_menu.h b/engines/bladerunner/dialogue_menu.h
+index 1e061172..dc787b07 100644
+--- a/engines/bladerunner/dialogue_menu.h
++++ b/engines/bladerunner/dialogue_menu.h
+@@ -36,7 +36,10 @@ class SaveFileReadStream;
+ class SaveFileWriteStream;
+ class TextResource;
+ 
++struct RdsBladeCapture;
++
+ class DialogueMenu {
++	friend struct RdsBladeCapture;
+ 	static const int kMaxItems = 10;
+ 	static const int kMaxRepeatHistory = 100;
+ 	static const int kLineHeight = 9;
+diff --git a/engines/bladerunner/item_pickup.h b/engines/bladerunner/item_pickup.h
+index e39f2368..605a3331 100644
+--- a/engines/bladerunner/item_pickup.h
++++ b/engines/bladerunner/item_pickup.h
+@@ -28,7 +28,10 @@ namespace BladeRunner {
+ 
+ class BladeRunnerEngine;
+ 
++struct RdsBladeCapture;
++
+ class ItemPickup {
++	friend struct RdsBladeCapture;
+ 	BladeRunnerEngine *_vm;
+ 
+ 	float        _facingStep;
+diff --git a/engines/bladerunner/items.cpp b/engines/bladerunner/items.cpp
+index 32285ff0..3a7a2a05 100644
+--- a/engines/bladerunner/items.cpp
++++ b/engines/bladerunner/items.cpp
+@@ -29,6 +29,8 @@
+ 
+ namespace BladeRunner {
+ 
++extern int g_rdsWho;
++
+ Items::Items(BladeRunnerEngine *vm) {
+ 	_vm = vm;
+ }
+@@ -79,6 +81,7 @@ void Items::tick() {
+ 		}
+ 		bool notPoliceMazeTarget = setId == kSetPS10_PS11_PS12_PS13 && !_items[i]->isTarget();
+ 		Common::Rect screenRect;
++		g_rdsWho = 1000 + _items[i]->_itemId;
+ 		if (_items[i]->tick(&screenRect, notPoliceMazeTarget)) {
+ 			_vm->_zbuffer->mark(screenRect);
+ 		}
+diff --git a/engines/bladerunner/mouse.h b/engines/bladerunner/mouse.h
+index a8dddf0c..bb6e4106 100644
+--- a/engines/bladerunner/mouse.h
++++ b/engines/bladerunner/mouse.h
+@@ -32,7 +32,10 @@ namespace BladeRunner {
+ 
+ class BladeRunnerEngine;
+ 
++struct RdsBladeCapture;
++
+ class Mouse {
++	friend struct RdsBladeCapture;
+ 	BladeRunnerEngine *_vm;
+ 
+ 	int _cursor;
+diff --git a/engines/bladerunner/regions.h b/engines/bladerunner/regions.h
+index e41d4857..de017771 100644
+--- a/engines/bladerunner/regions.h
++++ b/engines/bladerunner/regions.h
+@@ -32,7 +32,10 @@ namespace BladeRunner {
+ class SaveFileReadStream;
+ class SaveFileWriteStream;
+ 
++struct RdsBladeCapture;
++
+ class Regions {
++	friend struct RdsBladeCapture;
+ 	friend class Debugger;
+ 
+ 	struct Region {
+diff --git a/engines/bladerunner/scene_objects.h b/engines/bladerunner/scene_objects.h
+index 6b6ff784..1cf26150 100644
+--- a/engines/bladerunner/scene_objects.h
++++ b/engines/bladerunner/scene_objects.h
+@@ -40,7 +40,10 @@ enum SceneObjectType {
+ 	kSceneObjectTypeItem    = 2
+ };
+ 
++struct RdsBladeCapture;
++
+ class SceneObjects {
++	friend struct RdsBladeCapture;
+ 	friend class Debugger;
+ 
+ 	static const int kSceneObjectCount = 115;
+diff --git a/engines/bladerunner/slice_renderer.cpp b/engines/bladerunner/slice_renderer.cpp
+index 19014a30..32adf3b6 100644
+--- a/engines/bladerunner/slice_renderer.cpp
++++ b/engines/bladerunner/slice_renderer.cpp
+@@ -33,6 +33,9 @@
+ 
+ namespace BladeRunner {
+ 
++// RetroDepth hooks: see src/bridge/capture_blade.cpp
++void (*g_rdsSliceHook)(SliceRenderer *, int part, float slice, int y) = nullptr;
++
+ SliceRenderer::SliceRenderer(BladeRunnerEngine *vm) {
+ 	_vm = vm;
+ 	_pixelFormat = screenPixelFormat();
+@@ -440,6 +443,9 @@ void SliceRenderer::drawInWorld(int animationId, int animationFrame, Vector3 pos
+ 		drawShadowInWorld(transparency, surface, zbuffer);
+ 	}
+ 
++	if (g_rdsSliceHook)
++		g_rdsSliceHook(this, 0, 0, 0);
++
+ 	int frameY = sliceLineIterator._startY;
+ 
+ 	uint16 *zBufferLinePtr = zbuffer + BladeRunnerEngine::kOriginalGameWidth * frameY;
+@@ -467,6 +473,9 @@ void SliceRenderer::drawInWorld(int animationId, int animationFrame, Vector3 pos
+ 		_setEffectColor.g = setEffectColor.g * 31.0f * 65536.0f;
+ 		_setEffectColor.b = setEffectColor.b * 31.0f * 65536.0f;
+ 
++		if (g_rdsSliceHook)
++			g_rdsSliceHook(this, 1, sliceLine, frameY);
++
+ 		if (frameY >= 0 && frameY < surface.h) {
+ 			drawSlice((int)sliceLine, true, frameY, surface, zBufferLinePtr);
+ 		}
+@@ -475,6 +484,9 @@ void SliceRenderer::drawInWorld(int animationId, int animationFrame, Vector3 pos
+ 		++frameY;
+ 		zBufferLinePtr += BladeRunnerEngine::kOriginalGameWidth;
+ 	}
++
++	if (g_rdsSliceHook)
++		g_rdsSliceHook(this, 2, 0, 0);
+ }
+ 
+ void SliceRenderer::drawOnScreen(int animationId, int animationFrame, int screenX, int screenY, float facing, float scale, Graphics::Surface &surface) {
+diff --git a/engines/bladerunner/slice_renderer.h b/engines/bladerunner/slice_renderer.h
+index 8320855d..0ed344e0 100644
+--- a/engines/bladerunner/slice_renderer.h
++++ b/engines/bladerunner/slice_renderer.h
+@@ -42,7 +42,10 @@ class BladeRunnerEngine;
+ class Lights;
+ class SetEffects;
+ 
++struct RdsBladeCapture;
++
+ class SliceRenderer {
++	friend struct RdsBladeCapture;
+ 	BladeRunnerEngine *_vm;
+ 
+ 	int       _animation;
+diff --git a/engines/bladerunner/zbuffer.h b/engines/bladerunner/zbuffer.h
+index 17b89801..039994c7 100644
+--- a/engines/bladerunner/zbuffer.h
++++ b/engines/bladerunner/zbuffer.h
+@@ -46,7 +46,10 @@ public:
+ 	bool popRect(Common::Rect *rect);
+ };
+ 
++struct RdsBladeCapture;
++
+ class ZBuffer {
++	friend struct RdsBladeCapture;
+ 	int     _width;
+ 	int     _height;
+ 
 diff --git a/engines/engine.cpp b/engines/engine.cpp
 index 79cb8db7..2b6be578 100644
 --- a/engines/engine.cpp

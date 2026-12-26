@@ -63,7 +63,7 @@ int main(int argc, char **argv) {
         while (!pic && at + 1 < film.size() && film[at + 1].t <= f * 1000u / fps) ++at;
         if (film[at].s != cur) {
             const unsigned had = scene.texture, geo = scene.geometry; auto n = film[at].s; updateScene(scene, *n, cur.get(), "rooms/" + n->game);
-            if (scene.texture != had || scene.geometry != geo) { r.setFixed(scene.fixed); r.setAround(scene, n->picture, n->palette); }
+            if (scene.texture != had || scene.geometry != geo) { r.setRoom(scene, !scene.deep || scene.geometry != geo); r.setAround(scene, n->picture, n->palette); }
             r.setActors(scene.actors); r.setPalette(n->palette); cur = n;
         }
         const Perspective &q = scene.p; const float aspect = (float)W / H, bend = q.bend > 0 ? q.bend : 1 / q.dist;
