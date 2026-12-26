@@ -3,9 +3,14 @@
 #include "name.h"
 #include "host.h"
 #include "version.h"
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#else
+#include "quest/quest.h"
+#include "quest/canvas.h"
+#endif
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -18,6 +23,11 @@ namespace rds {
 namespace {
 
 constexpr int W = 1280, H = 960, kCols = 3, kRows = 2, kPer = kCols * kRows, kTop = 150, kCw = 384, kCh = 352, kGap = 24, kLeft = (W - kCols * kCw - (kCols - 1) * kGap) / 2;
+#ifdef _WIN32
+const char *kBrowser = "The page is open in the browser on your PC.";
+#else
+const char *kBrowser = "The page is open in the headset's browser.";
+#endif
 constexpr int kLook = 205;
 constexpr int kPlay = 0, kContinue = 100, kPrev = 200, kNext = 201, kAgain = 202, kClose = 203, kUpdate = 204;    // what a point of the menu does
 
@@ -47,14 +57,21 @@ void toggleLook() { smoothLook = !smoothLook; if (!g_look.empty()) { std::ofstre
 std::string speaks(const std::string &dir) {
     const char *all[][2] = {{"english", "en"}, {"spanish", "es"}, {"french", "fr"}, {"german", "de"}, {"italian", "it"}}; std::error_code e;
     for (auto &k : all) if (fs::exists(fs::u8path(dir) / (std::string(k[0]) + ".txt"), e)) return k[1];
-    switch (PRIMARYLANGID(GetUserDefaultUILanguage())) { case LANG_SPANISH: return "es"; case LANG_FRENCH: return "fr"; case LANG_GERMAN: return "de"; case LANG_ITALIAN: return "it"; } return "en";
+#ifdef _WIN32
+    switch (PRIMARYLANGID(GetUserDefaultUILanguage())) { case LANG_SPANISH: return "es"; case LANG_FRENCH: return "fr"; case LANG_GERMAN: return "de"; case LANG_ITALIAN: return "it"; }
+#else
+    for (auto &k : all) if (quest::language() == k[1]) return k[1];
+#endif
+    return "en";
 }
 bool manyLanguages(const std::string &dir) { std::error_code e; if (fs::exists(fs::u8path(dir) / "sky.dsk", e)) return true;      // the engine takes English if it is not there
     const auto n = fs::file_size(fs::u8path(dir) / "intro.stk", e); if (e) return false; for (auto &k : kGob) if (k.size == (int)n) return std::strstr(k.language, "languages"); return false; }
 namespace {
 std::string lower(std::string s) { for (auto &c : s) if (c >= 'A' && c <= 'Z') c += 32; return s; }
 std::string utf8(const fs::path &p) { auto u = p.u8string(); return {u.begin(), u.end()}; }
+#ifdef _WIN32
 std::wstring wide(const std::string &s) { std::wstring r(MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), nullptr, 0), 0); MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), r.data(), (int)r.size()); return r; }
+#endif
 
 // The texts are stored plainly, each byte xor 0x69 (not in the newer games): count common words.
 std::string wording(const std::string &d, int most) {
@@ -86,6 +103,7 @@ int newest(const fs::path &dir) {
     return slot;
 }
 
+#ifdef _WIN32
 struct Canvas {
     HDC dc = CreateCompatibleDC(nullptr); HBITMAP bmp; std::uint32_t *px = nullptr;
     Canvas() { BITMAPINFO b{}; b.bmiHeader = {sizeof(BITMAPINFOHEADER), W, -H, 1, 32, BI_RGB, 0, 0, 0, 0, 0}; bmp = CreateDIBSection(dc, &b, DIB_RGB_COLORS, (void **)&px, nullptr, 0); SelectObject(dc, bmp); SetBkMode(dc, TRANSPARENT); }
@@ -95,7 +113,17 @@ struct Canvas {
         HFONT f = CreateFontW(-size, 0, 0, 0, bold ? FW_SEMIBOLD : FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, ANTIALIASED_QUALITY, 0, L"Segoe UI"); HGDIOBJ o = SelectObject(dc, f);
         SetTextColor(dc, c); RECT r{x, y, x + w, y + h}; const std::wstring t = wide(s); DrawTextW(dc, t.c_str(), (int)t.size(), &r, how | DT_NOPREFIX | DT_END_ELLIPSIS); SelectObject(dc, o); DeleteObject(f);
     }
-    void take(ScreenFrame &f) { GdiFlush(); f.w = W; f.h = H; f.overlay = true; f.rgba.resize((std::size_t)W * H); for (std::size_t i = 0; i < f.rgba.size(); ++i) { const std::uint32_t p = px[i]; f.rgba[i] = 0xFF000000u | (p & 0xFF00) | (p >> 16 & 0xFF) | (p & 0xFF) << 16; } }
+    // One of our own pictures (savePicture): the upper `part` hundredths, made to fit.
+    bool picture(const std::string &file, int x, int y, int w, int h, int part) {
+        HANDLE b = LoadImageW(nullptr, wide(file).c_str(), IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE | LR_CREATEDIBSECTION); if (!b) return false;
+        HDC d = CreateCompatibleDC(dc); SelectObject(d, b); BITMAP m; GetObject(b, sizeof m, &m); SetStretchBltMode(dc, HALFTONE); StretchBlt(dc, x, y, w, h, d, 0, 0, m.bmWidth, m.bmHeight * part / 100, SRCCOPY); DeleteDC(d); DeleteObject(b); return true;
+    }
+    void flush() { GdiFlush(); }
+#else
+struct Canvas : PlainCanvas<W, H> {
+    void flush() {}
+#endif
+    void take(ScreenFrame &f) { flush(); f.w = W; f.h = H; f.overlay = true; f.rgba.resize((std::size_t)W * H); for (std::size_t i = 0; i < f.rgba.size(); ++i) { const std::uint32_t p = px[i]; f.rgba[i] = 0xFF000000u | (p & 0xFF00) | (p >> 16 & 0xFF) | (p & 0xFF) << 16; } }
     void back() { for (int y = 0; y < H; ++y) { const int k = y * 26 / H; const std::uint32_t c = (14 + k / 2) << 16 | (14 + k / 2) << 8 | (28 + k); std::fill_n(px + (std::size_t)y * W, W, c); } }
 };
 const COLORREF kWhite = RGB(240, 240, 248), kGrey = RGB(160, 164, 188), kGold = RGB(255, 196, 80), kCard = RGB(38, 40, 62), kHot = RGB(62, 66, 104);
@@ -202,7 +230,7 @@ Shelf::Act Shelf::click(int &game) {
     if (h == kClose) return Act::Close;
     if (h == kLook) { toggleLook(); return Act::None; }
     if (h == kAgain) { say.clear(); scan(); return Act::None; }
-    if (h == kUpdate) { say = "The page is open in the browser on your PC."; UpdateCheck::openPage(); return Act::None; }
+    if (h == kUpdate) { say = kBrowser; UpdateCheck::openPage(); return Act::None; }
     if (h == kPrev) { --page; return Act::None; }
     if (h == kNext) { ++page; return Act::None; }
     game = page * kPer + h % 100; return h >= kContinue ? Act::Continue : Act::Play;
@@ -240,7 +268,7 @@ void Shelf::draw(ScreenFrame &f, int letters) const {
         c.box(X, Y, kCw, kCh, (on ? lit : back)[g.kind]);
         // The picture of the last visit, 320 x 200 shown as 4 : 3 would be too tall: the upper part, where the room is.
         const int pw = kCw - 16, ph = 196; bool shown = false;
-        if (HANDLE b = LoadImageW(nullptr, wide(g.saves + "/shelf.bmp").c_str(), IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE | LR_CREATEDIBSECTION)) { HDC d = CreateCompatibleDC(c.dc); SelectObject(d, b); BITMAP m; GetObject(b, sizeof m, &m); SetStretchBltMode(c.dc, HALFTONE); StretchBlt(c.dc, X + 8, Y + 8, pw, ph, d, 0, 0, m.bmWidth, m.bmHeight * 72 / 100, SRCCOPY); DeleteDC(d); DeleteObject(b); shown = true; }
+        shown = c.picture(g.saves + "/shelf.bmp", X + 8, Y + 8, pw, ph, 72);
         if (!shown) { c.box(X + 8, Y + 8, pw, ph, RGB(24, 26, 44)); c.text(g.title, X + 28, Y + 60, pw - 40, ph - 40, 34, kGrey, DT_CENTER | DT_WORDBREAK, true); }
         { const int w = g.kind == ShelfGame::No ? 150 : 104; const COLORREF chip[] = {RGB(60, 190, 110), RGB(240, 190, 60), RGB(225, 80, 80)}; c.box(X + 8 + pw - w, Y + 8, w, 30, chip[g.kind]); c.text(word[g.kind], X + 8 + pw - w, Y + 10, w, 26, 20, RGB(16, 18, 26), DT_CENTER, true); }
         c.text(g.title, X + 14, Y + 206, kCw - 28, 40, 27, kWhite, DT_LEFT, true); c.text(g.note, X + 14, Y + 246, kCw - 28, 34, 23, kGrey);
@@ -260,12 +288,16 @@ void Shelf::draw(ScreenFrame &f, int letters) const {
     c.take(f);
 }
 
+#ifndef _WIN32
+void Shelf::restart(const std::string &m) { quest::restart(m); }
+#else
 void Shelf::restart(const std::string &m) {
     std::wstring line = GetCommandLineW(); if (line.find(L"--selftest") != std::wstring::npos && !GetEnvironmentVariableW(L"RDS_RESTART", nullptr, 0)) return;   // the variable: once, to test this
     SetEnvironmentVariableW(L"RDS_RESTART", nullptr);
     SetEnvironmentVariableW(L"RDS_SAY", wide(m).c_str()); STARTUPINFOW s{}; s.cb = sizeof s; PROCESS_INFORMATION p{};
     if (CreateProcessW(nullptr, line.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &s, &p)) { CloseHandle(p.hThread); CloseHandle(p.hProcess); }
 }
+#endif
 
 void Shelf::loading(ScreenFrame &f, const std::string &title) {
     Canvas c; c.back(); c.text(title, 60, 380, W - 120, 80, 48, kWhite, DT_CENTER, true); c.text("Loading...", 60, 470, W - 120, 50, 30, kGrey, DT_CENTER); c.take(f);

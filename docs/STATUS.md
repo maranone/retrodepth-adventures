@@ -214,3 +214,9 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - `Logic::fnGetTo` ran past the end of its table when there is no way to the place asked for; it stops now. Seen only after a jump of our tools.
 - Tools: `j:N` in rds_probe jumps to a room by the makers' script. The walk test puts the hero anywhere, which crashes the game's own code in 82, 90 and 91 and stops it in 13; normal play does not.
 - Not done: played from start to finish; the floppy versions were not tried.
+
+## 2026-12-26: Meta Quest
+- `quest/` (build) and `src/quest/` (files, sound, menu drawing, network in place of Windows'). The rest is the PC's code.
+- Tests: `QABI=x86_64 bash quest/build.sh test` puts the simulated headset into the package, for Android's emulator; orders in `RetroDepth/args.txt`.
+  The emulator cannot run the ARM build: its translator lacks an instruction. Not tested yet: a real headset, its speed, the smoothing of edges while drawing.
+- `steady()` in `vr_main.cpp`: lowers the detail (100 to 60 %) when pictures come late.

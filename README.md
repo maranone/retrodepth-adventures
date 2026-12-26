@@ -3,6 +3,7 @@
 *Powered by [ScummVM](https://www.scummvm.org), but not made or endorsed by the ScummVM team.*
 
 Classic point-and-click adventures **inside** their rooms: lean, look around and walk about, in a VR headset or on a normal screen.
+For Windows, and now also directly on a **Meta Quest** without a PC.
 The pictures are the original ones. Every room was given depth by hand.
 
 ## Games that are ready
@@ -33,6 +34,8 @@ The pictures are the original ones. Every room was given depth by hand.
 **No games are included.** You need your own copies.
 
 ## Play
+
+**On a Meta Quest without a PC** (new, please report how it runs): see [QUEST.md](docs/QUEST.md). On Windows:
 
 1. Download the zip from [Releases](https://github.com/maranone/retrodepth-adventures/releases/latest) and unpack it ([what is new](CHANGELOG.md)). Windows 10 or 11, 64 bit.
 2. Put each game's folder into `roms` (unpacked, not as a zip).
@@ -84,6 +87,9 @@ Then, in the folder of the source:
     bash tools/get_deps.sh       ScummVM 2026.3.0 with our patch, FLAC and libmad
     build.bat                    the programs, in output\bin
     bash tools/dist.sh           the folder to share, in dist
+
+For the Quest: Android's SDK with NDK 27, CMake 3.31.5 and build tools 35, and the Java of Android Studio. Then `bash quest/build_deps.sh`,
+`bash quest/build_scummvm.sh` (in the MINGW64 window) and `bash quest/build.sh`.
 
 `Play-VR.bat`, `Play-3D.bat` and the others start a game directly from `gamedata\...`.
 

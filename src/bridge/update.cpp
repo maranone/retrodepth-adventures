@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "update.h"
 #include "version.h"
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <winhttp.h>
 #include <shellapi.h>
+#else
+#include "quest/quest.h"
+#endif
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -31,6 +35,10 @@ bool newer(const std::string &a, const std::string &b) {
     for (int i = 0; i < 3; ++i) if (x[i] != y[i]) return x[i] > y[i];
     return false;
 }
+#ifndef _WIN32
+static std::string fetch() { return quest::fetch(RDS_HOME "/releases/latest/download/version.txt"); }
+void UpdateCheck::openPage() { quest::openPage(RDS_HOME "/releases/latest"); }
+#else
 static std::string fetch() {
     std::string out; auto use = [](HINTERNET h) { return std::unique_ptr<void, decltype(&WinHttpCloseHandle)>(h, WinHttpCloseHandle); };
     auto s = use(WinHttpOpen(L"retrodepth-adventures", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, nullptr, nullptr, 0)); if (!s) return out;
@@ -42,6 +50,7 @@ static std::string fetch() {
     char b[4096]; while (out.size() < 65536 && WinHttpReadData(q.get(), b, sizeof b, &n) && n) out.append(b, n);
     return out;
 }
+#endif
 void UpdateCheck::start(const std::string &root) {
     std::error_code e; if (state || std::filesystem::exists(std::filesystem::u8path(root + "/no-update-check.txt"), e)) return;
     state = std::make_shared<State>();
@@ -53,5 +62,7 @@ void UpdateCheck::start(const std::string &root) {
     }).detach();
 }
 std::shared_ptr<const Release> UpdateCheck::answer() const { if (!state) return nullptr; std::lock_guard<std::mutex> l(state->m); return state->r; }
+#ifdef _WIN32
 void UpdateCheck::openPage() { ShellExecuteW(nullptr, L"open", L"" RDS_HOME "/releases/latest", nullptr, nullptr, SW_SHOWNORMAL); }
+#endif
 }

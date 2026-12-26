@@ -2,16 +2,29 @@
 // The game in VR (OpenXR, OpenGL). You sit at each room's home eye point.
 //   rds_vr <gameDir> [--slot N] [--room N] [--selftest <file prefix>]
 //   RDS_XR_RUNTIME=<manifest.json> picks a runtime (the simulated headset); otherwise the active one is used.
+#ifdef __ANDROID__
+#include "quest/quest.h"
+#include <SDL.h>
+#include <EGL/egl.h>
+#include <EGL/eglext.h>
+#include <android_native_app_glue.h>
+#include <dlfcn.h>
+#include <jni.h>
+#include <glad/glad.h>
+#define XR_USE_PLATFORM_ANDROID
+#define XR_USE_GRAPHICS_API_OPENGL_ES
+#else
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <unknwn.h>
 #include <SDL.h>
-#include <chrono>
 #include <SDL_syswm.h>
 #include <glad/glad.h>
 #define XR_USE_PLATFORM_WIN32
 #define XR_USE_GRAPHICS_API_OPENGL
+#endif
+#include <chrono>
 #define XR_NO_PROTOTYPES
 #include <openxr/openxr.h>
 #include <openxr/openxr_platform.h>
@@ -82,7 +95,14 @@ public:
     X(CreateReferenceSpace) X(StringToPath) X(CreateActionSet) X(CreateAction) X(SuggestInteractionProfileBindings) X(AttachSessionActionSets) X(SyncActions) \
     X(GetActionStateBoolean) X(GetActionStateFloat) X(GetActionStateVector2f) X(CreateActionSpace) X(LocateSpace) X(ApplyHapticFeedback) X(LocateViews) \
     X(EnumerateViewConfigurationViews) X(EnumerateSwapchainFormats) X(CreateSwapchain) X(EnumerateSwapchainImages) X(AcquireSwapchainImage) X(WaitSwapchainImage) X(ReleaseSwapchainImage) \
-    X(WaitFrame) X(BeginFrame) X(EndFrame) X(GetOpenGLGraphicsRequirementsKHR)
+    X(WaitFrame) X(BeginFrame) X(EndFrame) XR_GL_REQUIREMENTS(X)
+#ifdef __ANDROID__
+#define XR_GL_REQUIREMENTS(X) X(GetOpenGLESGraphicsRequirementsKHR)
+using GlImage = XrSwapchainImageOpenGLESKHR; constexpr auto kGlImage = XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_ES_KHR;
+#else
+#define XR_GL_REQUIREMENTS(X) X(GetOpenGLGraphicsRequirementsKHR)
+using GlImage = XrSwapchainImageOpenGLKHR; constexpr auto kGlImage = XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR;
+#endif
 struct Xr {
 #define X(n) PFN_xr##n n = nullptr;
     XR_FUNCS(X)
@@ -94,6 +114,37 @@ struct Xr {
     int samples = 0;
 
     static void check(XrResult r, const char *what) { if (XR_FAILED(r)) throw std::runtime_error(std::string(what) + " failed (OpenXR error " + std::to_string((int)r) + ")"); }
+#ifdef __ANDROID__
+    // The headset's own runtime through Khronos' loader. A test package carries the simulated headset instead.
+    PFN_xrGetInstanceProcAddr runtime(const void *&next) {
+        static XrInstanceCreateInfoAndroidKHR ai{XR_TYPE_INSTANCE_CREATE_INFO_ANDROID_KHR}; ANativeActivity *me = quest::app->activity; ai.applicationVM = me->vm; ai.applicationActivity = me->clazz;
+        if (void *mock = dlopen("librds_xrmock.so", RTLD_NOW)) {
+            XrNegotiateLoaderInfo li{XR_LOADER_INTERFACE_STRUCT_LOADER_INFO, XR_LOADER_INFO_STRUCT_VERSION, sizeof(XrNegotiateLoaderInfo), 1, XR_CURRENT_LOADER_RUNTIME_VERSION, XR_MAKE_VERSION(1, 0, 0), XR_MAKE_VERSION(1, 0x3ff, 0xfff)};
+            XrNegotiateRuntimeRequest rq{XR_LOADER_INTERFACE_STRUCT_RUNTIME_REQUEST, XR_RUNTIME_INFO_STRUCT_VERSION, sizeof(XrNegotiateRuntimeRequest), 0, 0, nullptr};
+            check(((PFN_xrNegotiateLoaderRuntimeInterface)dlsym(mock, "xrNegotiateLoaderRuntimeInterface"))(&li, &rq), "simulated headset"); simulated = true; return rq.getInstanceProcAddr;
+        }
+        void *l = dlopen("libopenxr_loader.so", RTLD_NOW); auto get = l ? (PFN_xrGetInstanceProcAddr)dlsym(l, "xrGetInstanceProcAddr") : nullptr; if (!get) throw std::runtime_error("The OpenXR loader is missing.");
+        PFN_xrInitializeLoaderKHR init = nullptr; XrLoaderInitInfoAndroidKHR ii{XR_TYPE_LOADER_INIT_INFO_ANDROID_KHR, nullptr, me->vm, me->clazz};
+        if (XR_SUCCEEDED(get(XR_NULL_HANDLE, "xrInitializeLoaderKHR", (PFN_xrVoidFunction *)&init)) && init) check(init((XrLoaderInitInfoBaseHeaderKHR *)&ii), "OpenXR loader");
+        next = &ai; return get;
+    }
+    bool simulated = false; PFN_xrPerfSettingsSetPerformanceLevelEXT level = nullptr;
+    void load() {
+        const void *next = nullptr; const PFN_xrGetInstanceProcAddr get = runtime(next); check(get(XR_NULL_HANDLE, "xrCreateInstance", (PFN_xrVoidFunction *)&CreateInstance), "xrCreateInstance");
+        std::vector<const char *> ext{XR_KHR_OPENGL_ES_ENABLE_EXTENSION_NAME}; bool perf = false;
+        if (!simulated) {
+            ext.push_back(XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME); PFN_xrEnumerateInstanceExtensionProperties en = nullptr; std::uint32_t n = 0;
+            if (XR_SUCCEEDED(get(XR_NULL_HANDLE, "xrEnumerateInstanceExtensionProperties", (PFN_xrVoidFunction *)&en)) && XR_SUCCEEDED(en(nullptr, 0, &n, nullptr))) { std::vector<XrExtensionProperties> p(n, {XR_TYPE_EXTENSION_PROPERTIES}); if (XR_SUCCEEDED(en(nullptr, n, &n, p.data()))) for (auto &q : p) perf |= !std::strcmp(q.extensionName, XR_EXT_PERFORMANCE_SETTINGS_EXTENSION_NAME); }
+            if (perf) ext.push_back(XR_EXT_PERFORMANCE_SETTINGS_EXTENSION_NAME);
+        }
+        XrInstanceCreateInfo ci{XR_TYPE_INSTANCE_CREATE_INFO, next}; std::strcpy(ci.applicationInfo.applicationName, "RetroDepth Adventures"); std::strcpy(ci.applicationInfo.engineName, "rdscumm");
+        ci.applicationInfo.apiVersion = XR_MAKE_VERSION(1, 0, 0); ci.enabledExtensionCount = (std::uint32_t)ext.size(); ci.enabledExtensionNames = ext.data(); check(CreateInstance(&ci, &inst), "The headset's OpenXR");
+#define X(n) if (std::strcmp(#n, "CreateInstance") && XR_FAILED(get(inst, "xr" #n, (PFN_xrVoidFunction *)&n))) throw std::runtime_error("The VR runtime lacks xr" #n);
+        XR_FUNCS(X)
+#undef X
+        if (perf) get(inst, "xrPerfSettingsSetPerformanceLevelEXT", (PFN_xrVoidFunction *)&level);
+    }
+#else
     static std::string manifest() {
         if (const char *e = std::getenv("RDS_XR_RUNTIME"); e && *e) return e;
         if (const char *e = std::getenv("XR_RUNTIME_JSON"); e && *e) return e;
@@ -124,14 +175,33 @@ struct Xr {
         XR_FUNCS(X)
 #undef X
     }
+#endif
     XrPath path(const char *s) { XrPath p{}; check(StringToPath(inst, s, &p), s); return p; }
+#ifdef __ANDROID__
+    PFNGLFRAMEBUFFERTEXTURE2DMULTISAMPLEEXTPROC inTile = nullptr; PFNGLRENDERBUFFERSTORAGEMULTISAMPLEEXTPROC inTileDepth = nullptr;      // the headset's chip smooths edges while it draws, at next to no cost
+    void open(EGLDisplay display, EGLConfig config, EGLContext context) {
+#else
     void open(HDC dc, HGLRC gl) {
+#endif
         load();
         XrSystemGetInfo si{XR_TYPE_SYSTEM_GET_INFO}; si.formFactor = XR_FORM_FACTOR_HEAD_MOUNTED_DISPLAY;
         const XrResult r = GetSystem(inst, &si, &sys); if (XR_FAILED(r)) throw std::runtime_error("No headset is connected (OpenXR error " + std::to_string((int)r) + ").\nConnect it first (Virtual Desktop, Meta Link or SteamVR), then start again.");
+#ifdef __ANDROID__
+        XrGraphicsRequirementsOpenGLESKHR rq{XR_TYPE_GRAPHICS_REQUIREMENTS_OPENGL_ES_KHR}; check(GetOpenGLESGraphicsRequirementsKHR(inst, sys, &rq), "graphics requirements");
+        XrGraphicsBindingOpenGLESAndroidKHR gb{XR_TYPE_GRAPHICS_BINDING_OPENGL_ES_ANDROID_KHR, nullptr, display, config, context};
+        const std::string has = (const char *)glGetString(GL_EXTENSIONS); std::printf("graphics: %s, %s\n", (const char *)glGetString(GL_RENDERER), (const char *)glGetString(GL_VERSION));
+        std::printf("graphics: extensions %s\n", has.c_str());
+        if (!simulated && has.find("GL_EXT_multisampled_render_to_texture") != std::string::npos) { inTile = (PFNGLFRAMEBUFFERTEXTURE2DMULTISAMPLEEXTPROC)eglGetProcAddress("glFramebufferTexture2DMultisampleEXT"); inTileDepth = (PFNGLRENDERBUFFERSTORAGEMULTISAMPLEEXTPROC)eglGetProcAddress("glRenderbufferStorageMultisampleEXT"); }
+        if (has.find("GL_EXT_sRGB_write_control") != std::string::npos) glDisable(GL_FRAMEBUFFER_SRGB_EXT);      // our colours are ready for the screen, as on the PC; without this: see shader() in renderer.cpp
+#else
         XrGraphicsRequirementsOpenGLKHR rq{XR_TYPE_GRAPHICS_REQUIREMENTS_OPENGL_KHR}; check(GetOpenGLGraphicsRequirementsKHR(inst, sys, &rq), "graphics requirements");
         XrGraphicsBindingOpenGLWin32KHR gb{XR_TYPE_GRAPHICS_BINDING_OPENGL_WIN32_KHR, nullptr, dc, gl};
+#endif
         XrSessionCreateInfo sc{XR_TYPE_SESSION_CREATE_INFO, &gb, 0, sys}; check(CreateSession(inst, &sc, &ses), "session");
+#ifdef __ANDROID__
+        if (level) for (auto d : {XR_PERF_SETTINGS_DOMAIN_CPU_EXT, XR_PERF_SETTINGS_DOMAIN_GPU_EXT}) level(ses, d, XR_PERF_SETTINGS_LEVEL_SUSTAINED_HIGH_EXT);
+#endif
+       
         XrReferenceSpaceCreateInfo rs{XR_TYPE_REFERENCE_SPACE_CREATE_INFO}; rs.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_LOCAL; rs.poseInReferenceSpace.orientation.w = 1; check(CreateReferenceSpace(ses, &rs, &space), "space");
         actions();
         std::uint32_t n = 0; EnumerateSwapchainFormats(ses, 0, &n, nullptr); std::vector<std::int64_t> fm(n); EnumerateSwapchainFormats(ses, n, &n, fm.data());
@@ -142,9 +212,17 @@ struct Xr {
             Eye &y = eye[e]; y.w = vc[e].recommendedImageRectWidth; y.h = vc[e].recommendedImageRectHeight;
             XrSwapchainCreateInfo ci{XR_TYPE_SWAPCHAIN_CREATE_INFO}; ci.usageFlags = XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT | XR_SWAPCHAIN_USAGE_SAMPLED_BIT; ci.format = fmt; ci.sampleCount = 1; ci.width = y.w; ci.height = y.h; ci.faceCount = ci.arraySize = ci.mipCount = 1;
             check(CreateSwapchain(ses, &ci, &y.sc), "eye image"); EnumerateSwapchainImages(y.sc, 0, &n, nullptr);
-            std::vector<XrSwapchainImageOpenGLKHR> im(n, {XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR}); check(EnumerateSwapchainImages(y.sc, n, &n, (XrSwapchainImageBaseHeader *)im.data()), "eye images");
+            std::vector<GlImage> im(n, {kGlImage}); check(EnumerateSwapchainImages(y.sc, n, &n, (XrSwapchainImageBaseHeader *)im.data()), "eye images");
             glGenRenderbuffers(1, &y.depth); glBindRenderbuffer(GL_RENDERBUFFER, y.depth); glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, y.w, y.h);
             y.fbo.resize(n); glGenFramebuffers(n, y.fbo.data());
+#ifdef __ANDROID__
+            if (inTile && inTileDepth) {
+                glBindRenderbuffer(GL_RENDERBUFFER, y.depth); inTileDepth(GL_RENDERBUFFER, samples = 4, GL_DEPTH_COMPONENT24, y.w, y.h); bool good = true;
+                for (std::uint32_t i = 0; i < n; ++i) { glBindFramebuffer(GL_FRAMEBUFFER, y.fbo[i]); inTile(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, im[i].image, 0, 4); glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, y.depth); good &= glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE; }
+                if (!e) std::printf("graphics: %d x %d for each eye, format %lld, edges smoothed %s\n", y.w, y.h, (long long)fmt, good ? "while drawing" : "not at all"); if (good) continue;
+                glBindRenderbuffer(GL_RENDERBUFFER, y.depth); glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, y.w, y.h);
+            }
+#endif
             for (std::uint32_t i = 0; i < n; ++i) { glBindFramebuffer(GL_FRAMEBUFFER, y.fbo[i]); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, im[i].image, 0); glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, y.depth); }
             int most = 0; glGetIntegerv(GL_MAX_SAMPLES, &most); if ((samples = std::min(most, 4)) > 1) {
                 unsigned rb[2]; glGenFramebuffers(1, &y.fine); glBindFramebuffer(GL_FRAMEBUFFER, y.fine); glGenRenderbuffers(2, rb);
@@ -656,14 +734,23 @@ struct Vr {
                 for (int e = 0; e < 2; ++e) {
                     auto &y = xr.eye[e]; std::uint32_t i = 0; XrSwapchainImageAcquireInfo ai{XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO}; Xr::check(xr.AcquireSwapchainImage(y.sc, &ai, &i), "acquire");
                     XrSwapchainImageWaitInfo iw{XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO, nullptr, XR_INFINITE_DURATION}; Xr::check(xr.WaitSwapchainImage(y.sc, &iw), "wait image");
+#ifndef __ANDROID__
                     static unsigned clock_ = 0; const bool timed = std::getenv("RDS_GPU") && !e; if (timed) { if (!clock_) glGenQueries(1, &clock_); glBeginQuery(GL_TIME_ELAPSED, clock_); }
-                    glBindFramebuffer(GL_FRAMEBUFFER, y.fine ? y.fine : y.fbo[i]); eyeView(v[e], y.w, y.h);
-                    if (y.fine) { glBindFramebuffer(GL_READ_FRAMEBUFFER, y.fine); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, y.fbo[i]); glBlitFramebuffer(0, 0, y.w, y.h, 0, 0, y.w, y.h, GL_COLOR_BUFFER_BIT, GL_NEAREST); glBindFramebuffer(GL_FRAMEBUFFER, y.fbo[i]); }
+#endif
+                    const int ew = int(y.w * detail), eh = int(y.h * detail);
+                    glBindFramebuffer(GL_FRAMEBUFFER, y.fine ? y.fine : y.fbo[i]); eyeView(v[e], ew, eh);
+                    if (y.fine) { glBindFramebuffer(GL_READ_FRAMEBUFFER, y.fine); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, y.fbo[i]); glBlitFramebuffer(0, 0, ew, eh, 0, 0, ew, eh, GL_COLOR_BUFFER_BIT, GL_NEAREST); glBindFramebuffer(GL_FRAMEBUFFER, y.fbo[i]); }
+#ifndef __ANDROID__
                     if (timed) { glEndQuery(GL_TIME_ELAPSED); GLuint64 ns = 0; glGetQueryObjectui64v(clock_, GL_QUERY_RESULT, &ns); gpu.push_back(ns * 1e-6f); }
+#endif
                     if (!shot.empty()) { std::vector<std::uint32_t> p((std::size_t)y.w * y.h), q(p.size()); glReadPixels(0, 0, y.w, y.h, GL_RGBA, GL_UNSIGNED_BYTE, p.data()); for (int k = 0; k < y.h; ++k) std::copy_n(&p[(std::size_t)(y.h - 1 - k) * y.w], y.w, &q[(std::size_t)k * y.w]); stbi_write_png((shot + (e ? "R.png" : "L.png")).c_str(), y.w, y.h, 4, q.data(), y.w * 4); }
+#ifdef __ANDROID__
+                    const GLenum gone = GL_DEPTH_ATTACHMENT; glInvalidateFramebuffer(GL_FRAMEBUFFER, 1, &gone);
+#else
                     if (!e) { int ww, wh; SDL_GetWindowSize(win, &ww, &wh); glBindFramebuffer(GL_READ_FRAMEBUFFER, y.fbo[i]); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0); glBlitFramebuffer(0, 0, y.w, y.h, 0, 0, ww, wh, GL_COLOR_BUFFER_BIT, GL_LINEAR); }
+#endif
                     XrSwapchainImageReleaseInfo ri{XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO}; Xr::check(xr.ReleaseSwapchainImage(y.sc, &ri), "release");
-                    pv[e] = {XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW, nullptr, v[e].pose, v[e].fov, {y.sc, {{0, 0}, {y.w, y.h}}, 0}};
+                    pv[e] = {XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW, nullptr, v[e].pose, v[e].fov, {y.sc, {{0, 0}, {ew, eh}}, 0}};
                 }
                 shot.clear(); lay.space = xr.space; lay.viewCount = 2; lay.views = pv;
             }
@@ -671,10 +758,28 @@ struct Vr {
         if (work.size() < 20000) work.push_back(std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - began).count());
         const XrCompositionLayerBaseHeader *ls[] = {(XrCompositionLayerBaseHeader *)&lay};
         XrFrameEndInfo ei{XR_TYPE_FRAME_END_INFO, nullptr, fs.predictedDisplayTime, XR_ENVIRONMENT_BLEND_MODE_OPAQUE, ok ? 1u : 0u, ok ? ls : nullptr}; Xr::check(xr.EndFrame(xr.ses, &ei), "end frame");
+#ifdef __ANDROID__
+        steady(fs);
+#else
         SDL_GL_SwapWindow(win);
+#endif
     }
+    // Pictures that come late make people sick: a headset that is too slow draws fewer dots, not fewer pictures. Never more again: that would show.
+    float detail = 1; XrTime lastShown = 0; int shown = 0, late = 0, badTimes = 0; bool wasSmooth = true;
+    void steady(const XrFrameState &f) {
+        if (wasSmooth != smoothLook) { wasSmooth = smoothLook; detail = 1; badTimes = 0; }
+        const XrTime d = f.predictedDisplayTime - lastShown; lastShown = f.predictedDisplayTime; if (f.predictedDisplayPeriod <= 0 || d > 10 * f.predictedDisplayPeriod || !f.shouldRender) return;      // a new room or a pause, not a slow chip
+        ++shown; late += d > f.predictedDisplayPeriod * 3 / 2; if (shown < 72) return;
+        if (++minute_ % 30 == 0) std::printf("speed: %d of %d pictures late, %.0f per second possible, detail %d %%\n", late, shown, 1e9f / f.predictedDisplayPeriod, int(detail * 100));
+        badTimes = late > shown / 8 ? badTimes + 1 : 0; shown = late = 0;
+        if (badTimes >= 3 && detail > .6f) { detail = std::max(.6f, detail - .1f); badTimes = 0; std::printf("speed: too slow, detail now %d %%\n", int(detail * 100)); }
+    }
+    int minute_ = 0;
 };
 
+#ifdef __ANDROID__
+static void _putenv_s(const char *n, const char *v) { setenv(n, v, 1); }
+#endif
 static void env(const char *n, float v) { char b[32]; std::snprintf(b, sizeof b, "%f", v); _putenv_s(n, b); }
 
 // Simulated headset only: skips the intro, looks around, points at places and pulls the trigger.
@@ -1015,6 +1120,37 @@ static int menutest(Vr &a, const std::string &out) {
     return bad || !end ? 3 : 0;
 }
 
+#ifdef __ANDROID__
+// The simulated headset's package only: what to test, from args.txt in the player's folder: NAME=value, or an argument with its value.
+static void testOrders(std::string &test, HostOptions &o, int &room) {
+    if (void *m = dlopen("librds_xrmock.so", RTLD_NOW)) dlclose(m); else return;
+    std::ifstream f(quest::folder() + "/args.txt"); for (std::string a, b; std::getline(f, a);) {
+        if (const auto k = a.find('='); k != std::string::npos && a[0] != '-') { setenv(a.substr(0, k).c_str(), a.substr(k + 1).c_str(), 1); continue; }
+        if (!std::getline(f, b)) break; if (a == "--selftest") test = b; if (a == "--game") { o.gameDir = b; o.dataDir = quest::folder() + "/test_data"; } if (a == "--slot") o.saveSlot = std::atoi(b.c_str()); if (a == "--room") room = std::atoi(b.c_str());
+    }
+    if (!o.dataDir.empty()) std::filesystem::create_directories(o.dataDir);
+}
+void android_main(android_app *app) {
+    quest::app = app; if (!quest::start()) std::_Exit(0);
+    int room = 0; std::string test; HostOptions o; o.wideMouse = true; o.solidName = true; o.romDir = quest::folder() + "/roms"; o.saveRoot = quest::folder() + "/saves"; testOrders(test, o, room); const bool given = !o.gameDir.empty();
+    const EGLDisplay dp = eglGetDisplay(EGL_DEFAULT_DISPLAY); eglInitialize(dp, nullptr, nullptr); EGLConfig cf{}; EGLint n = 0;
+    const EGLint want[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL_SURFACE_TYPE, EGL_PBUFFER_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8, EGL_NONE}, three[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE}, small[] = {EGL_WIDTH, 16, EGL_HEIGHT, 16, EGL_NONE};
+    eglChooseConfig(dp, want, &cf, 1, &n); const EGLContext gl = eglCreateContext(dp, cf, EGL_NO_CONTEXT, three); const EGLSurface none = eglCreatePbufferSurface(dp, cf, small);
+    int rc = 1;
+    try {
+        if (!n || !eglMakeCurrent(dp, none, none, gl)) throw std::runtime_error("no OpenGL ES 3");
+        ScummHost host(o); auto a = std::make_unique<Vr>(host, nullptr); const std::string keep = given ? o.dataDir : o.saveRoot; a->r.init(); a->sizeFile = keep + "/vr-size.txt"; a->loadSize(); loadLook(keep); smoothEdges = smoothLook.load();
+        a->xr.open(dp, cf, gl); host.start();
+        if (!test.empty()) { rc = given ? selftest(*a, test, room) : menutest(*a, test); std::printf("test ended: %d\n", rc); SDL_Delay(500); if (!std::getenv("RDS_FINISH")) std::_Exit(rc); }
+        while (host.running() && !a->xr.exit && !quest::closing()) {
+            quest::pump(a->xr.running ? 0 : 20); a->xr.events(); if (a->xr.running) a->frame();
+            if (room && a->cur) { host.jumpToRoom(room); room = 0; }
+        }
+        rc = 0;
+    } catch (const std::exception &e) { std::printf("stopped: %s\n", e.what()); }
+    ANativeActivity_finish(app->activity); for (int i = 0; i < 40 && !quest::closing(); ++i) quest::pump(25); SDL_Delay(200); std::_Exit(rc);      // the game's thread may still be at work: nothing of it is needed
+}
+#else
 int main(int argc, char **argv) {
     // Started without a game folder: the menu. In the shared folder everything lies next to the program.
     char *base = SDL_GetBasePath(); if (base) { std::error_code e; const auto dir = std::filesystem::u8path(base); if (std::filesystem::exists(dir / "rooms", e)) std::filesystem::current_path(dir, e); SDL_free(base); }
@@ -1043,3 +1179,4 @@ int main(int argc, char **argv) {
     } catch (const std::exception &e) { std::fprintf(stderr, "\n%s\n", e.what()); if (test.empty()) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "RetroDepth Adventures VR", e.what(), win); std::_Exit(1); }
     return rc;
 }
+#endif

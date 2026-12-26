@@ -13,7 +13,13 @@
 #include "backends/events/default/default-events.h"
 #include "backends/timer/default/default-timer.h"
 #include "backends/saves/default/default-saves.h"
+#ifdef _WIN32
 #include "backends/fs/windows/windows-fs-factory.h"
+#else
+#include "backends/fs/posix/posix-fs-factory.h"
+#include <pthread.h>
+#define WindowsFilesystemFactory POSIXFilesystemFactory
+#endif
 #include "audio/mixer_intern.h"
 #include "base/main.h"
 #include "graphics/surface.h"
@@ -440,7 +446,13 @@ static int runGame() {
 static bool choose(Shelf &shelf) {
     { std::lock_guard<std::mutex> l(g.m); g.room = nullptr; g.events.clear(); }
     shelf.scan(); bool fresh = true;
-    if (const char *t = getenv("RDS_SAY")) { shelf.message(t); _putenv("RDS_SAY="); }
+    if (const char *t = getenv("RDS_SAY")) { shelf.message(t);
+#ifdef _WIN32
+        _putenv("RDS_SAY=");
+#else
+        unsetenv("RDS_SAY");
+#endif
+    }
     static const auto t0 = std::chrono::steady_clock::now(); static int &letters = g_letters;      // the name appears letter by letter, once per start
     for (g.menu = true; !g.close; std::this_thread::sleep_for(std::chrono::milliseconds(8))) {
         std::deque<Common::Event> ev; { std::lock_guard<std::mutex> l(g.m); ev.swap(g.events); }
@@ -462,18 +474,23 @@ static bool choose(Shelf &shelf) {
     return g.menu = false;
 }
 
+static void play() {
+    if (!g.opt.gameDir.empty()) g.code = runGame();
+    else for (Shelf shelf(g.opt.romDir, g.opt.saveRoot); choose(shelf);) {
+        g.quit = false; g.code = runGame(); g.quit = false;
+        std::shared_ptr<const ScreenFrame> last; { std::lock_guard<std::mutex> l(g.m); last = g.card; g.card = nullptr; }
+        if (last) Shelf::savePicture(*last, g.opt.dataDir);
+        if (!g.ran) shelf.message("That game could not be started. Is the folder complete?");
+    }
+    g.running = false;
+}
 void ScummHost::start() {
     g.running = true; g.fromMenu = g.opt.gameDir.empty();
-    g.thread = std::thread([] {
-        if (!g.opt.gameDir.empty()) g.code = runGame();
-        else for (Shelf shelf(g.opt.romDir, g.opt.saveRoot); choose(shelf);) {
-            g.quit = false; g.code = runGame(); g.quit = false;
-            std::shared_ptr<const ScreenFrame> last; { std::lock_guard<std::mutex> l(g.m); last = g.card; g.card = nullptr; }
-            if (last) Shelf::savePicture(*last, g.opt.dataDir);
-            if (!g.ran) shelf.message("That game could not be started. Is the folder complete?");
-        }
-        g.running = false;
-    });
+#ifdef _WIN32
+    g.thread = std::thread(play);
+#else       // Android gives a thread one megabyte for its calls: not enough for these engines
+    g.thread = std::thread([] { pthread_attr_t a; pthread_attr_init(&a); pthread_attr_setstacksize(&a, 16 << 20); pthread_t t; if (pthread_create(&t, &a, [](void *) -> void * { play(); return nullptr; }, nullptr)) play(); else pthread_join(t, nullptr); });
+#endif
 }
 
 void ScummHost::voiceFrom(float r, float u, float b, float gain) {

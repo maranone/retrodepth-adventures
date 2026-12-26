@@ -1,6 +1,6 @@
 #!/bin/bash
 # The files of a release, in output/release: bash tools/release.sh       (after build.bat; version from src/version.h)
-#   the zip to play (no games, no saves), the source of ScummVM with our changes, and version.txt, which older versions read
+#   the zip to play (no games, no saves), the Quest app, the source of ScummVM with our changes, and version.txt, which older versions read
 set -euo pipefail; cd "$(dirname "$0")/.."; v=$(sed -n 's/.*RDS_VERSION "\(.*\)".*/\1/p' src/version.h); o=output/release; rm -rf $o; mkdir -p $o
 grep -qx "version $v" version.txt || { echo "version.txt does not say $v"; exit 1; }
 bash tools/dist.sh > /dev/null
@@ -11,4 +11,5 @@ if find $o/$n -iname '*.rom' -o -iname '*.00[01]' -o -iname '*.la[0-9]' -o -inam
 # ScummVM without what our build never uses: other engines, installers, themes, icons, documentation of its developers.
 s=third_party/scummvm; (cd $s; git ls-files | grep -vE '^(dists|devtools|doc|icons|test|gui/themes)/|^engines/[^/]+/' ; git ls-files engines/{scumm,sci,gob,kyra,sky,agos,sword1,mohawk} devtools/create_kyradat dists/engine-data/kyra.dat dists/engine-data/sky.cpt) > $o/list.txt
 tar -C $s --transform "s,^,scummvm-2026.3.0-retrodepth-adventures/," -cJf $o/scummvm-2026.3.0-retrodepth-adventures-source.tar.xz -T $o/list.txt; rm $o/list.txt
+cp output/quest/retrodepth-adventures-$v-quest.apk $o/      # from quest/build.sh
 cp version.txt $o/; ls -la $o

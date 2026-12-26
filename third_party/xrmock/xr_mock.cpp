@@ -19,12 +19,20 @@
 //   XRMOCK_LEFT_STICK_X/Y, XRMOCK_RIGHT_STICK_X/Y  action axes (default 0)
 //   XRMOCK_PAD_SCRIPT  frontend input transitions as simulationTick:hexMask,...
 
+#define XR_NO_PROTOTYPES
+#ifdef __ANDROID__                    // OpenGL ES, for tests of the Quest version in Android's emulator
+#define XR_USE_PLATFORM_ANDROID
+#define XR_USE_GRAPHICS_API_OPENGL_ES
+#include <EGL/egl.h>
+#include <GLES3/gl3.h>
+#include <jni.h>
+#include <time.h>
+#else
 #define XR_USE_PLATFORM_WIN32
 #define XR_USE_GRAPHICS_API_OPENGL
-#define XR_NO_PROTOTYPES
-
 #include <windows.h>
 #include <GL/gl.h>
+#endif
 
 #include <openxr/openxr.h>
 #include <openxr/openxr_platform.h>
@@ -39,6 +47,20 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
+
+#ifdef __ANDROID__
+#define XrGraphicsBindingOpenGLWin32KHR XrGraphicsBindingOpenGLESAndroidKHR
+#define XR_TYPE_GRAPHICS_BINDING_OPENGL_WIN32_KHR XR_TYPE_GRAPHICS_BINDING_OPENGL_ES_ANDROID_KHR
+#define hGLRC context
+#define XrSwapchainImageOpenGLKHR XrSwapchainImageOpenGLESKHR
+#define XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_ES_KHR
+#define XrGraphicsRequirementsOpenGLKHR XrGraphicsRequirementsOpenGLESKHR
+#define _putenv_s(n, v) setenv(n, v, 1)
+#define SetEnvironmentVariableA(n, v) (void)0
+#define EXPORTED __attribute__((visibility("default")))
+#else
+#define EXPORTED __declspec(dllexport)
+#endif
 
 #define XM(...)                                        \
     do {                                               \
@@ -76,6 +98,9 @@ float Rad(double deg) { return (float)(deg * 3.1415926535897931159976 / 180.0); 
 
 XrTime NowNs()
 {
+#ifdef __ANDROID__
+    timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000000000LL + t.tv_nsec;
+#else
     // GetTickCount64 advances in coarse system ticks (often 15.625 ms), which
     // cannot represent a 120 Hz display. QPC provides a monotonic fine clock.
     static const LONGLONG frequency = [] { LARGE_INTEGER f; QueryPerformanceFrequency(&f); return f.QuadPart; }();
@@ -83,6 +108,7 @@ XrTime NowNs()
     QueryPerformanceCounter(&counter);
     return (counter.QuadPart / frequency) * 1000000000LL +
         (counter.QuadPart % frequency) * 1000000000LL / frequency;
+#endif
 }
 
 struct Cfg
@@ -1000,6 +1026,9 @@ XRAPI_ATTR XrResult XRAPI_CALL MockWaitFrame(
     const XrTime interval = (XrTime)(1000000000.0 / (double)C().hz);
     XrTime now = NowNs();
     if (s->next < now) s->next = now + interval / 2;
+#ifdef __ANDROID__
+    if (const XrTime left = s->next - now; left > 0) { const timespec t{(time_t)(left / 1000000000), (long)(left % 1000000000)}; nanosleep(&t, nullptr); }
+#else
     // Sleep(DWORD) can overshoot by a Windows timer quantum and made the
     // 120 Hz pacing fixture run around 100 Hz even with <1 ms application
     // work. Use a high-resolution wait plus a bounded final yield instead.
@@ -1012,6 +1041,7 @@ XRAPI_ATTR XrResult XRAPI_CALL MockWaitFrame(
             WaitForSingleObject(frameTimer, INFINITE);
     } else if (remaining > 2000000) Sleep((DWORD)(remaining / 1000000) - 1);
     while (NowNs() < s->next) SwitchToThread();
+#endif
     s->next += interval;
 
     if (s->state != XR_SESSION_STATE_FOCUSED)
@@ -1155,6 +1185,9 @@ struct Entry { const char* name; PFN_xrVoidFunction fn; };
 
 const Entry kTable[] = {
     {"xrGetInstanceProcAddr", nullptr},
+#ifdef __ANDROID__
+    {"xrGetOpenGLESGraphicsRequirementsKHR", (PFN_xrVoidFunction)MockGetOpenGLRequirements},
+#endif
     {"xrGetOpenGLGraphicsRequirementsKHR", (PFN_xrVoidFunction)MockGetOpenGLRequirements},
     {"xrCreateInstance", (PFN_xrVoidFunction)MockCreateInstance},
     {"xrDestroyInstance", (PFN_xrVoidFunction)MockDestroyInstance},
@@ -1217,7 +1250,7 @@ XRAPI_ATTR XrResult XRAPI_CALL MockGetInstanceProcAddr(
 // ------------------------------------------------------------- loader ABI glue
 // The only symbol a loader may call before negotiation, so it has to be an
 // undecorated dllexport (OpenXR runtimes do the same via XRA_EXPORT).
-extern "C" __declspec(dllexport) XrResult XRAPI_CALL xrNegotiateLoaderRuntimeInterface(
+extern "C" EXPORTED XrResult XRAPI_CALL xrNegotiateLoaderRuntimeInterface(
     const XrNegotiateLoaderInfo* loaderInfo, XrNegotiateRuntimeRequest* runtimeRequest)
 {
     if (!loaderInfo || !runtimeRequest) return XR_ERROR_VALIDATION_FAILURE;

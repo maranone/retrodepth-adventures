@@ -2,10 +2,12 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## 1.3.0 (2026-12-26)
+- New: a version for Meta Quest 2, Pro, 3 and 3S that needs no PC. All 19 games. How to install it: [QUEST.md](docs/QUEST.md). It is new: please report how it runs.
+- Fixed, on Windows too: a game with damaged or missing files no longer gets stuck when it starts. The menu comes back and says so.
+
 ## 1.2.1 (2026-12-26)
 - Fixed: "Return to Launcher" in ScummVM's own menu froze the program and filled the memory, in every game. It now goes back to the games menu.
-
-Known: a game whose files are damaged can still get stuck when it starts, instead of showing a message.
 
 ## 1.2.0 (2026-12-25)
 - New games in 3D: Gabriel Knight: Sins of the Fathers, Beneath a Steel Sky.

@@ -4,6 +4,7 @@
 #include <glad/glad.h>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 namespace rds {
 Mat4 mul(const Mat4 &a, const Mat4 &b) { Mat4 r{}; for (int c = 0; c < 4; ++c) for (int i = 0; i < 4; ++i) for (int k = 0; k < 4; ++k) r[c * 4 + i] += a[k * 4 + i] * b[c * 4 + k]; return r; }
 Mat4 frustum(float l, float r, float b, float t, float n, float f) {
@@ -16,7 +17,15 @@ Mat4 viewFrom(float x, float y, float z, float yaw, float pitch) {
     return {R[0], U[0], -F[0], 0, R[1], U[1], -F[1], 0, R[2], U[2], -F[2], 0, -d(R), -d(U), d(F), 1};
 }
 static unsigned shader(unsigned type, const char *src) {
-    unsigned s = glCreateShader(type); glShaderSource(s, 1, &src, nullptr); glCompileShader(s);
+#ifdef __ANDROID__
+    std::string all = std::string("#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D; precision highp usampler2D;\n") + src;
+    // Our colours are ready for the screen. A headset that cannot leave them alone turns them brighter: turned darker before, they come out right.
+    static const bool brightens = !std::strstr((const char *)glGetString(GL_EXTENSIONS), "GL_EXT_sRGB_write_control");
+    if (brightens && type == GL_FRAGMENT_SHADER) { all.replace(all.rfind("void main()"), 11, "void picture()"); all += "\nvoid main() { picture(); vec3 k = clamp(c.rgb, 0.0, 1.0); c.rgb = mix(k / 12.92, pow((k + 0.055) / 1.055, vec3(2.4)), step(0.04045, k)); }"; }
+#else
+    const std::string all = std::string("#version 330 core\n") + src;
+#endif
+    const char *one = all.c_str(); unsigned s = glCreateShader(type); glShaderSource(s, 1, &one, nullptr); glCompileShader(s);
     int ok = 0; glGetShaderiv(s, GL_COMPILE_STATUS, &ok); if (!ok) { char l[1024]; glGetShaderInfoLog(s, 1024, nullptr, l); std::fprintf(stderr, "shader: %s\n", l); }
     return s;
 }
@@ -47,11 +56,9 @@ vec3 finer(vec2 p) {
 )";
 void Renderer::init() {
     prog_ = glCreateProgram();
-    glAttachShader(prog_, shader(GL_VERTEX_SHADER, R"(#version 330 core
-layout(location=0) in vec3 p; layout(location=1) in vec3 t; uniform mat4 vp; centroid out vec3 uv; invariant gl_Position;
+    glAttachShader(prog_, shader(GL_VERTEX_SHADER, R"(layout(location=0) in vec3 p; layout(location=1) in vec3 t; uniform mat4 vp; centroid out vec3 uv; invariant gl_Position;
 void main() { uv = t; gl_Position = vp * vec4(p, 1.0); })"));
-    glAttachShader(prog_, shader(GL_FRAGMENT_SHADER, (std::string(R"(#version 330 core
-centroid in vec3 uv; uniform usampler2D img; uniform sampler2D pal; uniform vec2 size; uniform usampler2D edge; uniform int bit; uniform float glow; uniform bool fine; out vec4 c;
+    glAttachShader(prog_, shader(GL_FRAGMENT_SHADER, (std::string(R"(centroid in vec3 uv; uniform usampler2D img; uniform sampler2D pal; uniform vec2 size; uniform usampler2D edge; uniform int bit; uniform float glow; uniform bool fine; out vec4 c;
 vec3 at(ivec2 q) { return texelFetch(pal, ivec2(int(texelFetch(img, clamp(q, ivec2(0), ivec2(size) - 1), 0).r), 0), 0).rgb; }
 )") + kFiner + R"(void main() {
   ivec2 q = clamp(ivec2(floor(uv.xy)), ivec2(0), ivec2(size) - 1);
@@ -64,19 +71,15 @@ vec3 at(ivec2 q) { return texelFetch(pal, ivec2(int(texelFetch(img, clamp(q, ive
     uGlow_ = glGetUniformLocation(prog_, "glow"); uBit_ = glGetUniformLocation(prog_, "bit"); glGenTextures(1, &gtex_);
     glGenTextures(1, &pal_);
     sprog_ = glCreateProgram();
-    glAttachShader(sprog_, shader(GL_VERTEX_SHADER, R"(#version 330 core
-uniform vec2 rows; out vec2 uv;
+    glAttachShader(sprog_, shader(GL_VERTEX_SHADER, R"(uniform vec2 rows; out vec2 uv;
 void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1); uv = vec2(q.x, mix(rows.y, rows.x, q.y)); gl_Position = vec4(q * 2.0 - 1.0, 0.0, 1.0); })"));
-    glAttachShader(sprog_, shader(GL_FRAGMENT_SHADER, (std::string(R"(#version 330 core
-in vec2 uv; uniform sampler2D img; uniform bool fine; out vec4 c; vec3 at(ivec2 q) { return texelFetch(img, clamp(q, ivec2(0), textureSize(img, 0) - 1), 0).rgb; }
+    glAttachShader(sprog_, shader(GL_FRAGMENT_SHADER, (std::string(R"(in vec2 uv; uniform sampler2D img; uniform bool fine; out vec4 c; vec3 at(ivec2 q) { return texelFetch(img, clamp(q, ivec2(0), textureSize(img, 0) - 1), 0).rgb; }
 )") + kFiner + "void main() { c = vec4(fine ? finer(uv * vec2(textureSize(img, 0))) : texture(img, uv).rgb, 1.0); }").c_str()));
     glLinkProgram(sprog_); uRows_ = glGetUniformLocation(sprog_, "rows");
     glGenTextures(1, &stex_); glGenVertexArrays(1, &svao_);
     qprog_ = glCreateProgram();
-    glAttachShader(qprog_, shader(GL_VERTEX_SHADER, R"(#version 330 core
-layout(location=0) in vec3 p; layout(location=1) in vec2 t; uniform mat4 vp; out vec2 uv; void main() { uv = t; gl_Position = vp * vec4(p, 1.0); })"));
-    glAttachShader(qprog_, shader(GL_FRAGMENT_SHADER, (std::string(R"(#version 330 core
-in vec2 uv; uniform sampler2D img; uniform vec4 color; uniform float gain; uniform bool fine; out vec4 c; vec3 at(ivec2 q) { return texelFetch(img, clamp(q, ivec2(0), textureSize(img, 0) - 1), 0).rgb; }
+    glAttachShader(qprog_, shader(GL_VERTEX_SHADER, R"(layout(location=0) in vec3 p; layout(location=1) in vec2 t; uniform mat4 vp; out vec2 uv; void main() { uv = t; gl_Position = vp * vec4(p, 1.0); })"));
+    glAttachShader(qprog_, shader(GL_FRAGMENT_SHADER, (std::string(R"(in vec2 uv; uniform sampler2D img; uniform vec4 color; uniform float gain; uniform bool fine; out vec4 c; vec3 at(ivec2 q) { return texelFetch(img, clamp(q, ivec2(0), textureSize(img, 0) - 1), 0).rgb; }
 )") + kFiner + "void main() { c = color.a > 0.0 ? color : vec4((fine ? finer(uv * vec2(textureSize(img, 0))) : texture(img, uv).rgb) * gain, 1.0); }").c_str()));
     glLinkProgram(qprog_); glGenVertexArrays(1, &qvao_); glGenBuffers(1, &qvbo_);
     glBindVertexArray(qvao_); glBindBuffer(GL_ARRAY_BUFFER, qvbo_);
@@ -140,10 +143,8 @@ void Renderer::drawBoard(int which, const Mat4 &vp, int one, bool fresh) {
 void Renderer::setAround(const RoomScene &s, const std::vector<std::uint8_t> &pic, const std::array<std::uint8_t, 768> &pal) {
     if (!aprog_) {
         aprog_ = glCreateProgram();
-        glAttachShader(aprog_, shader(GL_VERTEX_SHADER, R"(#version 330 core
-layout(location=0) in vec3 p; uniform mat4 vp; uniform vec4 eye; out vec3 w; void main() { w = eye.xyz + p * eye.w; gl_Position = vp * vec4(eye.xyz + p * eye.w, 1.0); })"));
-        glAttachShader(aprog_, shader(GL_FRAGMENT_SHADER, R"(#version 330 core
-in vec3 w; uniform vec4 eye; uniform vec3 cam; uniform vec3 room; uniform sampler2D img, sky; uniform vec2 size; uniform vec4 per; out vec4 c;   // room: height of the floor, distance of the walls (0 = none), has a sky
+        glAttachShader(aprog_, shader(GL_VERTEX_SHADER, R"(layout(location=0) in vec3 p; uniform mat4 vp; uniform vec4 eye; out vec3 w; void main() { w = eye.xyz + p * eye.w; gl_Position = vp * vec4(eye.xyz + p * eye.w, 1.0); })"));
+        glAttachShader(aprog_, shader(GL_FRAGMENT_SHADER, R"(in vec3 w; uniform vec4 eye; uniform vec3 cam; uniform vec3 room; uniform sampler2D img, sky; uniform vec2 size; uniform vec4 per; out vec4 c;   // room: height of the floor, distance of the walls (0 = none), has a sky
 //   // per: eyeX, horizon, dist, bend
 float over(float v, float n) { return max(max(-v, v - n), 0.0); }
 float soft(float v, float n) { float o = over(v, n), k = 0.45 * n * (1.0 - exp(-o / (0.45 * n))); return v < 0.0 ? k : v > n ? n - k : v; }  // mirrored back inside
@@ -220,10 +221,8 @@ void Renderer::drawQuad(const Mat4 &vp, const float c[4][3], float y0, float y1,
 void Renderer::drawGlow(const Mat4 &vp, const float c[4][3]) {
     if (!gprog_) {
         gprog_ = glCreateProgram();
-        glAttachShader(gprog_, shader(GL_VERTEX_SHADER, R"(#version 330 core
-layout(location=0) in vec3 p; layout(location=1) in vec2 t; uniform mat4 vp; out vec2 uv; void main() { uv = t; gl_Position = vp * vec4(p, 1.0); })"));
-        glAttachShader(gprog_, shader(GL_FRAGMENT_SHADER, R"(#version 330 core
-in vec2 uv; uniform sampler2D img; out vec4 c;
+        glAttachShader(gprog_, shader(GL_VERTEX_SHADER, R"(layout(location=0) in vec3 p; layout(location=1) in vec2 t; uniform mat4 vp; out vec2 uv; void main() { uv = t; gl_Position = vp * vec4(p, 1.0); })"));
+        glAttachShader(gprog_, shader(GL_FRAGMENT_SHADER, R"(in vec2 uv; uniform sampler2D img; out vec4 c;
 void main() {
   vec2 o = max(abs(uv - 0.5) - 0.5, 0.0) * vec2(1.33, 1.0); float d = length(o), r = 0.05 + 0.22 * d; vec2 q = clamp(uv, 0.04, 0.96); vec3 k = vec3(0.0);
   for (int y = -2; y <= 2; ++y) for (int x = -2; x <= 2; ++x) k += textureLod(img, clamp(q + vec2(x, y) * r * 0.5, 0.02, 0.98), 4.5).rgb;
