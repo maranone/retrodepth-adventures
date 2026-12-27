@@ -64,7 +64,7 @@ int main(int argc, char **argv) {
         if (film[at].s != cur) {
             const unsigned had = scene.texture, geo = scene.geometry; auto n = film[at].s; updateScene(scene, *n, cur.get(), "rooms/" + n->game);
             if (scene.texture != had || scene.geometry != geo) { r.setRoom(scene, !scene.deep || scene.geometry != geo); r.setAround(scene, n->picture, n->palette); }
-            r.setActors(scene.actors); r.setVeils(scene.veils); r.setPalette(n->palette, n->fade); cur = n;
+            r.setActors(scene.actors); r.setVeils(scene.veils); if (static const bool plain = std::getenv("RDS_NOFADE"); plain) r.setPalette(n->palette); else r.setPalette(n->palette, n->fade); cur = n;      // a jump leaves some games dark
         }
         const Perspective &q = scene.p; const float aspect = (float)W / H, bend = q.bend > 0 ? q.bend : 1 / q.dist;
         const float a0 = ((col < 0 ? std::clamp(cur->camLeft + cur->viewW * .5f, cur->viewW * .5f, cur->w - cur->viewW * .5f) : col) - q.eyeX) * bend;
