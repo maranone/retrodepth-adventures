@@ -58,6 +58,11 @@ Things moved inside the game (F3, or *Adjust depth* in the VR quick menu) are ke
 | `layer NAME N T` | the N-th layer called NAME stands at depth T |
 | `mask Z x,y T` | the cut-out made from the game's own mask Z that covers this pixel stands at depth T |
 | `wall T` | the walls |
+| `cut ID T x,y x,y x,y ...` | a cut-out drawn by a player: its outline, standing at depth T. ID: 8 hexadecimal digits made from the outline |
+| `add THING x,y x,y x,y ...` | everything inside this outline belongs to THING too: `cut ID`, `layer NAME N` or `mask Z x,y` |
+| `rub THING x,y x,y x,y ...` | and this no longer |
+
+The order of `cut`, `add` and `rub` counts: a pixel belongs to whoever was given it last. What is rubbed off a thing goes to the one behind it, or to the wall.
 
 `rooms/<game>/NNN.depth` is the same for depths that players have sent; the player's own come after it and win. Depths are stored as they are, not as differences.
 A whole room file of your own goes to `my-rooms/<game>/NNN.room` and replaces ours. Nothing behind a thing can be passed: walls and floor stop it.

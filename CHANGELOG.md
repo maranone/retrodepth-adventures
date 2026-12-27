@@ -2,6 +2,11 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## 1.9.0 (not released yet)
+- New, asked for by a player: draw your own cut-outs. Trace around anything in the picture, with the mouse or with the laser in VR, and it becomes a thing of its own that you can move nearer or further. Add a missing piece to a thing that is cut out badly, or rub out background that came along. Every step can be undone.
+- Drawings are shared like changed depths, with the same button. The file holds only outlines and numbers.
+- It works in every game except Blade Runner and Grim Fandango, which bring their own depth.
+
 ## 1.8.0 (2026-12-27)
 - New, asked for by a player: games made with Adventure Game Studio, on Windows and on the Quest. There are hundreds of them, free and commercial, by Wadjet Eye Games, Postmodern Adventures and many others. Put the game's folder into `roms` like any other.
 - Their rooms get their depth by themselves, from what the game knows: where people can walk, how small they get far away, what they can walk behind. Nobody has worked on these rooms by hand. Rooms without that knowledge, such as close-ups and maps, stay flat.

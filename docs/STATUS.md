@@ -259,6 +259,8 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 ## Changing depths in the game (26 December 2026, for 1.6.0)
 
 - `src/scene/adjust.*`: storage, undo, sharing. `depthRevision()` grows with every change; the scene is built again when it has. The step is absolute, so a change that we ship later does not count twice.
+- Drawn cut-outs (27 December 2026): `depthDraw()` turns a line into a `cut`, `add` or `rub` of the same list, `buildFixed()` gives every pixel to whoever got it last (`claim`) before it cuts. The game's own shapes are worked out first and without the drawings (`raw`, `Mesh::core`), so a thing keeps its name and depth however it is repaired.
+- Tests: `RDS_DRAW=room,room` with `rds_play --selftest` (draws, moves, adds, rubs out, repairs, reads again, takes back), with `RDS_SHAPES` for pictures of given outlines; `RDS_ADJUST=1` with the VR self-test draws too.
 - Tests: `RDS_ADJUST=room,room` with `rds_play --selftest` (moves, saves, reads and takes back every cut-out), `RDS_ADJUST=1` with the VR self-test (by hand). `RDS_NO_BROWSER=1` keeps the browser closed.
 - Jumping into a room of Monkey Island 2 in the middle of its intro crashes the engine (a costume that is not there). Only our test tools jump; tests of that game start from a saved game.
 

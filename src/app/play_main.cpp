@@ -38,7 +38,7 @@ struct App {
         updateScene(scene, *n, cur.get(), "rooms/" + n->game);
         if (scene.texture != had) r.setRoom(scene, !scene.deep || room || scene.geometry != shapes);
         r.setActors(scene.actors); r.setText(n->game == "gk1" ? std::vector<Mesh>{} : scene.text);      // here there is room for its lines below the picture
-        r.setPalette(n->palette); r.setGlow(adjusting ? depthGlow(scene, thing) : outline(scene, *n, n->onObject, n->onActor)); r.glow = 1;      // what the mouse is on
+        r.setPalette(n->palette); r.setGlow(adjusting ? drawing ? line.glow(scene) : depthGlow(scene, thing) : outline(scene, *n, n->onObject, n->onActor)); r.glow = 1;      // what the mouse is on
         if (cur && cur->room != n->room) home();
         if (n->pointer && !(cur && same(n->ui, cur->ui))) r.setBoard(0, pieces(n->ui, false, n->viewW, n->viewH));
         const float want = n->camLeft + n->viewW * .5f;
@@ -49,24 +49,43 @@ struct App {
     // Adjusting depths: F3. The wheel moves what the mouse is on, the game gets no clicks meanwhile.
     bool adjusting = false; DepthThing thing, last; mutable const Mesh *seen = nullptr; mutable float seenX = 0, seenY = 0; Uint32 turned = 0, saidAt = 0; std::string said, hintBig, hintSmall; bool dirty = false;
     void tell(const std::string &s) { said = s; saidAt = SDL_GetTicks(); }
-    void adjust(bool on) { if (!on && dirty) { depthSave(); dirty = false; } adjusting = on; thing = {}; said.clear(); if (cur) r.setGlow(on ? Glow{} : outline(scene, *cur, cur->onObject, cur->onActor)); }
+    void adjust(bool on) { if (!on && dirty) { depthSave(); dirty = false; } adjusting = on; thing = {}; drawing = locked = false; said.clear(); if (cur) r.setGlow(on ? Glow{} : outline(scene, *cur, cur->onObject, cur->onActor)); }
     void aimed(int px, int py) {                         // every frame while adjusting
-        int x, y; seen = nullptr; if (!in3d()) { thing = {}; return; } mouse(px, py, x, y); DepthThing k = depthThing(scene, cur->game, seen, seenX, seenY); const bool other = !k.same(thing); thing = std::move(k); if (other) r.setGlow(depthGlow(scene, thing));
         if (dirty && SDL_GetTicks() - turned > 700) { depthSave(); dirty = false; }
+        int x, y; seen = nullptr; if (!in3d()) { thing = {}; drawing = locked = false; return; }
+        if (drawing) { if (scene.room != from.room || cur->game != from.game) { drawing = false; return; } float c, w; if (spot(px, py, c, w) && line.add(c, w, scene)) r.setGlow(line.glow(scene)); return; }
+        if (locked && std::hypot(px - lockX, py - lockY) < 30) { if (lockRev == scene.moved && thing.ok) return; lockRev = scene.moved; thing = depthFind(scene, cur->game, lock); r.setGlow(depthGlow(scene, thing)); if (thing.ok) return; } locked = false;
+        mouse(px, py, x, y); DepthThing k = depthThing(scene, cur->game, seen, seenX, seenY); const bool other = !k.same(thing); thing = std::move(k); if (other) r.setGlow(depthGlow(scene, thing));
+    }
+    // Drawing: hold the left button and draw around something. The new cut-out stays chosen until the mouse goes away, so the wheel moves it.
+    bool drawing = false, locked = false; Line line; Draw how = Draw::New; DepthThing from, chosen; DepthMove lock; int lockX = 0, lockY = 0; unsigned lockRev = 0;
+    bool spot(int px, int py, float &c, float &w) const {
+        int x, y; seen = nullptr; if (mouse(px, py, x, y) && seen) { c = seenX; w = seenY; return true; }
+        float o[3], d[3]; beam((px + .5f - vx) / vw, (py + .5f - vy) / vh, o, d); return besidePixel(scene.p, o, d, c, w);
+    }
+    void press(int px, int py, Draw what) {
+        if (drawing || !in3d()) return; if (scene.deep) { tell("This game brings its own depth"); return; } aimed(px, py);
+        if (float c, w; what != Draw::New && (!thing.ok || thing.wall) && spot(px, py, c, w)) thing = depthUnder(scene, cur->game, c, w, chosen.ok ? &chosen.move : nullptr);
+        if (what != Draw::New && (!thing.ok || thing.wall)) { tell("Start the line on the cut-out you want to change"); return; }
+        how = what; from = thing; from.game = cur->game; from.room = scene.room; line = {}; drawing = true; locked = false; said.clear(); aimed(px, py);
+    }
+    void release(int px, int py) {
+        if (!drawing) return; aimed(px, py); if (!drawing) return; drawing = false; std::string why;
+        if (depthDraw(scene, cur->game, line, how, from, lock, why)) { locked = true; chosen = {}; chosen.ok = true; chosen.move = lock; lockX = px; lockY = py; lockRev = 0; thing = {}; tell(how == Draw::New ? "Cut out. Turn the wheel to move it" : how == Draw::Add ? "Added" : "Rubbed out"); } else { tell(why); r.setGlow(depthGlow(scene, thing)); }
     }
     float notches = 0;                                   // of the wheel since the last picture: one step for all
     void turn(float notches) {
-        if (!thing.ok) return; const Uint32 now = SDL_GetTicks(); if (!thing.same(last) || now - turned > 1500) { depthBegin(thing); last = thing; } turned = now;
+        if (!thing.ok || drawing) return; const Uint32 now = SDL_GetTicks(); if (!thing.same(last) || now - turned > 1500) { depthBegin(thing); last = chosen = thing; } turned = now;
         if (!depthSet(thing, thing.t * std::pow(1.04f, notches))) tell(notches > 0 ? "No further: it touches what is behind it" : "No nearer"); else said.clear(); dirty = true;
     }
-    void undo() { std::string g; int n; tell(depthUndo(g, n) ? (cur && g == cur->game && n == scene.room ? "Undone" : "Undone, in another scene") : "Nothing to undo"); }
+    void undo() { drawing = locked = false; std::string g; int n; tell(depthUndo(g, n) ? (cur && g == cur->game && n == scene.room ? "Undone" : "Undone, in another scene") : "Nothing to undo"); }
     void share() {
-        const DepthPack p = depthShare(); if (!p.rooms) { tell("Nothing to share yet: no depth has been changed"); return; }
+        const DepthPack p = depthShare(); if (!p.rooms) { tell("Nothing to share yet: nothing has been changed"); return; }
         tell(std::to_string(p.rooms) + (p.rooms == 1 ? " scene" : " scenes") + " saved in my-rooms/share. Your browser opens our page: send it there"); if (!std::getenv("RDS_NO_BROWSER")) SDL_OpenURL(depthPage(p).c_str());
     }
     void hint(int w, int h) {
         if (!adjusting || host.inMenu()) return; if (!said.empty() && SDL_GetTicks() - saidAt > 5000) said.clear(); char b[160]; std::snprintf(b, sizeof b, "%s: depth %.2f", thing.name().c_str(), thing.t);
-        const std::string big = !said.empty() ? said : !in3d() ? "Adjusting depth: not on this screen" : scene.deep ? "This game brings its own depth" : thing.ok ? b : "Adjusting depth: point at a thing", small = "Wheel: move    Backspace: undo    Del: as it was    F4: share    F3: done";
+        const std::string big = drawing ? how == Draw::New ? "Draw all around it" : how == Draw::Add ? "Add to it: draw around the missing piece" : "Rub out: draw around what does not belong" : !said.empty() ? said : !in3d() ? "Adjusting depth: not on this screen" : scene.deep ? "This game brings its own depth" : thing.ok ? b : "Point at a thing, or draw around one", small = drawing ? "Let go to finish    Esc: forget the line" : SDL_GetTicks() / 5000 % 2 ? "Backspace: undo    Del: as it was    F4: share    F3: done" : "Wheel: move    Drag: cut out    Shift+drag: add    Ctrl+drag: rub out";
         if (big != hintBig || small != hintSmall) { ScreenFrame f; QuickMenu::hint(f, big, small); r.setPlate(f); hintBig = big; hintSmall = small; }
         glViewport(0, 0, w, h); const float k = std::min(1.f, 900.f / w), y = 2 * k * w * 170 / 1280 / h; const float c[4][3] = {{-k, 1, 0}, {k, 1, 0}, {-k, 1 - y, 0}, {k, 1 - y, 0}}; r.drawPlate({1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}, c);
     }
@@ -153,17 +172,20 @@ struct App {
         if (vy + vh > y1) { glViewport(vx, h - vy - vh, vw, vy + vh - y1); r.drawScreen(s, 1); }
     }
     // Window pixel -> game mouse position. False: nothing there.
+    void beam(float u, float v, float o[3], float d[3]) const {      // from the eye through a point of the view
+        const float top = cur->viewTop / (float)cur->viewH, k = (v - top) / (split() - top); float l, rr, b, t; window3d(l, rr, b, t);
+        const float X = l + (rr - l) * u, Y = t + (b - t) * k;             // in front of the eye, looking along -z
+        const float cy = std::cos(yaw), sy = std::sin(yaw), cp = std::cos(pitch), sp = std::sin(pitch);
+        o[0] = scene.p.eyeX + dx; o[1] = -scene.p.horizon + dy; o[2] = scene.p.dist + dz;
+        d[0] = X * cy + Y * sy * sp - sy * cp; d[1] = Y * cp + sp; d[2] = -X * sy + Y * cy * sp - cy * cp;
+    }
     bool mouse(int px, int py, int &gx, int &gy) const {
         if (!scr) return false;
         const float u = (px + .5f - vx) / vw, v = (py + .5f - vy) / vh;
         if (u < 0 || v < 0 || u >= 1 || v >= 1) return false;
         if (!in3d() || v >= split() || (cur->pointer && (cur->page || covered(*cur, (int)(u * cur->viewW), (int)(v * cur->viewH))))) { gx = (int)(u * scr->w); gy = (int)(v * scr->h); return true; }
         const float top = cur->viewTop / (float)cur->viewH, k = (v - top) / (split() - top); if (k < 0) return false;
-        float l, rr, b, t; window3d(l, rr, b, t);
-        const float X = l + (rr - l) * u, Y = t + (b - t) * k;             // in front of the eye, looking along -z
-        const float cy = std::cos(yaw), sy = std::sin(yaw), cp = std::cos(pitch), sp = std::sin(pitch);
-        const float o[3] = {scene.p.eyeX + dx, -scene.p.horizon + dy, scene.p.dist + dz};
-        const float d[3] = {X * cy + Y * sy * sp - sy * cp, Y * cp + sp, -X * sy + Y * cy * sp - cy * cp};
+        float o[3], d[3]; beam(u, v, o, d);
         float c, row; seen = nullptr; if (!pick(scene, o, d, c, row, nullptr, &seen)) return false; seenX = c; seenY = row;
         gx = std::clamp((int)std::floor(c), 0, cur->w - 1) - cur->camLeft;   // may be left or right of the original screen
         gy = std::clamp((int)std::floor(row), 0, cur->h - 1) + cur->viewTop; return true;
@@ -340,6 +362,57 @@ static int adjusttest(App &a, const std::string &out) {
     const DepthPack p = depthShare(); std::printf("DEPTH shared: %d scenes, %s, address %zu long, %s\n%s", p.rooms, p.file.c_str(), depthPage(p).size(), p.rooms && std::filesystem::exists(p.file) ? "ok" : "WRONG", p.text.c_str()); return bad ? 3 : 0;
 }
 
+// Cut-outs drawn with the mouse, in the rooms of RDS_DRAW: a new one, moved, made bigger and smaller, read again, a repair of one that was there, and all of it undone.
+static int drawtest(App &a, const std::string &out) {
+    auto wait = [&](auto ok, Uint32 ms) { const Uint32 t = SDL_GetTicks(); while (SDL_GetTicks() - t < ms) { a.update(); if (ok()) return true; SDL_Delay(5); } return false; };
+    auto grab = [&](const std::string &n, bool plain) { if (plain) a.r.setGlow({}); a.draw(1280, 960); if (!plain) a.hint(1280, 960); std::vector<unsigned char> p(1280 * 960 * 4); glReadPixels(0, 0, 1280, 960, GL_RGBA, GL_UNSIGNED_BYTE, p.data()); if (!n.empty()) { stbi_flip_vertically_on_write(1); stbi_write_png((out + n).c_str(), 1280, 960, 4, p.data(), 1280 * 4); } return p; };
+    using Mask = std::vector<std::uint8_t>; int bad = 0; std::istringstream rooms(std::getenv("RDS_DRAW")); const std::string saves = out + "_data/saves", own = out + "_data/my-rooms";
+    { const Uint32 t = SDL_GetTicks(); Uint32 e = 0; while (SDL_GetTicks() - t < 40000 && !(a.in3d() && a.cur->inputOn && !a.cur->skippable)) { a.update(); SDL_Delay(5); if (SDL_GetTicks() - e > 1500) { a.host.key(Key::Escape); e = SDL_GetTicks(); } } }
+    for (std::string w; std::getline(rooms, w, ',');) {
+        const int room = std::atoi(w.c_str()); a.host.jumpToRoom(room); if (!wait([&] { return a.in3d() && a.cur->in(room); }, 12000)) { std::printf("DRAW room %d: not reached\n", room); ++bad; continue; } wait([] { return false; }, 700); a.layout(1280, 960); a.adjust(true); a.home();
+        auto say = [&](const char *what, bool ok) { bad += !ok; std::printf("DRAW room %d, %s: %s\n", room, what, ok ? "ok" : "WRONG"); }; const std::string game = a.cur->game; const int W = a.scene.w, H = a.scene.h; const float u = H / 144.f;
+        auto screen = [&](float c, float y, int &px, int &py) { float l, rr, b, t; a.window3d(l, rr, b, t); const float X = (c - a.scene.p.eyeX) / a.scene.p.dist, Y = (a.scene.p.horizon - y) / a.scene.p.dist, top = a.cur->viewTop / (float)a.cur->viewH; px = (int)std::floor(a.vx + a.vw * (X - l) / (rr - l)); py = (int)std::floor(a.vy + a.vh * (top + (a.split() - top) * (Y - t) / (b - t))); };
+        auto ring = [&](float cx, float cy, float rx, float ry, Draw how, float sx, float sy, const char *pic = "") {      // starts at sx, sy
+            int px, py; screen(sx, sy, px, py); a.press(px, py, how); for (int i = 0; i <= 60; ++i) { const float f = i * 6.2831853f / 60; screen(cx + rx * std::cos(f), cy + ry * std::sin(f), px, py); a.aimed(px, py); if (i == 45 && *pic) grab("_d" + w + pic, false); }
+            a.release(px, py); a.update(); a.aimed(px, py); return px * 10000 + py;
+        };
+        auto shapes = [&] { std::vector<std::pair<Mask, float>> r; for (auto &m : a.scene.fixed) if (m.kind == Mesh::Prop) r.push_back({m.mask, m.t}); return r; };
+        auto differ = [](const std::vector<unsigned char> &p, const std::vector<unsigned char> &q) { long n = 0; for (std::size_t i = 0; i < p.size(); i += 4) n += std::abs(p[i] - q[i]) + std::abs(p[i + 1] - q[i + 1]) + std::abs(p[i + 2] - q[i + 2]) > 24; return n; }; auto size = [](const Mask &m) { return (long)std::count(m.begin(), m.end(), 1); };
+        if (const char *e = std::getenv("RDS_SHAPES")) {      // pictures: outlines in room pixels, each "notches x,y x,y ...", separated by ;
+            auto lean = [&](const char *n) { a.r.setGlow({}); a.dx = 40 * a.scene.p.scale; grab("_s" + w + n, true); a.dx = 0; }; lean("0.png"); std::istringstream all(e); int nr = 0;
+            for (std::string one; std::getline(all, one, ';');) { std::istringstream i(one); float by = 0; i >> by; std::string v; std::vector<Pt> q; Pt p; while (i >> v) if (std::sscanf(v.c_str(), "%d,%d", &p.x, &p.y) == 2) q.push_back(p); if (q.size() < 3) continue; q.push_back(q[0]); int px = 0, py = 0; screen(q[0].x, q[0].y, px, py); a.locked = false; a.press(px, py, Draw::New);
+                for (std::size_t k = 1; k < q.size(); ++k) for (int s = 1; s <= 8; ++s) { screen(q[k - 1].x + (q[k].x - q[k - 1].x) * s / 8.f, q[k - 1].y + (q[k].y - q[k - 1].y) * s / 8.f, px, py); a.aimed(px, py); if (!nr && k == q.size() - 2 && s == 8) grab("_s" + w + "1.png", false); }
+                a.release(px, py); a.update(); a.aimed(px, py); a.turn(by); a.update(); a.aimed(px, py); std::printf("DRAW shape %d: %s\n", ++nr, a.thing.ok ? "ok" : a.said.c_str()); if (nr == 1) grab("_s" + w + "2.png", false); }
+            lean("3.png"); a.adjust(false); continue;
+        }
+        const auto was = shapes(); auto before = grab("", true); wait([] { return false; }, 300); { const auto again = grab("", true); const long n = differ(before, again); std::printf("DRAW room %d: %ld pixels move by themselves\n", room, n); before = again; } const bool still = differ(before, grab("", true)) == 0; bool calm = true; wait([&] { calm = calm && shapes() == was; return false; }, 1500); if (!calm) std::printf("DRAW room %d: the game changes its things by itself\n", room);
+        auto alike = [&](const std::vector<std::pair<Mask, float>> &q) { return wait([&] { return shapes() == q; }, calm ? 50 : 6000); }; int steps = 0; const float cx = a.cur->camLeft + a.cur->viewW * .5f, cy = H * .42f, R = 17 * u;
+        auto people = [&] { std::string r; for (auto &m : a.scene.actors) { char b[48]; std::snprintf(b, sizeof b, " %d:%zu@%.3f", m.id, m.v.size(), m.t); r += b; } return r; }; std::printf("DRAW room %d: people%s\n", room, people().c_str());
+        const int p0 = ring(cx, cy, R, R, Draw::New, cx + R, cy, "a.png"); std::printf("DRAW room %d: people%s\n", room, people().c_str()); DepthThing k = a.thing; const long round = size(k.mask), want = long(3.14159f * R * R); steps += k.ok;
+        std::printf("DRAW room %d: %d x %d, %zu things, drawn %ld pixels of %ld at %.3f, %zu corners, %s\n", room, W, H, was.size(), round, want, k.t, k.move.q.size(), a.said.c_str()); say("a new cut-out", k.ok && k.move.kind == DepthMove::Cut && std::labs(round - want) < want / 12); if (!k.ok) continue;
+        const auto after = grab("_d" + w + "after.png", true); stbi_write_png((out + "_d" + w + "before.png").c_str(), 1280, 960, 4, before.data(), 1280 * 4); { auto p = before; for (std::size_t i = 0; i < p.size(); i += 4) { const bool x = std::abs(p[i] - after[i]) + std::abs(p[i + 1] - after[i + 1]) + std::abs(p[i + 2] - after[i + 2]) > 24; if (x) p[i] = 255, p[i + 1] = p[i + 2] = 0; else for (int c = 0; c < 3; ++c) p[i + c] /= 3; } stbi_write_png((out + "_d" + w + "diff.png").c_str(), 1280, 960, 4, p.data(), 1280 * 4); } const long d0 = differ(before, after); const Uint64 c0 = SDL_GetPerformanceCounter(); a.turn(-6); a.update(); const double ms = (SDL_GetPerformanceCounter() - c0) * 1000. / SDL_GetPerformanceFrequency(); a.aimed(p0 / 10000, p0 % 10000); ++steps; const float t1 = a.thing.t; const long d1 = differ(before, grab("", true)); std::printf("DRAW room %d: moved from %.3f to %.3f in %.0f ms; from home %ld and %ld of 1228800 pixels differ\n", room, k.t, t1, ms, d0, d1); say("moved by the wheel", std::fabs(t1 - k.t * std::pow(1.04f, -6.f)) < .003f); say("from home the picture stays", d0 < (still ? 9000 : 40000) && d1 < (still ? 9000 : 40000));
+        a.dx = 45 * a.scene.p.scale; a.r.setGlow(depthGlow(a.scene, a.thing)); grab("_d" + w + "b.png", false); a.dx = 0;
+        ring(cx + R, cy, R * .5f, R * .5f, Draw::Add, cx + R * .7f, cy); k = a.thing; ++steps; const long more = size(k.mask); say("a piece added", k.ok && more > round && std::fabs(k.t - t1) < .002f);
+        ring(cx - R * .6f, cy, R * .4f, R * .4f, Draw::Rub, cx - R * .5f, cy); if (!a.thing.ok) a.thing = depthFind(a.scene, game, k.move); k = a.thing; ++steps; const long less = size(k.mask); say("a piece rubbed out", k.ok && less < more && std::fabs(k.t - t1) < .002f);
+        a.dx = 45 * a.scene.p.scale; a.r.setGlow(depthGlow(a.scene, a.thing)); grab("_d" + w + "c.png", false); a.dx = 0; const long d2 = differ(before, grab("", true)); std::printf("DRAW room %d: %ld, with a piece more %ld, less %ld; from home %ld differ\n", room, round, more, less, d2);
+        // One that was there: its middle is the middle of a row of it.
+        auto seenPart = [&](const Mask &m) { long n = 0; for (int y = 0; y < H; ++y) for (int x = std::max(0, a.cur->camLeft); x < std::min(W, a.cur->camLeft + a.cur->viewW); ++x) n += m[(std::size_t)y * W + x]; return n; };
+        const Mesh *big = nullptr; for (auto &m : a.scene.fixed) if (m.kind == Mesh::Prop && !(m.layer >= 0 && !a.scene.file.layers[m.layer].cut.empty()) && seenPart(m.mask) > 400 * u * u && (!big || seenPart(m.mask) > seenPart(big->mask))) big = &m;
+        if (big) {
+            int bx = -1, by = -1, run = 0; for (int y = 4; y < H - 4; ++y) for (int x = std::max(0, a.cur->camLeft), n = 0; x < std::min(W, a.cur->camLeft + a.cur->viewW); ++x) { n = big->mask[(std::size_t)y * W + x] ? n + 1 : 0; if (n > run) { run = n; bx = x - n / 2; by = y; } }
+            int px, py; screen(bx + .5f, by + .5f, px, py); a.locked = false; a.aimed(px, py); if (!a.thing.ok) std::printf("DRAW room %d: aimed at %d,%d (screen %d,%d), layer %d id %d; found %.1f,%.1f kind %d\n", room, bx, by, px, py, big->layer, big->id, a.seenX, a.seenY, a.seen ? (int)a.seen->kind : -1); const DepthThing o = a.thing; const float q = std::max(4 * u, std::min(run * .3f, 12 * u)); ring(bx, by, q, q, Draw::Rub, bx + .5f, by + .5f); ++steps; const DepthThing r1 = a.thing; ring(bx, by, q * .5f, q * .5f, Draw::Add, bx + run * .45f, by + .5f); ++steps; const DepthThing r2 = a.thing;
+            std::printf("DRAW room %d: %s had %ld, rubbed %ld, given back %ld; depth %.3f, %.3f, %.3f; %s\n", room, o.name().c_str(), size(o.mask), size(r1.mask), size(r2.mask), o.t, r1.t, r2.t, a.said.c_str()); say("a thing of the game repaired", o.ok && r1.ok && r2.ok && size(r1.mask) < size(o.mask) && size(r2.mask) > size(r1.mask) && std::fabs(r1.t - o.t) < .1f); grab("_d" + w + "d.png", false);
+        }
+        const auto now = shapes(); depthFolder(saves); a.update(); say("read again the same", alike(now));
+        if (!steps) continue; const DepthPack p = depthShare(); say("shared", p.rooms && p.text.find("cut ") != std::string::npos);
+        // `depthFolder` forgets the steps: draw once more to have some.
+        const auto mid = shapes(); ring(cx, H * .75f, R * .6f, R * .6f, Draw::New, cx + R * .6f, H * .75f); const bool changed = shapes() != mid; a.undo(); a.update(); say("undone", changed && alike(mid));
+        for (int i = 0; i < 12; ++i) { bool any = false; for (std::size_t j = 0; j < a.scene.fixed.size(); ++j) if (const DepthThing q = depthThing(a.scene, game, &a.scene.fixed[j], 0, 0); q.ok && std::any_of(a.scene.moves.begin(), a.scene.moves.end(), [&](auto &m) { return m.same(q.move); })) { depthReset(q); a.update(); any = true; break; } if (!any) break; }
+        say("put back as it was", alike(was) && a.scene.moves.empty()); a.adjust(false);
+    }
+    return bad ? 3 : 0;
+}
+
 int main(int argc, char **argv) {
     // Started without a game folder: the menu. In the shared folder everything lies next to the program.
     char *base = SDL_GetBasePath(); if (base) { std::error_code e; const auto dir = std::filesystem::u8path(base); if (std::filesystem::exists(dir / "rooms", e)) std::filesystem::current_path(dir, e); SDL_free(base); }
@@ -356,7 +429,7 @@ int main(int argc, char **argv) {
     if (!gl || !gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) { std::fprintf(stderr, "no OpenGL 3.3: %s\n", SDL_GetError()); return 1; }
     SDL_GL_SetSwapInterval(test.empty());
     depthFolder(given && !test.empty() ? o.dataDir + "/saves" : o.saveRoot); loadLook(given ? o.dataDir : o.saveRoot); smoothEdges = smoothLook.load(); ScummHost host(o); App a{host}; a.r.init(); host.start();
-    if (!test.empty()) { const int rc = given && std::getenv("RDS_ADJUST") ? adjusttest(a, test) : given ? selftest(a, test) : menutest(a, win, test); std::fflush(stdout); std::_Exit(rc); }
+    if (!test.empty()) { const int rc = given && std::getenv("RDS_DRAW") ? drawtest(a, test) : given && std::getenv("RDS_ADJUST") ? adjusttest(a, test) : given ? selftest(a, test) : menutest(a, win, test); std::fflush(stdout); std::_Exit(rc); }
     bool look = false; float wheel = 0; Uint32 last = SDL_GetTicks();
     while (host.running()) {
         int ww, wh; SDL_GetWindowSize(win, &ww, &wh); a.layout(ww, wh);
@@ -365,7 +438,7 @@ int main(int argc, char **argv) {
             case SDL_QUIT: host.quit(); break;
             case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEBUTTONUP: {
                 const bool down = e.type == SDL_MOUSEBUTTONDOWN;
-                if (a.adjusting && e.button.button != SDL_BUTTON_MIDDLE && a.in3d()) break;
+                if (a.adjusting && e.button.button != SDL_BUTTON_MIDDLE && a.in3d()) { if (e.button.button == SDL_BUTTON_LEFT) { const auto m = SDL_GetModState(); if (down) a.press(e.button.x, e.button.y, m & KMOD_SHIFT ? Draw::Add : m & KMOD_CTRL ? Draw::Rub : Draw::New); else a.release(e.button.x, e.button.y); } break; }
                 if (e.button.button == SDL_BUTTON_MIDDLE) { look = down; SDL_SetRelativeMouseMode(down ? SDL_TRUE : SDL_FALSE); }
                 else if (a.fighting()) { if (down) a.punch(e.button.button == SDL_BUTTON_RIGHT); }
                 else if (e.button.button == SDL_BUTTON_RIGHT && a.loom()) { if (down) a.use(); }
@@ -374,9 +447,9 @@ int main(int argc, char **argv) {
                 else if (e.button.button == SDL_BUTTON_LEFT || e.button.button == SDL_BUTTON_RIGHT) host.mouseButton(e.button.button == SDL_BUTTON_RIGHT, down);
                 break; }
             case SDL_MOUSEWHEEL: if (a.adjusting && a.in3d()) a.notches += e.wheel.y; else wheel += e.wheel.y; break;
-            case SDL_MOUSEMOTION: if (look) { a.yaw -= e.motion.xrel * .003f; a.pitch = std::clamp(a.pitch - e.motion.yrel * .003f, -1.2f, 1.2f); } break;
+            case SDL_MOUSEMOTION: if (a.adjusting && a.drawing && !look) a.aimed(e.motion.x, e.motion.y); if (look) { a.yaw -= e.motion.xrel * .003f; a.pitch = std::clamp(a.pitch - e.motion.yrel * .003f, -1.2f, 1.2f); } break;
             case SDL_KEYDOWN: if (e.key.keysym.sym == SDLK_F3) { if (!e.key.repeat && !host.inMenu()) a.adjust(!a.adjusting); break; }
-                if (a.adjusting && a.in3d()) { bool mine = true; switch (e.key.keysym.sym) { case SDLK_ESCAPE: a.adjust(false); break; case SDLK_F4: if (!e.key.repeat) a.share(); break; case SDLK_BACKSPACE: a.undo(); break; case SDLK_DELETE: if (a.thing.ok) { depthReset(a.thing); a.tell("As it was"); } break; case SDLK_PLUS: case SDLK_KP_PLUS: a.notches += 1; break; case SDLK_MINUS: case SDLK_KP_MINUS: a.notches -= 1; break; case SDLK_HOME: case SDLK_F2: case SDLK_F5: mine = false; break; default: break; } if (mine) break; }
+                if (a.adjusting && a.in3d()) { bool mine = true; switch (e.key.keysym.sym) { case SDLK_ESCAPE: if (a.drawing) { a.drawing = false; a.r.setGlow(depthGlow(a.scene, a.thing)); } else a.adjust(false); break; case SDLK_F4: if (!e.key.repeat) a.share(); break; case SDLK_BACKSPACE: a.undo(); break; case SDLK_DELETE: if (a.thing.ok && !a.drawing) { depthReset(a.thing); a.locked = false; a.tell(a.thing.move.kind == DepthMove::Cut ? "Cut-out taken away" : "As it was"); } break; case SDLK_PLUS: case SDLK_KP_PLUS: a.notches += 1; break; case SDLK_MINUS: case SDLK_KP_MINUS: a.notches -= 1; break; case SDLK_HOME: case SDLK_F2: case SDLK_F5: mine = false; break; default: break; } if (mine) break; }
                 switch (e.key.keysym.sym) {
                 case SDLK_HOME: a.home(); break;
                 case SDLK_ESCAPE: host.key(Key::Escape); break;

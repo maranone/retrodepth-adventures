@@ -83,12 +83,20 @@ All controls are in [CONTROLS.pdf](docs/CONTROLS.pdf). Any language works.
 - **In VR:** hold the right stick pressed, choose *Adjust depth*. Point at a thing (it gets a green line), hold the trigger, and move your hand towards you or away, or use B / A. Let go: saved. The grip undoes a step. *Adjust depth* again finishes.
 - **On the desktop:** F3, point at a thing, turn the mouse wheel. Backspace undoes a step, Del puts the thing back as it was, F3 finishes.
 
-Only things that are cut out of the picture can move; what is painted into the background cannot. Blade Runner and Grim Fandango bring their own depth.
+Only things that are cut out of the picture can move. Something is painted into the background, or cut out badly? Draw it yourself:
+
+### Draw your own cut-outs
+
+- **On the desktop:** F3, then hold the left mouse button and draw around anything in the picture. The line closes by itself when you let go, and the piece is a thing of its own: turn the wheel to move it.
+  Repair one that is there already: Shift + drag adds a missing piece, Ctrl + drag rubs out what does not belong. Start the line on the thing you mean. Backspace undoes every step, Del takes your cut-out away.
+- **In VR:** *Draw cut-outs* in the quick menu, then hold the trigger and draw with the laser. Press the same button again for *add to one* and *rub out*. After a new cut-out the trigger moves things again, so you can place it at once. The grip undoes a step.
+
+Draw from the place where you start, not leaning: there the picture is as it was painted. Blade Runner and Grim Fandango bring their own depth and need none of this.
 Your changes are small text files in the folder `my-rooms` beside `roms`. A newer version never touches them.
 
-**Share them, so that everyone gets the better version:** F4 while adjusting on the desktop, or *Share my depths* in the VR quick menu. Both write one text file into `my-rooms/share`.
+**Share them, so that everyone gets the better version:** F4 while adjusting on the desktop, or *Share my changes* in the VR quick menu. Both write one text file into `my-rooms/share`.
 On the desktop your browser also opens our [Issues](https://github.com/maranone/retrodepth-adventures/issues) page with the text filled in; nothing is sent until you press the button there
-(a free GitHub account is needed). From VR, post the file there later. Good ones become part of the next version. The files only hold names of things and numbers.
+(a free GitHub account is needed). From VR, post the file there later. Good ones become part of the next version. The files only hold names of things, numbers and the outlines you have drawn, nothing of the game's pictures.
 
 **Newer versions:** at the start the program reads one small file from this page and says so in the menu when a newer version is out and
 which games it adds. It downloads nothing else and sends nothing about you or your games. To switch it off, put an empty file called

@@ -16,8 +16,10 @@ namespace rds {
 
 struct Vtx { float x, y, z, u, v, shade; };   // u, v in texels of the mesh's texture
 
-// One changed depth: a layer of the room file by its name (the n-th of that name), a cut-out of the game's own mask n by a pixel of it, or the walls.
-struct DepthMove { enum Kind { Layer, Mask, Wall } kind = Layer; std::string name; int n = 0, x = 0, y = 0; float t = 1; };
+// One change by a player: a layer of the room file by its name (the n-th of that name), a cut-out of the game's own mask n by a pixel of it, the walls,
+// or a cut-out somebody has drawn (`name` tells them apart, `q` is its outline). Add, Rub: `q` belongs to that thing too, or no longer.
+struct DepthMove { enum Kind { Layer, Mask, Wall, Cut } kind = Layer; std::string name; int n = 0, x = 0, y = 0; float t = 1; enum Op { Move, Add, Rub } op = Move; std::vector<Pt> q;
+    bool same(const DepthMove &o) const { return kind == o.kind && name == o.name && n == o.n && x == o.x && y == o.y; } };
 unsigned depthRevision();                      // see adjust.h; grows with every change
 std::vector<DepthMove> depthMoves(const std::string &game, int room, const std::string &roomDir);
 
@@ -27,6 +29,8 @@ struct Mesh {
     std::vector<std::uint8_t> mask;            // props: room-sized, 1 = belongs to it
     float t = 1;                               // props and actors: their depth
     int layer = -1; float want = 0;            // props: which layer of the room file; the depth asked for, before the wall or floor behind it stopped it
+    Pt at{};                                   // props from the game's masks: the pixel they are known by
+    std::shared_ptr<const std::vector<std::uint8_t>> core;       // and what the game's mask covers, if a player has changed the shape
     float bulge = 0;                           // how far (in t) the rounded front comes out of it, at most
     std::vector<std::array<float, 6>> box;     // bounds of every kBlock vertices, to find a hit quickly
     static constexpr std::size_t kBlock = 192;
@@ -58,7 +62,7 @@ struct Perspective {
 // Hand-made description of a room (rooms/<game>/<number>.room, see docs/ROOM_FILES.md).
 struct RoomFile {
     struct Outline { std::vector<Pt> q; bool loose = false, masked = false; };   // loose: background inside the outline is peeled away; masked: only what one of the game's masks covers
-    struct Layer { std::string name; float t = 0, stand = -1; bool slant = false; int object = 0; float round = -1; Pt a, b; float ta = 1, tb = 1; std::vector<Outline> polys; std::vector<Pt> keep, drop; };
+    struct Layer { std::string name; float t = 0, stand = -1; bool slant = false; int object = 0; float round = -1; Pt a, b; float ta = 1, tb = 1; std::vector<Outline> polys; std::vector<Pt> keep, drop; std::string cut; };      // cut: drawn by a player, see DepthMove
     bool present = false, hasHorizon = false, hasFront = false;
     bool hasEye = false; float eye = 0;        // row of the eyes, if not the horizon
     float horizon = 0, front = 0, wall = 0;    // wall: fixed depth for everything above `base`; 0 = where the floor ends
@@ -118,8 +122,15 @@ void roomPixel(const Perspective &p, const float pos[3], float &col, float &row)
 bool mouth(const RoomScene &scene, const RoomSnapshot &s, int actor, float pos[3]);
 // Loudness of a voice at a place, 1 at the home eye.
 float loudness(const Perspective &p, const float mouth[3], const float ear[3]);
+// Where a ray that misses the room passes its picture: may be outside of it. False if it never does.
+bool besidePixel(const Perspective &p, const float origin[3], const float dir[3], float &col, float &row);
 // First surface hit by a ray. False if it misses the room.
 bool pick(const RoomScene &s, const float origin[3], const float dir[3], float &col, float &row, float *dist = nullptr, const Mesh **which = nullptr);
+
+// All pixels inside a closed line, also where it crosses itself.
+void lasso(const std::vector<Pt> &q, int w, int h, std::vector<std::uint8_t> &on);
+// Where a new cut-out of this shape is put at first: a little in front of what it is taken from.
+float cutDepth(const RoomScene &s, const std::vector<std::uint8_t> &mask);
 
 // A border around one thing, one pixel wide, in the pixels of the pictures the meshes wear: it lies on their surfaces.
 struct Glow {

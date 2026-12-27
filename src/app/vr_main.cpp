@@ -324,7 +324,7 @@ struct Vr {
     V3 home, anchor; XrTime walkTime = 0; float yaw = 0, front = 0, pyaw = 0, metres = 2.0f; int lastRoom = -1, aroundAge = 0; bool placed = false, wasLeft = false, turning = false; // metres: from the eye to the picture plane
     int hand = 1; bool wasTrig[2]{}, wasGrip[2]{}, wasMenu = false, wasStick = false;
     struct Hit { bool on = false; V3 at; int gx = 0, gy = 0; bool over = false; int button = -1; } hit;   // over: on something that lies over the room; button: which of the row
-     V3 aimPos, aimDir, head;
+     V3 aimPos, aimDir, head; bool aiming = false;
     int lastX = -9999, lastY = -9999;
 
     // The verb wheel: hold the trigger on something, move towards a verb, let go.
@@ -472,14 +472,14 @@ struct Vr {
         if ((s.p.bend > 0 || s.deep) && (aroundAge++ % 20 == 0 || aroundRoom != s.geometry)) { r.setAround(s, cur->snap->picture, cur->snap->palette); aroundRoom = s.geometry; }
         for (int i = 0; i < 3; ++i) if (cur->board[i] && cur->board[i] != upBoard[i]) { upBoard[i] = cur->board[i]; r.setBoard(i, *upBoard[i]); }
         r.setActors(s.actors); r.setText(s.text); r.setPalette(cur->snap->palette);
-        if (adjusting) r.setGlow(depthGlow(s, holds ? grabbed : thing)); else if (const Glow g = outline(s, *cur->snap, cur->snap->onObject, cur->snap->onActor); !g.px.empty() || big < .1f) { r.setGlow(g); edged = std::count_if(g.px.begin(), g.px.end(), [](auto p) { return p != 0; }); }
+        if (adjusting) r.setGlow(drawing ? line.glow(s) : depthGlow(s, holds ? grabbed : thing)); else if (const Glow g = outline(s, *cur->snap, cur->snap->onObject, cur->snap->onActor); !g.px.empty() || big < .1f) { r.setGlow(g); edged = std::count_if(g.px.begin(), g.px.end(), [](auto p) { return p != 0; }); }
     }
     static bool onQuad(const V3 c[4], V3 o, V3 d, float &u, float &v, float &t) {
         const V3 ex = c[1] - c[0], ey = c[2] - c[0], n = cross(ex, ey); const float k = dot(n, d); if (std::fabs(k) < 1e-6f) return false;
         t = dot(n, c[0] - o) / k; if (t <= 0) return false; const V3 q = o + d * t - c[0]; u = dot(q, ex) / dot(ex, ex); v = dot(q, ey) / dot(ey, ey); return u >= 0 && u < 1 && v >= 0 && v < 1;
     }
     void point(V3 o, V3 d) {
-        aimPos = o; aimDir = d; hit = {}; seenMesh = nullptr; if (!scr) return;
+        aimPos = o; aimDir = d; hit = {}; seenMesh = nullptr; aiming = true; if (!scr) return;
         const V3 lo = local(o), ld = turn(-yaw, d), po = turn(-pyaw, tilt(o - shift, -pitch) - home), pd = turn(-pyaw, tilt(d, -pitch)); V3 c[4]; float u, v, t;
         if (!room()) { flatScreen(c); if (onQuad(c, po, pd, u, v, t)) hit = {true, o + d * t, (int)(u * scr->w), (int)(v * scr->h)}; return; }
         if (pointerGame() && cur->snap->page == RoomSnapshot::Badge) {
@@ -593,14 +593,15 @@ struct Vr {
 
     // The quick menu: hold the right stick pressed, or turn the left palm to the face and pinch.
     struct Quick { bool open = false, over = false, was = false; V3 c[4], at; int hot = -1; std::vector<std::string> said; Uint32 stick = 0; } quick;
-    enum { kSkip, kSave, kTable, kNormalSize, kLife, kReal, kLook, kThings, kRecentre, kAdjust, kShare, kButtons };
+    enum { kSkip, kSave, kTable, kNormalSize, kLife, kReal, kLook, kThings, kRecentre, kAdjust, kShare, kDraw, kButtons };
     std::vector<std::string> labels() const {
         const bool talk = cur && !scene && (!cur->scene.text.empty() || (cur->snap->deep && cur->snap->talker));
         return {scene ? "Skip|this scene" : talk ? "Skip|this line" : "-Skip|scenes and speech", host.inMenu() ? "-Save, load|leave the game" : "Save, load|leave the game",
             table ? "*Tabletop|a small room to touch" : "Tabletop|a small room to touch", !table && !lifeSize ? "*Normal size" : "Normal size", table || !lifeSize ? "Life-size|as big as you" : "*Life-size|as big as you",
             !xr.canSee() ? "-Your own room|this headset cannot show it" : around ? "*Your own room|is around the game" : "Your own room|around the game", smoothLook ? "Pictures: smooth" : "Pictures: original",
             cur && cur->scene.deep && !host.inMenu() ? (flatThings ? "Edges: framed|as through a window" : "Edges: open|the room ends where it ends") : flatThings ? "Things: flat|cut-outs without sides" : "Things: solid|with sides, like models", "Recentre|start again from here",
-            adjusting ? "*Adjust depth|is on: press to finish" : host.inMenu() || (cur && cur->scene.deep) ? "-Adjust depth|not here" : "Adjust depth|move things nearer or further", shared.empty() ? "Share my depths|write them into a file" : shared};
+            adjusting ? "*Adjust depth|is on: press to finish" : host.inMenu() || (cur && cur->scene.deep) ? "-Adjust depth|not here" : "Adjust depth|move things nearer or further", shared.empty() ? "Share my changes|write them into a file" : shared,
+            host.inMenu() || (cur && cur->scene.deep) ? "-Draw cut-outs|not here" : !adjusting || !tool ? "Draw cut-outs|new ones, and repairs" : tool == 1 ? "*Draw: a new one|press: add to one" : tool == 2 ? "*Draw: add to one|press: rub out" : "*Draw: rub out|press: no more drawing"};
     }
     void openQuick(V3 from) {                             // tracked space: near the hand that asked, facing the player
         if (quick.open) { quick.open = false; return; } const V3 h0 = tilt(head - shift, -pitch); V3 f = from - h0; if (dot(f, f) < .01f) f = {0, 0, -1}; f.y = std::clamp(f.y, -.35f * std::hypot(f.x, f.z), .1f); f = unit(f);
@@ -621,40 +622,65 @@ struct Vr {
             case kThings: toggleThings(); return;
             case kRecentre: quick.open = false; put = {}; grown = 1; placed = false; return;
             case kAdjust: adjust(!adjusting); quick.open = false; return;
-            case kShare: { const DepthPack p = depthShare(); shared = p.rooms ? "*" + std::to_string(p.rooms) + (p.rooms == 1 ? " scene" : " scenes") + " written|my-rooms/share: see README" : "-Nothing to share|no depth changed yet"; return; }
+            case kShare: { const DepthPack p = depthShare(); shared = p.rooms ? "*" + std::to_string(p.rooms) + (p.rooms == 1 ? " scene" : " scenes") + " written|my-rooms/share: see README" : "-Nothing to share|nothing changed yet"; return; }
+            case kDraw: if (!adjusting) { adjust(true); tool = 1; } else tool = (tool + 1) % 4; hintSaid.clear(); return;
         }
     }
     // Adjusting depths. Hold the trigger on a thing and move the hand along the laser, or use B / A meanwhile; the grip takes a step back. The game gets nothing.
     bool adjusting = false, holds = false, wasPull = false, wasUndo = false; DepthThing thing, grabbed; const Mesh *seenMesh = nullptr; float seenX = 0, seenY = 0, wantT = 1, setT = 1; V3 handWas; Uint32 setAt = 0, saidAt = 0; std::string note, hintSaid, shared; V3 hintC[4];
     void adjust(bool on) {
-        if (holds) letGo(); adjusting = on; thing = {}; note.clear(); hintSaid.clear(); wasPull = wasUndo = true; if (cur) r.setGlow({}); if (!on) return;
+        if (holds) letGo(); adjusting = on; thing = {}; tool = 0; drawing = locked = false; note.clear(); hintSaid.clear(); wasPull = wasUndo = true; if (cur) r.setGlow({}); if (!on) return;
         const V3 h0 = tilt(head - shift, -pitch); V3 f = rot(gazeQ, {0, 0, -1}); f.y = 0; f = dot(f, f) < .01f ? V3{0, 0, -1} : unit(f); const V3 mid = h0 + f * .8f + V3{0, -.36f, 0}, X = unit(cross(f, {0, 1, 0})), Y = unit(cross(X, unit(mid - h0))); const float w = .36f, h = w * 170 / 1280;
         hintC[0] = mid - X * w + Y * h; hintC[1] = mid + X * w + Y * h; hintC[2] = mid - X * w - Y * h; hintC[3] = mid + X * w - Y * h;
     }
     void letGo() { if (holds) { if (std::fabs(wantT - setT) > .0005f) depthSet(grabbed, wantT); depthSave(); } holds = false; }
+    // Drawing cut-outs: hold the trigger and draw around something with the laser.
+    int tool = 0; bool drawing = false, locked = false; Line line; DepthThing from, chosen; DepthMove lock; float lockX = 0, lockY = 0; unsigned lockRev = 0;
+    bool spot(float &c, float &w) const {                 // the pixel under the laser, also where it has left the picture
+        if (inRoom(hit) && seenMesh) { c = seenX; w = seenY; return true; } if (!aiming || hit.on) return false; const V3 lo = local(aimPos), ld = turn(-yaw, aimDir); const RoomScene &s = cur->scene; const float k = 1 / px(), o[3] = {s.p.eyeX + lo.x * k, -s.p.horizon + lo.y * k, s.p.dist + lo.z * k}, d[3] = {ld.x, ld.y, ld.z}; return besidePixel(s.p, o, d, c, w);
+    }
+    bool draws(bool pull, bool start) {                   // true: this hand is busy drawing
+        const RoomScene &s = cur->scene; float c, w;
+        if (drawing && (s.room != from.room || cur->snap->game != from.game)) drawing = false;
+        if (!drawing && start && tool && spot(c, w)) {
+            if (s.deep) { note = "This game brings its own depth"; saidAt = SDL_GetTicks(); return true; }
+            if (tool > 1 && (!thing.ok || thing.wall)) thing = depthUnder(s, cur->snap->game, c, w, chosen.ok ? &chosen.move : nullptr);
+            if (tool > 1 && (!thing.ok || thing.wall)) { note = "Start the line on the cut-out you want to change"; saidAt = SDL_GetTicks(); return true; }
+            from = thing; from.game = cur->snap->game; from.room = s.room; line = {}; drawing = true; locked = false; note.clear(); xr.buzz(hand);
+        }
+        if (!drawing) return false;
+        if (pull) { if (spot(c, w) && line.add(c, w, s)) r.setGlow(line.glow(s)); return true; }
+        drawing = false; std::string why; const Draw how = tool == 2 ? Draw::Add : tool == 3 ? Draw::Rub : Draw::New;
+        if (depthDraw(s, cur->snap->game, line, how, from, lock, why)) { locked = true; chosen = {}; chosen.ok = true; chosen.move = lock; lockX = (float)line.q.back().x; lockY = (float)line.q.back().y; lockRev = 0; thing = {}; note = tool == 1 ? "Cut out. Now hold the trigger to move it" : tool == 2 ? "Added" : "Rubbed out"; if (tool == 1) tool = 0; } else { note = why; r.setGlow(depthGlow(s, thing)); }
+        saidAt = SDL_GetTicks(); xr.buzz(hand); return true;
+    }
     void adjusts(float trig, float grip, int way, float dt) {
         if (!room() || cur->scene.deep || cur->scene.room != grabbed.room || cur->snap->game != grabbed.game) { if (holds) letGo(); }
-        if (!room()) { thing = {}; return; }
+        if (!room()) { thing = {}; drawing = locked = false; return; }
         const bool pull = wasPull ? trig > .35f : trig > .55f, back = wasUndo ? grip > .35f : grip > .6f; const V3 at = in[hand].tip;
-        if (!holds) { DepthThing k = inRoom(hit) ? depthThing(cur->scene, cur->snap->game, seenMesh, seenX, seenY) : DepthThing{}; if (!k.same(thing)) { if (k.ok && !in[hand].bare) xr.buzz(hand); r.setGlow(depthGlow(cur->scene, k)); } thing = std::move(k); }
-        if (pull && !wasPull && !holds) { if (thing.ok) { holds = true; grabbed = thing; depthBegin(grabbed); wantT = setT = grabbed.t; handWas = at; note.clear(); xr.buzz(hand); } else if (inRoom(hit)) { note = cur->scene.deep ? "This game brings its own depth" : "This is part of the background: it cannot move"; saidAt = SDL_GetTicks(); } }
+        if (locked && !holds && !drawing) {               // the new one stays chosen while the laser is near the end of its line
+            float c, w; if (!spot(c, w) || std::hypot(c - lockX, w - lockY) > cur->scene.h / 10.f) locked = false; else if (lockRev != cur->scene.moved || !thing.ok) { lockRev = cur->scene.moved; DepthThing k = depthFind(cur->scene, cur->snap->game, lock); if (k.ok) { thing = std::move(k); r.setGlow(depthGlow(cur->scene, thing)); } else if (cur->scene.moved == depthRevision()) locked = false; }
+        }
+        if (!holds && draws(pull, pull && !wasPull)) { wasPull = pull; wasUndo = back; if (!note.empty() && SDL_GetTicks() - saidAt > 3000) note.clear(); return; }
+        if (!holds && !locked) { DepthThing k = inRoom(hit) ? depthThing(cur->scene, cur->snap->game, seenMesh, seenX, seenY) : DepthThing{}; if (!k.same(thing)) { if (k.ok && !in[hand].bare) xr.buzz(hand); r.setGlow(depthGlow(cur->scene, k)); } thing = std::move(k); }
+        if (pull && !wasPull && !holds && !tool) { if (thing.ok) { holds = true; grabbed = chosen = thing; depthBegin(grabbed); wantT = setT = grabbed.t; handWas = at; note.clear(); xr.buzz(hand); } else if (inRoom(hit)) { note = cur->scene.deep ? "This game brings its own depth" : "This is part of the background: it cannot move"; saidAt = SDL_GetTicks(); } }
         else if (holds && !pull) letGo();
         if (holds) {
             const float go = dot(at - handWas, unit(in[hand].d)); handWas = at; float to = wantT * std::exp(go * 3 + way * .7f * dt); if (grabbed.stuck) to = std::min(to, grabbed.t); to = std::clamp(to, grabbed.wall ? 1.f : .35f, 6.f);
             wantT = to; if (std::fabs(wantT - setT) > .004f * setT && SDL_GetTicks() - setAt > 60) { depthSet(grabbed, wantT); setT = wantT; setAt = SDL_GetTicks(); }
-        } else if (back && !wasUndo) { std::string g; int n; note = depthUndo(g, n) ? (g == cur->snap->game && n == cur->scene.room ? "Undone" : "Undone, in another scene") : "Nothing to undo"; saidAt = SDL_GetTicks(); xr.buzz(hand); }
+        } else if (back && !wasUndo) { locked = false; std::string g; int n; note = depthUndo(g, n) ? (g == cur->snap->game && n == cur->scene.room ? "Undone" : "Undone, in another scene") : "Nothing to undo"; saidAt = SDL_GetTicks(); xr.buzz(hand); }
         wasPull = pull; wasUndo = back; if (!note.empty() && SDL_GetTicks() - saidAt > 3000) note.clear();
     }
     void showHint() {
         if (!adjusting || quick.open || host.inMenu()) return; char b[160]; const DepthThing &k = holds ? grabbed : thing; std::snprintf(b, sizeof b, "%s: depth %.2f", k.name().c_str(), holds ? wantT : k.t);
-        const std::string big = !note.empty() ? note : !room() ? "Adjusting depth: not on this screen" : holds || thing.ok ? b : "Adjusting depth: point at a thing", small = holds ? "Move your hand, or B / A. Let go: saved" : "Hold trigger: move    Grip: undo    Quick menu: finish";
+        const std::string big = drawing ? tool == 1 ? "Draw all around it" : tool == 2 ? "Add to it: draw around the missing piece" : "Rub out: draw around what does not belong" : !note.empty() ? note : !room() ? "Adjusting depth: not on this screen" : holds || thing.ok ? b : tool ? "Hold the trigger and draw around something" : "Adjusting depth: point at a thing", small = drawing ? "Let go to finish: the line closes by itself" : tool ? "Trigger: draw    Grip: undo    Quick menu: other tools" : holds ? "Move your hand, or B / A. Let go: saved" : "Hold trigger: move    Grip: undo    Quick menu: finish";
         if (big + small == hintSaid) return; hintSaid = big + small; ScreenFrame f; QuickMenu::hint(f, big, small); r.setPlate(f);
     }
     // One flat thing in tracked space: how far along it, and where.
     static constexpr float kBack = .12f;
     // The hand that points: first what its tip touches, then where its beam goes.
     void look(HandIn &i) {
-        quick.over = false; touch = false;
+        quick.over = false; touch = false; aiming = false;
         if (quick.open) {
             const V3 from = i.tip - i.poke * kBack; float u, v, t; bool on = onQuad(quick.c, from, i.poke, u, v, t) && t < kBack + .03f; const float gap = t - kBack; touch = on; if (!on) on = onQuad(quick.c, i.o, i.d, u, v, t);
             if (on) { quick.over = true; quick.at = touch ? from + i.poke * t : i.o + i.d * t; const int was = quick.hot; quick.hot = QuickMenu::hit(u * QuickMenu::kW, v * QuickMenu::kH, kButtons); if (quick.hot != was && quick.hot >= 0) xr.buzz(hand); } else quick.hot = -1;
@@ -733,7 +759,7 @@ struct Vr {
     }
     // Is the pointer on something a click would do something with?
     long long edged = 0; float big = 0; bool onThing() const {
-        if (adjusting && room()) return holds || (hit.on && thing.ok); if (!hit.on || !scr) return false; if (host.inMenu()) return host.menuThing(); if (!room()) return false;
+        if (adjusting && room()) return holds || drawing || (hit.on && thing.ok); if (!hit.on || !scr) return false; if (host.inMenu()) return host.menuThing(); if (!room()) return false;
         if (onBadge()) return cur->snap->act != 0;
         if (pointerGame() && hit.over) return hit.button >= 0 || (cur->snap->inputOn && cur->snap->page && pieceUnder(hit));
         if (inRoom(hit)) return cur->snap->inputOn && (cur->snap->onObject || cur->snap->onActor);
@@ -753,7 +779,7 @@ struct Vr {
             if (quick.open) { const bool t = in[hand].trig > .55f; if (t && !quickTrig) { if (quick.over) doQuick(quick.hot); else quick.open = false; } quickTrig = t; if (quick.open || t) { in[0].trig = in[1].trig = in[0].grip = in[1].grip = 0; hold = t; } }
             else if (hold) { if (in[hand].trig < .35f) hold = quickTrig = false; else in[hand].trig = 0; } else quickTrig = false;
         }
-        const int way = (int)xr.button(xr.fwd, 1) - (int)xr.button(xr.back, 1); const bool fixing = adjusting && !host.inMenu() && !quick.open && (room() || holds);
+        const int way = (int)xr.button(xr.fwd, 1) - (int)xr.button(xr.back, 1); const bool fixing = adjusting && !host.inMenu() && !quick.open && (room() || holds); if (!fixing) drawing = false;
         if (host.inMenu() && adjusting) adjust(false);
         if (fixing) { adjusts(tracked ? in[hand].trig : 0, tracked ? in[hand].grip : 0, way, std::clamp((float)((time - walkTime) * 1e-9), 0.f, .05f)); in[hand].trig = in[hand].grip = 0; if (holds) in[1 - hand].grip = 0; in[1 - hand].trig = 0; }
         const bool grabs = grabRoom(); if (grabs) in[0].trig = in[1].trig = in[0].grip = in[1].grip = 0; float trig[2]{in[0].trig, in[1].trig}, gr[2]{in[0].grip, in[1].grip};
@@ -1024,6 +1050,17 @@ static int selftest(Vr &a, const std::string &out, int room) {
             std::printf("VR depth: %s, %.3f, held %d, moved to %.3f, stands at %.3f, taken back %.3f: %s\n", k.name().c_str(), t0, held, t1, t2, t3, good ? "ok" : "WRONG");
         }
         say("things moved and taken back: " + std::to_string(moved) + " of " + std::to_string(tried), tried && moved == tried);
+        {   // drawing: a new cut-out, moved, made bigger and smaller, and all of it taken back one by one
+            const auto hot = a.cur; const float H = (float)hot->scene.h, R = H * .1f, cx = hot->snap->camLeft + hot->snap->viewW * .5f, cy = H * .42f; auto size = [](const std::vector<std::uint8_t> &m) { return (long)std::count(m.begin(), m.end(), 1); };
+            auto shapes = [&] { std::vector<std::vector<std::uint8_t>> r; for (auto &m : a.cur->scene.fixed) if (m.kind == Mesh::Prop) r.push_back(m.mask); return r; }; const auto was = shapes();
+            auto on = [&](float x, float y) { const auto &s = a.cur->scene; float d[3], c, w, far_ = 1; s.p.ray(x, y, d); const float o[3] = {s.p.eyeX, -s.p.horizon, s.p.dist}; if (!pick(s, o, d, c, w, &far_)) far_ = 1; return a.world(V3{d[0], d[1], d[2]} * (far_ * a.px())); };      // on what is seen there from home
+            auto ring = [&](float x, float y, float q, float sx, float sy, const char *pic) { aimAt(on(sx, sy)); run(16); env("XRMOCK_RIGHT_TRIGGER", 1); run(8); const bool pen = a.drawing; for (int i = 0; i <= 36; ++i) { const float f = i * 6.2831853f / 36; aimAt(on(x + q * std::cos(f), y + q * std::sin(f))); run(2); if (i == 27 && *pic) snap(pic); } env("XRMOCK_RIGHT_TRIGGER", 0); run(40); return pen; };
+            auto tool = [&](int want) { for (int i = 0; i < 4 && a.tool != want; ++i) { quick(Vr::kDraw); if (a.quick.open) { aimAt({3, 3, -3}); run(6); pull("XRMOCK_RIGHT_TRIGGER"); } } return a.tool == want && !a.quick.open; };
+            say("the quick menu gives the pen", tool(1)); const bool drew = ring(cx, cy, R, cx + R, cy, "_d1"); DepthThing k = a.thing; const long round = size(k.mask), want = long(3.14159f * R * R); std::printf("VR draw: %d, %s, %ld pixels of %ld at %.3f, says '%s'\n", drew, k.name().c_str(), round, want, k.t, a.note.c_str()); say("a new cut-out", drew && k.move.kind == DepthMove::Cut && std::labs(round - want) < want / 7);
+            env("XRMOCK_RIGHT_TRIGGER", 1); run(10); const bool held = a.holds; _putenv_s("XRMOCK_BUTTONS", "1"); run(50); _putenv_s("XRMOCK_BUTTONS", "0"); const float t1 = a.wantT; env("XRMOCK_RIGHT_TRIGGER", 0); run(40); snap("_d2"); auto now = [&] { return depthFind(a.cur->scene, a.cur->snap->game, k.move); }; std::printf("VR draw: held %d, asked %.3f, stands at %.3f\n", held, t1, now().t); say("the new one moved at once", held && std::fabs(t1 - k.t) > .02f && std::fabs(now().t - t1) < .02f);
+            say("the pen that adds", tool(2)); ring(cx + R, cy, R * .5f, cx + R * .7f, cy, ""); const long more = size(now().mask); say("a piece added", more > round); say("the pen that rubs", tool(3)); ring(cx - R * .6f, cy, R * .4f, cx - R * .5f, cy, ""); const long less = size(now().mask); say("a piece rubbed out", less > 0 && less < more); snap("_d3");
+            for (int i = 0; i < 4; ++i) { env("XRMOCK_RIGHT_GRIP", 1); run(12); env("XRMOCK_RIGHT_GRIP", 0); run(40); } say("all four taken back", shapes() == was); say("the pen put away", tool(0) && a.adjusting);
+        }
         say("the game got no clicks", a.cur->snap->room == sc->snap->room); say("finished in the quick menu", quick(Vr::kAdjust) && !a.adjusting); { a.shared.clear(); const bool got = quick(Vr::kShare); say("the last button answers", got && !a.shared.empty()); } return bad ? 3 : 0;
     }
     if (std::getenv("RDS_TOUCH")) {                        // the little room within reach, touching, grabbing, the quick menu, the real room, bare hands

@@ -417,15 +417,28 @@ void buildFixed(RoomScene &o, const RoomSnapshot &s) {
     const std::size_t n = s.picture.size();
     o.hole.assign(n, 0); o.bare.assign(n, 0); o.shown = objectStates(o, s);
     std::vector<Mesh> props;
-    std::vector<std::uint8_t> used(n); std::vector<float> usedT(n, 1e9f);
-    auto add = [&](std::vector<std::uint8_t> m, int plane, const RoomFile::Layer *l) {
-        for (std::size_t i = 0; i < n; ++i) { if (used[i] || (s.far_.size() == n && s.far_[i] == 1)) m[i] = 0; used[i] |= m[i]; }
-        for (auto &c : components(m, s.w, s.h)) {
-            if (c.count < 6 && !l) continue;
-            Mesh k; k.kind = Mesh::Prop; k.id = plane;
-            k.t = !l ? propDepth(o, s, c, plane) : l->stand >= 0 ? p.floorT(l->stand) : l->t;
-            k.layer = l ? int(l - o.file.layers.data()) : -1; float to = 0;      // changed by the player
-            for (auto &q : o.moves) if (l ? q.kind == DepthMove::Layer && q.name == l->name && q.n == nth(o.file, k.layer) : q.kind == DepthMove::Mask && q.n == plane && q.x >= c.x0 && q.x < c.x1 && q.y >= c.y0 && q.y < c.y1 && c.on[(std::size_t)(q.y - c.y0) * (c.x1 - c.x0) + q.x - c.x0]) to = q.t;
+    std::vector<std::uint8_t> raw(n), used(n); std::vector<float> usedT(n, 1e9f);      // raw: taken before any player's drawing, used: after it
+    // What players have drawn, in their order: whose a pixel has become (`claim`), and for every thing which pixels it won (1) or lost (2).
+    struct Target { DepthMove m; std::vector<std::uint8_t> state; }; std::vector<Target> targets; std::vector<std::uint16_t> claim; std::vector<std::uint8_t> freed;
+    for (auto &q : o.moves) {
+        if (q.q.size() < 3 || q.kind == DepthMove::Wall || (q.op == DepthMove::Move && q.kind != DepthMove::Cut)) continue;
+        std::size_t id = 0; while (id < targets.size() && !targets[id].m.same(q)) ++id;
+        if (id == targets.size()) {
+            if (q.kind == DepthMove::Cut && q.op != DepthMove::Move) continue;
+            if (q.kind == DepthMove::Layer) { int have = 0; for (auto &l : o.file.layers) have += l.cut.empty() && l.name == q.name; if (q.n > have) continue; }
+            targets.push_back({q, std::vector<std::uint8_t>(n)}); claim.resize(n); freed.resize(n);
+        }
+        std::vector<std::uint8_t> on; lasso(q.q, s.w, s.h, on); const auto me = std::uint16_t(id + 1);
+        for (std::size_t i = 0; i < n; ++i) if (on[i]) {
+            if (q.op != DepthMove::Rub) { claim[i] = me; targets[id].state[i] = 1; }
+            else { if (claim[i] == me) claim[i] = 0; targets[id].state[i] = 2; if (q.kind != DepthMove::Cut) freed[i] = 1; }
+        }
+    }
+    auto covers = [&](const Part &c, int x, int y) { return x >= c.x0 && x < c.x1 && y >= c.y0 && y < c.y1 && c.on[(std::size_t)(y - c.y0) * (c.x1 - c.x0) + x - c.x0] != 0; };
+    // One connected piece: `t` where it stands by itself, `to` where a player wants it (0: nowhere else).
+    auto place = [&](const Part &c, int plane, const RoomFile::Layer *l, float t, float to, Pt known, const std::shared_ptr<const std::vector<std::uint8_t>> &core) {
+            for (int y = c.y0; y < c.y1; ++y) for (int x = c.x0; x < c.x1; ++x) if (covers(c, x, y)) used[(std::size_t)y * s.w + x] = 1;
+            Mesh k; k.kind = Mesh::Prop; k.id = plane; k.t = t; k.layer = l ? int(l - o.file.layers.data()) : -1; k.at = known; k.core = core;
             if (to > 0 && !(l && l->slant)) k.t = to; k.want = k.t;
             float tilt[3];
             if (l && l->slant) {
@@ -454,9 +467,49 @@ void buildFixed(RoomScene &o, const RoomSnapshot &s) {
             }
             for (std::size_t i = 0; i < n; ++i) if (k.mask[i]) { const float x = i % s.w + .5f, y = i / s.w + .5f; usedT[i] = l && l->slant ? std::min(1 / std::clamp(tilt[0] + tilt[1] * x + tilt[2] * y, 1 / kMaxT, 2.5f), backT(o, x, y)) : k.t; }
             props.push_back(std::move(k));
+    };
+    auto add = [&](std::vector<std::uint8_t> m, int plane, const RoomFile::Layer *l) {
+        if (s.far_.size() == n) for (std::size_t i = 0; i < n; ++i) if (s.far_[i] == 1) m[i] = 0;
+        auto own = m; for (std::size_t i = 0; i < n; ++i) { if (raw[i]) own[i] = 0; raw[i] |= own[i]; }
+        // The shape after the drawings: `who` are the targets that mean this thing.
+        auto redraw = [&](std::vector<std::uint8_t> &e, const std::vector<std::size_t> &who) {
+            for (std::size_t i = 0; i < n; ++i) {
+                bool won = false, lost = used[i] || (s.far_.size() == n && s.far_[i] == 1), mine_ = !claim[i];
+                for (auto w : who) { won |= targets[w].state[i] == 1 && claim[i] == w + 1; lost |= targets[w].state[i] == 2; mine_ |= claim[i] == w + 1; }
+                e[i] = !(used[i] || (s.far_.size() == n && s.far_[i] == 1)) && (won || (e[i] && !lost && mine_));
+            }
+        };
+        if (l) {
+            const int at_ = int(l - o.file.layers.data()), nr = nth(o.file, at_); float to = 0; for (auto &q : o.moves) if (q.op == DepthMove::Move && q.kind == DepthMove::Layer && q.name == l->name && q.n == nr) to = q.t;
+            if (!targets.empty()) {
+                std::vector<std::size_t> who; for (std::size_t w = 0; w < targets.size(); ++w) if (const auto &q = targets[w].m; q.kind == DepthMove::Layer && q.name == l->name && q.n == nr) who.push_back(w);
+                for (std::size_t i = 0; i < n; ++i) if (m[i] && freed[i]) own[i] = 1;      // what was taken off something in front of it
+                redraw(own, who);
+            }
+            for (auto &c : components(own, s.w, s.h)) place(c, plane, l, l->stand >= 0 ? p.floorT(l->stand) : l->t, to, {}, nullptr);
+            return;
+        }
+        for (auto &c : components(own, s.w, s.h)) {
+            if (c.count < 6) continue;
+            float to = 0; for (auto &q : o.moves) if (q.op == DepthMove::Move && q.kind == DepthMove::Mask && q.n == plane && covers(c, q.x, q.y)) to = q.t;
+            Pt known{c.x0, c.y0}; { double best = 1e18; const float mx = (c.x0 + c.x1 - 1) * .5f, my = (c.y0 + c.y1 - 1) * .5f; for (int y = c.y0; y < c.y1; ++y) for (int x = c.x0; x < c.x1; ++x) if (covers(c, x, y)) if (const double d = (x - mx) * (x - mx) + (y - my) * (y - my); d < best) { best = d; known = {x, y}; } }
+            const float t = propDepth(o, s, c, plane); std::vector<std::size_t> who; bool touched = false;
+            if (!targets.empty()) {
+                for (std::size_t w = 0; w < targets.size(); ++w) if (const auto &q = targets[w].m; q.kind == DepthMove::Mask && q.n == plane && covers(c, q.x, q.y)) who.push_back(w);
+                touched = !who.empty(); for (int y = std::max(0, c.y0 - 1); y < std::min(s.h, c.y1 + 1) && !touched; ++y) for (int x = std::max(0, c.x0 - 1); x < std::min(s.w, c.x1 + 1) && !touched; ++x) touched = claim[(std::size_t)y * s.w + x] || freed[(std::size_t)y * s.w + x];
+            }
+            if (!touched) { place(c, plane, nullptr, t, to, known, nullptr); continue; }
+            std::vector<std::uint8_t> e(n); std::vector<int> st; for (int y = c.y0; y < c.y1; ++y) for (int x = c.x0; x < c.x1; ++x) if (covers(c, x, y)) { e[(std::size_t)y * s.w + x] = 1; st.push_back(y * s.w + x); }
+            const auto core = std::make_shared<const std::vector<std::uint8_t>>(e);
+            while (!st.empty()) { const int i = st.back(); st.pop_back(); const int x = i % s.w, y = i / s.w; for (auto [X, Y] : {std::pair{x - 1, y}, {x + 1, y}, {x, y - 1}, {x, y + 1}}) if (X >= 0 && Y >= 0 && X < s.w && Y < s.h) if (const int j = Y * s.w + X; !e[j] && m[j] && freed[j] && !used[j]) { e[j] = 1; st.push_back(j); } }
+            redraw(e, who); for (auto &d : components(e, s.w, s.h)) if (d.count >= 6 || !who.empty()) place(d, plane, nullptr, t, to, known, core);
         }
     };
-    for (auto &l : o.file.layers) {
+    for (std::size_t w = targets.size(); w-- > 0;) if (targets[w].m.kind == DepthMove::Cut) for (auto &l : o.file.layers) if (l.cut == targets[w].m.name) {
+        std::vector<std::uint8_t> m(n); for (std::size_t i = 0; i < n; ++i) m[i] = claim[i] == w + 1 && !(s.far_.size() == n && s.far_[i] == 1);
+        for (auto &c : components(m, s.w, s.h)) place(c, 0, &l, l.t, 0, {}, nullptr);
+    }
+    for (auto &l : o.file.layers) if (l.cut.empty()) {
         bool want[256] = {}, any = !l.keep.empty(), not_[256] = {};
         auto look = [&](Pt q) { return s.clean[(std::size_t)std::clamp(q.y, 0, s.h - 1) * s.w + std::clamp(q.x, 0, s.w - 1)]; };
         for (Pt q : l.keep) want[look(q)] = true;
@@ -465,7 +518,7 @@ void buildFixed(RoomScene &o, const RoomSnapshot &s) {
         if (l.object) for (auto &k : s.objects) if (k.id == l.object && k.state && s.clean.size() == n) {   // what the game drew over the empty room
             const int x0 = std::max(0, k.x), y0 = std::max(0, k.y), W = std::min(s.w, k.x + k.w) - x0, H = std::min(s.h, k.y + k.h) - y0; if (W < 2 || H < 2) continue;
             std::vector<std::uint8_t> on((std::size_t)W * H); for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) { const std::size_t i = (std::size_t)(y + y0) * s.w + x + x0; on[(std::size_t)y * W + x] = s.clean[i] != s.picture[i]; }
-            if (W < 300) closeHoles(on, W, H); for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) if (const std::size_t i = (std::size_t)(y + y0) * s.w + x + x0; on[(std::size_t)y * W + x] && !used[i]) m[i] = o.bare[i] = 1;
+            if (W < 300) closeHoles(on, W, H); for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) if (const std::size_t i = (std::size_t)(y + y0) * s.w + x + x0; on[(std::size_t)y * W + x] && !raw[i]) m[i] = o.bare[i] = 1;
         }
         for (auto &pl : l.polys) if (pl.loose) {
             // Colours met along the outline (and those in `drop`) are background: peel them from the outside in.
@@ -500,13 +553,13 @@ void buildFixed(RoomScene &o, const RoomSnapshot &s) {
         // the wall it would hang in the air. A pixel beside the layer that differs from the one beyond it is such a line.
         for (int pass = 0; pass < o.file.contour; ++pass) {
             std::vector<int> more; auto tell = [&](int i, int j) { const std::uint8_t *p = &s.palette[s.clean[i] * 3], *q = &s.palette[s.clean[j] * 3]; return std::abs(p[0] - q[0]) + std::abs(p[1] - q[1]) + std::abs(p[2] - q[2]); };
-            for (int y = 2; y < s.h - 2; ++y) for (int x = 2; x < s.w - 2; ++x) { const int i = y * s.w + x; if (m[i] || used[i]) continue;
+            for (int y = 2; y < s.h - 2; ++y) for (int x = 2; x < s.w - 2; ++x) { const int i = y * s.w + x; if (m[i] || raw[i]) continue;
                 for (int d : {-1, 1, -s.w, s.w}) if (m[i - d] && !m[i + d] && (tell(i, i + d) > 70 || tell(i, i + 2 * d) > 70)) { more.push_back(i); break; } }
             for (int i : more) m[i] = 1;
         }
         add(std::move(m), 0, &l);
     }
-    for (auto &q : o.file.plain) for (int y = 0; y < s.h; ++y) for (int x = 0; x < s.w; ++x) if (inside(q, x + .5f, y + .5f)) used[(std::size_t)y * s.w + x] = 1;
+    for (auto &q : o.file.plain) for (int y = 0; y < s.h; ++y) for (int x = 0; x < s.w; ++x) if (inside(q, x + .5f, y + .5f)) raw[(std::size_t)y * s.w + x] = 1;
     // SCI: zones inside each other, some only rough: those the room file names.
     if (!s.maskStand.empty()) { if (!o.flat) for (int z = (int)s.masks.size(); z >= 1; --z) { const int row = s.maskStand[z - 1]; if (!o.file.allBands && s.game.rfind("ags-", 0) && std::none_of(o.file.bands.begin(), o.file.bands.end(), [&](int b) { return std::abs(b - row) <= 1; })) continue; auto m = s.masks[z - 1]; if (z < (int)s.masks.size()) for (std::size_t i = 0; i < m.size(); ++i) if (s.masks[z][i]) m[i] = 0; if (s.border.size() == m.size()) for (std::size_t i = 0; i < m.size(); ++i) if (s.border[i]) m[i] = 0; add(std::move(m), z, nullptr); } }
     else if (!o.flat && !o.file.tunnel) for (int z = (int)s.masks.size(); z >= 1; --z) add(s.masks[z - 1], z, nullptr); // the highest plane is the nearest
@@ -567,7 +620,7 @@ void buildActors(RoomScene &o, const RoomSnapshot &s) {
             o.actors.push_back(std::move(m)); continue;
         }
         float t = .93f, before = 0;            // `before`: the farthest thing in front of it
-        if (!o.flat || o.file.present) {
+        if (!o.flat || o.file.present || !o.file.layers.empty()) {
             const int col = std::clamp(a.x, 0, s.w);
             t = o.file.cast > 0 ? o.file.cast : o.flat || o.file.tunnel ? .93f : backT(o, col, std::clamp<float>(a.y, 0, s.h - 1));
             // Must clear the wall and floor behind every pixel, and stay on the right side of every prop it meets.
@@ -632,6 +685,21 @@ void buildText(RoomScene &o, const RoomSnapshot &s) {
 
 } // namespace
 
+void lasso(const std::vector<Pt> &q, int w, int h, std::vector<std::uint8_t> &on) {
+    on.assign((std::size_t)w * h, 0); if (q.size() < 3) return; std::vector<std::pair<float, int>> x;
+    for (int y = 0; y < h; ++y) {
+        const float Y = y + .5f; x.clear();
+        for (std::size_t i = 0, j = q.size() - 1; i < q.size(); j = i++) if ((q[i].y > Y) != (q[j].y > Y)) x.push_back({q[j].x + (q[i].x - q[j].x) * (Y - q[j].y) / float(q[i].y - q[j].y), q[i].y > q[j].y ? 1 : -1});
+        std::sort(x.begin(), x.end()); int turns = 0;
+        for (std::size_t i = 0; i + 1 < x.size(); ++i) { turns += x[i].second; if (turns) for (int a = std::max(0, (int)std::ceil(x[i].first - .5f)), b = std::min(w, (int)std::ceil(x[i + 1].first - .5f)); a < b; ++a) on[(std::size_t)y * w + a] = 1; }
+    }
+}
+float cutDepth(const RoomScene &s, const std::vector<std::uint8_t> &m) {
+    float t = kMaxT; long all = 0; for (int y = 0; y < s.h; ++y) for (int x = 0; x < s.w; ++x) if (m[(std::size_t)y * s.w + x]) { ++all; t = std::min(t, backT(s, x + .5f, y + 1.f) - .03f); }
+    for (auto &k : s.fixed) if (k.kind == Mesh::Prop && k.mask.size() == m.size()) { long in = 0; for (std::size_t i = 0; i < m.size(); ++i) in += m[i] && k.mask[i]; if (in * 7 > all) t = std::min(t, k.t - k.bulge); }
+    return std::max(.35f, t * .95f);
+}
+
 void roomPixel(const Perspective &p, const float q[3], float &col, float &row) {
     if (p.bend > 0) {
         const float x = q[0] - p.eyeX, z = p.dist - q[2], t = std::max(.01f, std::hypot(x, z) / p.dist);
@@ -641,6 +709,11 @@ void roomPixel(const Perspective &p, const float q[3], float &col, float &row) {
     col = p.eyeX + (q[0] - p.eyeX) / t; row = p.horizon - (q[1] + p.horizon) / t;
 }
 
+bool besidePixel(const Perspective &p, const float o[3], const float d[3], float &col, float &row) {
+    float k; if (p.bend > 0) { const float x = o[0] - p.eyeX, z = o[2] - p.dist, a = d[0] * d[0] + d[2] * d[2], b = x * d[0] + z * d[2], c = x * x + z * z - p.dist * p.dist, r = b * b - a * c; if (a < 1e-9f || r < 0) return false; k = (-b + std::sqrt(r)) / a; }
+    else { if (d[2] > -1e-6f) return false; k = -o[2] / d[2]; } if (k <= 0) return false;
+    const float q[3] = {o[0] + d[0] * k, o[1] + d[1] * k, o[2] + d[2] * k}; roomPixel(p, q, col, row); return true;
+}
 bool mouth(const RoomScene &scene, const RoomSnapshot &s, int actor, float q[3]) {
     if (!actor || s.actors.size() > scene.actors.size()) return false;
     for (std::size_t i = 0; i < s.actors.size(); ++i) if (const auto &a = s.actors[i]; a.id == actor && scene.actors[i].id == actor && a.bw > 0) {
@@ -714,7 +787,8 @@ void updateScene(RoomScene &o, const RoomSnapshot &s, const RoomSnapshot *prev, 
         o.room = s.room; o.w = s.w; o.h = s.h; o.flat = !layout(o, s);
     }
     const unsigned rev = depthRevision(); const bool moved = !same || o.moved != rev;
-    if (moved) { o.moved = rev; o.moves = depthMoves(s.game, s.room, roomDir); o.file.wall = o.wallAs; if (o.wallAs > 0) for (auto &q : o.moves) if (q.kind == DepthMove::Wall) o.file.wall = q.t; }
+    if (moved) { o.moved = rev; o.moves = depthMoves(s.game, s.room, roomDir); o.file.wall = o.wallAs; if (o.wallAs > 0) for (auto &q : o.moves) if (q.kind == DepthMove::Wall) o.file.wall = q.t;
+        auto &l = o.file.layers; l.erase(std::remove_if(l.begin(), l.end(), [](auto &i) { return !i.cut.empty(); }), l.end()); for (auto &q : o.moves) if (q.kind == DepthMove::Cut && q.op == DepthMove::Move) { RoomFile::Layer k; k.name = "cut-out"; k.cut = q.name; k.t = q.t; l.push_back(std::move(k)); } }
     if (moved || (!o.flat && prev->masks != s.masks) || objectStates(o, s) != o.shown) { buildFixed(o, s); bounds(o.fixed); }
     else if (prev->picture != s.picture) paint(o, s);
     refill(o, s);
