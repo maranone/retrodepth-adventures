@@ -2,7 +2,7 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
-## Next version
+## 1.9.1 (2026-12-27)
 - New in VR, asked for by a player: a slider for the brightness of the blurred edges around the picture, down to black. It is at the bottom of the quick menu, works in all games, also around films and close-ups, and is remembered.
 
 ## 1.9.0 (2026-12-27)
