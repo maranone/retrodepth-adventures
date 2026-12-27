@@ -2,7 +2,7 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
-## Next version
+## 1.9.2 (2026-12-27)
 Games made with Adventure Game Studio, after a player's report about Nightmare Frames, Dreams of the Witch, Dark Rites of Arkham and Unavowed:
 - Glass, fog, light and shadows are half-transparent, as in the game. They were solid, or missing.
 - In VR the game's own windows are there: menus, item bars, language choices. They were invisible in the headset.
