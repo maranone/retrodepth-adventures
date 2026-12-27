@@ -267,3 +267,10 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - `flatThings` (host.h) is the setting, the second word of `look.txt`; `flatCards` tells the scene builder; `RDS_THINGS=flat` for tests, also of `rds_view`. `cutout()` then makes no rims and no rounded fronts, `letters()` one sheet.
 - Buttons and the games' own boxes (`pieces()`) keep their sides. Games with `deep` scenes (Blade Runner, Grim Fandango) are not touched: nothing is added to them.
 - Checked: 82 rooms of 19 games are the same from home, solid and flat. The VR self-test with `--room` switches it on and off.
+
+## A frame for rooms with their own depth (27 December 2026, issue 1, for 1.7.1)
+
+- The picture of a `deep` room is a cone of view: whoever leans sees its cut edges. With `flatCards` the room is seen through a window (`RoomScene::window`, its depth, from `frameAt`).
+- `margin()` (deep_scene.cpp) goes on past the picture, colours mirrored, 160 dots each way; `Mesh::extra` counts those corners, they are only drawn with a frame and never picked.
+- `Renderer::setFrame` before each eye; `drawFrame` covers all outside the window after the room, with the surroundings or (real room, desktop) with nothing. Not in tabletop (`noFrame`).
+- Check: `RDS_EDGES=1 RDS_BLADE=1 RDS_THINGS=flat` with `--selftest`: five views leaning and looking around. A real headset has not been tried.

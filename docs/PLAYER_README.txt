@@ -69,7 +69,8 @@ DESKTOP
   Home             back to the start position
   Esc / . / F5     skip a scene / skip a line / save, load, quit the game
   F2               smooth pictures or the original pixels (also in the menu of games: "Pictures")
-  F6               people and things solid, or flat cut-outs without sides (also in the menu of games: "Things")
+  F6               people and things solid, or flat cut-outs without sides (also in the menu of games: "Things");
+                   Blade Runner and Grim Fandango: a clean frame around the picture, or open edges
 
 SAM & MAX has no list of verbs: the picture at the pointer says what a click does.
   VR               row of pictures below the room, or hold the trigger on a thing; grip: next picture

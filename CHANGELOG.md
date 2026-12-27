@@ -2,6 +2,9 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## 1.7.1 (2026-12-27)
+- New for Blade Runner and Grim Fandango, asked for by a player: a clean frame around the picture. Whatever sticks out of it below or at the sides, when you lean, is hidden, as in a cinema. *Edges: framed* in the quick menu in VR, F6 on the desktop. Open edges stay the default. It is the same setting as *Things: flat* in the other games.
+
 ## 1.7.0 (2026-12-27)
 - New, asked for by a player: people and things as flat cut-outs, each at its own distance, without the sides we add. Like a film in 3D, or a pop-up book. *Things* in the quick menu in VR and in the menu of games, F6 on the desktop. Solid stays the default; your choice is remembered.
 - It works in 19 games. Blade Runner and Grim Fandango bring their own 3D, without added sides, and stay as they are.

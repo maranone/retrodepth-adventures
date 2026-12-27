@@ -31,6 +31,7 @@ struct Mesh {
     std::vector<std::array<float, 6>> box;     // bounds of every kBlock vertices, to find a hit quickly
     static constexpr std::size_t kBlock = 192;
     std::vector<Vtx> v;                        // triangles
+    std::size_t extra = 0;                     // so many of them, the last ones, go on past the edges of the picture: only seen through a frame
     int texW = 0, texH = 0;
     std::vector<std::uint8_t> tex;             // palette indices
     std::vector<std::uint16_t> rich;           // or true colours, 5:6:5 (Blade Runner)
@@ -81,6 +82,7 @@ struct RoomFile {
 RoomFile loadRoomFile(const std::string &path);
 
 struct RoomScene {
+    float window = 0;                          // > 0: a room with its own depth is seen through a frame standing at this depth, as in a cinema
     bool deep = false; std::uint64_t shape = 0; float tilt = 0; std::shared_ptr<struct DeepWork> work; std::shared_ptr<const std::vector<Mesh>> solid;      // Blade Runner: see deep_scene.cpp; tilt: how far the picture looks down; solid: the shapes, shared, for they are big: `fixed` only has their pictures
     int room = 0, w = 0, h = 0; bool curved = false, cards = false;      // curved: built with smooth outlines; cards: without sides
     bool surround = false;                     // wanted: bend the room around the viewer (set before updateScene)
@@ -106,6 +108,7 @@ struct RoomScene {
     std::vector<std::uint8_t> lastPalette; int steady = 0;   // the search waits until fading in is over
 };
 extern std::atomic<bool> smoothEdges;                       // outlines drawn as curves instead of along the squares of the pixels
+extern std::atomic<bool> noFrame;                           // the frame is left out (a room on the table, seen from all sides)
 extern std::atomic<bool> flatCards;                         // people, things and lettering as flat cut-outs: no sides, no rounded fronts. Not for games that bring their own depth
 extern bool fillAtOnce;                        // tools: wait for that search
 

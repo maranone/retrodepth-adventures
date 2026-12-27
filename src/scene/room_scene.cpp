@@ -16,7 +16,7 @@
 
 namespace rds {
 bool fillAtOnce = false;
-std::atomic<bool> smoothEdges{false}; std::atomic<bool> flatCards{[] { const char *e = std::getenv("RDS_THINGS"); return e && std::string(e) == "flat"; }()};
+std::atomic<bool> noFrame{false}; std::atomic<bool> smoothEdges{false}; std::atomic<bool> flatCards{[] { const char *e = std::getenv("RDS_THINGS"); return e && std::string(e) == "flat"; }()};
 struct FillJob { std::size_t key = 0; int w = 0, h = 0; std::vector<std::uint8_t> picture, cut, palette; bool started = false; std::atomic<bool> done{false}; std::shared_ptr<const std::vector<int>> map; };
 namespace {
 
@@ -655,6 +655,10 @@ float loudness(const Perspective &p, const float m[3], const float e[3]) {
 
 bool pick(const RoomScene &s, const float o[3], const float d[3], float &col, float &row, float *dist, const Mesh **which) {
     float best = 1e30f; const Mesh *at_ = nullptr;
+    if (const Perspective &p = s.p; s.window > 0 && !noFrame && o[2] > p.dist * (1 - s.window)) {      // outside the frame there is nothing to point at
+        if (d[2] > -1e-6f) return false; const float k = (p.dist * (1 - s.window) - o[2]) / d[2], x = p.eyeX + (o[0] + d[0] * k - p.eyeX) / s.window, y = p.horizon - (o[1] + d[1] * k + p.horizon) / s.window;
+        if (x < 0 || y < 0 || x > s.w || y > s.h) return false;
+    }
     auto test = [&](const Vtx &a, const Vtx &b, const Vtx &c) {
         const float e1[3] = {b.x - a.x, b.y - a.y, b.z - a.z}, e2[3] = {c.x - a.x, c.y - a.y, c.z - a.z};
         const float h[3] = {d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]};
@@ -674,7 +678,7 @@ bool pick(const RoomScene &s, const float o[3], const float d[3], float &col, fl
             }
             if (in > out) continue;
         }
-        for (std::size_t i = a, z = std::min(a + Mesh::kBlock, m.v.size()); i + 2 < z; i += 3) { const float had = best; test(m.v[i], m.v[i + 1], m.v[i + 2]); if (best < had) at_ = &m; }
+        for (std::size_t i = a, z = std::min(a + Mesh::kBlock, m.v.size() - m.extra); i + 2 < z; i += 3) { const float had = best; test(m.v[i], m.v[i + 1], m.v[i + 2]); if (best < had) at_ = &m; }
     }
     if (best > 1e29f) return false;
     if (dist) *dist = best; if (which) *which = at_;
@@ -701,7 +705,7 @@ void bounds(std::vector<Mesh> &l) {
 }
 
 void updateScene(RoomScene &o, const RoomSnapshot &s, const RoomSnapshot *prev, const std::string &roomDir) {
-    if (s.deep) { updateDeep(o, s, roomDir); o.curved = smoothEdges; buildText(o, s); return; } if (o.deep) { o.deep = false; o.fixed.clear(); o.solid = nullptr; }
+    if (s.deep) { updateDeep(o, s, roomDir); o.curved = smoothEdges; buildText(o, s); return; } if (o.deep) { o.deep = false; o.window = 0; o.fixed.clear(); o.solid = nullptr; }
     const bool same = prev && prev->room == s.room && prev->w == s.w && prev->h == s.h && o.room == s.room && !o.fixed.empty() && (o.p.bend > 0) == o.surround && o.curved == smoothEdges && o.cards == flatCards; o.curved = smoothEdges; o.cards = flatCards; const NoSides sides(o.cards);
     if (!same) {
         char name[32]; std::snprintf(name, sizeof name, "/%03d.room", s.room);

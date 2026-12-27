@@ -76,6 +76,26 @@ void sheet(Mesh &m, const Perspective &p, const std::vector<float> &n, int w, in
         }; go(go, x, y, 8);
     }
 }
+// Past the edges of the picture: every surface goes on as it was, with the colours mirrored. Only seen through a frame, by somebody who leans.
+void margin(Mesh &m, const Perspective &p, const std::vector<float> &n, int w, int h, float from) {
+    constexpr int S = 8, P = 160, In = 16; const std::size_t had = m.v.size();
+    auto at = [&](int x, int y) {
+        const int cx = std::clamp(x, 0, w - 1), cy = std::clamp(y, 0, h - 1); const float v = n[(std::size_t)cy * w + cx]; float s = v;
+        auto on = [&](int ix, int iy, int out) { const float in = n[(std::size_t)iy * w + ix]; if (std::fabs(in - v) < .25f * v) s += (v - in) / In * out; };
+        if (x < 0) on(In, cy, -x); else if (x > w) on(w - 1 - In, cy, x - w); if (y < 0) on(cx, In, -y); else if (y > h) on(cx, h - 1 - In, y - h);
+        const float t = deep(1 / std::max(std::clamp(s, v * .55f, v * 1.8f), 1 / 18.f));
+        return Vtx{p.eyeX + t * (x - p.eyeX), -p.horizon + t * (p.horizon - y), p.dist - t * p.dist, (float)(x < 0 ? -x : x > w ? 2 * w - x : x), (float)(y < 0 ? -y : y > h ? 2 * h - y : y), 1};
+    };
+    for (int y = -P; y < h + P; y += S) for (int x = -P; x < w + P; x += S) { if (x >= 0 && y >= 0 && x < w && y < h) continue; const Vtx a = at(x, y), b = at(x + S, y), c = at(x + S, y + S), d = at(x, y + S);
+        if (p.dist - std::min({a.z, b.z, c.z, d.z}) < from * p.dist) continue;      // before the frame: a pillar must not grow across the view
+        m.v.insert(m.v.end(), {a, b, c, a, c, d}); }
+    m.extra = m.v.size() - had;
+}
+// Where the frame stands: about as far away as the nearer part of what touches the edges.
+float frameAt(const std::vector<float> &n, int w, int h) {
+    std::vector<float> e; for (int x = 0; x < w; ++x) { e.push_back(n[x]); e.push_back(n[(std::size_t)(h - 1) * w + x]); } for (int y = 0; y < h; ++y) { e.push_back(n[(std::size_t)y * w]); e.push_back(n[(std::size_t)y * w + w - 1]); }
+    const std::size_t k = e.size() * 65 / 100; std::nth_element(e.begin(), e.begin() + k, e.end()); return std::clamp(deep(1 / std::max(e[k], 1e-3f)), .5f, 2.5f);
+}
 // Dots without a distance. A part that touches the edge of the picture is something right before the camera: flat, nearer than all around
 // it. Others, and those inside a `plain` outline of the room file (walls and roofs the makers cut off with a straight line), go on from what
 // is around them. `layer name t N` with outlines in a room file sets a distance by hand.
@@ -142,7 +162,7 @@ void behind(const Grid &g, std::vector<int> &from, std::vector<float> &far_) {
 
 void updateDeep(RoomScene &o, const RoomSnapshot &s, const std::string &roomDir) {
     const Deep &d = *s.deep; const std::size_t n = (std::size_t)d.w * d.h; if (d.rgb.size() != n || !d.near_ || d.near_->size() != n) return;
-    const bool fresh = o.room != s.room || o.fixed.size() != 2 || !o.deep || o.shape != d.shape || o.p.dist != d.dist;
+    const bool fresh = o.room != s.room || o.fixed.size() != 2 || !o.deep || o.shape != d.shape || o.p.dist != d.dist || (o.window > 0) != flatCards;
     if (!o.work) o.work = std::make_shared<DeepWork>(); DeepWork &k_ = *o.work;
     if (o.room != s.room || !o.deep) { char name[32]; std::snprintf(name, sizeof name, "/%03d.room", s.room % 1000); o.file = loadRoomFile(roomDir + name); for (auto &e : o.file.errors) std::fprintf(stderr, "room %d: %s\n", s.room, e.c_str()); k_.made.clear(); k_.hand.clear(); k_.wall.clear();
         for (auto &l : o.file.layers) if (l.t > 0) { k_.hand.resize(n, 0.f); for (auto &q : l.polys) for (std::size_t i = 0; i < n; ++i) if (!k_.hand[i] && within(q.q, i % d.w + .5f, i / d.w + .5f)) k_.hand[i] = 1 / l.t; } }
@@ -151,7 +171,7 @@ void updateDeep(RoomScene &o, const RoomSnapshot &s, const std::string &roomDir)
         o.shape = d.shape; o.file.indoors = true; o.p = {}; o.p.eyeX = d.w * .5f; o.p.horizon = o.p.vanish = d.h * .5f; o.p.dist = d.dist; o.p.scale = 2; o.p.frontRow = (float)d.h; o.wallT = 2; o.tilt = d.tilt;
         std::vector<float> n1 = *d.near_; for (std::size_t i = 0; i < k_.hand.size(); ++i) if (k_.hand[i] > 0) n1[i] = k_.hand[i]; complete(k_, o.file, n1, d.w, d.h); const Grid g(n1, d.w, d.h, .03f); std::vector<float> far_; behind(g, k_.from, far_); 
         o.fixed.clear(); o.fixed.resize(2); auto l = std::make_shared<std::vector<Mesh>>(2); auto &front = (*l)[0], &back = (*l)[1]; for (auto *k : {&o.fixed, l.get()}) { (*k)[0].kind = Mesh::Background; (*k)[1].kind = Mesh::Sky; for (auto &m : *k) { m.texW = d.w; m.texH = d.h; m.rich.resize(n); } }
-        mesh(front, o.p, g, kFit); sheet(back, o.p, far_, d.w, d.h); ++o.geometry; bounds(*l); o.solid = std::move(l);
+        mesh(front, o.p, g, kFit); sheet(back, o.p, far_, d.w, d.h); o.window = 0; if (flatCards) { o.window = frameAt(n1, d.w, d.h); margin(front, o.p, n1, d.w, d.h, o.window * .9f); margin(back, o.p, far_, d.w, d.h, 0); } ++o.geometry; bounds(*l); o.solid = std::move(l);
     }
     if (fresh || o.fixed[0].rich != d.rgb) { o.fixed[0].rich = d.rgb; auto &r = o.fixed[1].rich; r.resize(n); for (std::size_t i = 0; i < n; ++i) r[i] = d.rgb[k_.from[i]]; ++o.texture; }
     o.actors.clear();

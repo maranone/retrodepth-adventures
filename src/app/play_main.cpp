@@ -147,6 +147,7 @@ struct App {
         const int y0 = vy + (int)(vh * top), y1 = vy + (int)(vh * s);
         glViewport(vx, h - y1, vw, y1 - y0);
         const float n = 5; const Mat4 lens = frustum(l * n, rr * n, b * n, t * n, n, 20000), text = mul(lens, viewFrom(scene.p.eyeX, -scene.p.horizon, scene.p.dist, 0, 0));   // speech keeps its place on the screen
+        const float cam[3] = {scene.p.eyeX + dx, -scene.p.horizon + dy, scene.p.dist + dz}; r.setFrame(scene, cam, false);
         r.draw(mul(lens, viewFrom(scene.p.eyeX + dx, -scene.p.horizon + dy, scene.p.dist + dz, yaw, pitch)), &text);
         if (cur->pointer && !cur->ui.empty()) { const float k = cur->scale(), w = cur->viewW / 2.f, h = cur->viewH / 2.f, X = 60 * k, Y = 70 * k, Z = 700 * k, m = 100 / Z; r.drawBoard(0, mul(frustum((-w - X) * m, (w - X) * m, (-h - Y) * m, (h - Y) * m, 100, 20000), viewFrom(X, Y, Z, 0, 0))); }   // what lies over the room: solid, seen a little from above
         if (vy + vh > y1) { glViewport(vx, h - vy - vh, vw, vy + vh - y1); r.drawScreen(s, 1); }

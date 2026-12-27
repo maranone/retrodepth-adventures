@@ -107,7 +107,7 @@ void Renderer::upload(std::vector<Gpu> &g, const std::vector<Mesh> &m) {
     }
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     for (std::size_t i = 0; i < m.size(); ++i) {
-        g[i].n = (int)m[i].v.size(); g[i].w = m[i].texW; g[i].h = m[i].texH; g[i].actor = m[i].kind == Mesh::Actor ? m[i].id : 0;
+        g[i].n = (int)(m[i].v.size() - m[i].extra); g[i].extra = (int)m[i].extra; g[i].w = m[i].texW; g[i].h = m[i].texH; g[i].actor = m[i].kind == Mesh::Actor ? m[i].id : 0;
         g[i].bit = m[i].kind == Mesh::Background ? Glow::Back : m[i].kind == Mesh::Sky ? Glow::Far : Glow::Near;
         glBindBuffer(GL_ARRAY_BUFFER, g[i].vbo); glBufferData(GL_ARRAY_BUFFER, m[i].v.size() * sizeof(Vtx), m[i].v.data(), GL_DYNAMIC_DRAW);
         g[i].model = !m[i].tint.empty(); glBindVertexArray(g[i].vao);
@@ -138,7 +138,7 @@ void Renderer::setPalette(const std::array<std::uint8_t, 768> &p) {
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1); glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, pal_); texParams();
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, 256, 1, 0, GL_RGB, GL_UNSIGNED_BYTE, p.data());
 }
-void Renderer::one(const Gpu &g) { glUniform1i(uModel_, g.model); glUniform1f(uLow_, g.bit == Glow::Far ? low : -1e9f); glUniform1i(uRich_, g.rich); glUniform2f(uSize_, g.w, g.h); glBindTexture(GL_TEXTURE_2D, g.show); glBindVertexArray(g.vao); glDrawArrays(GL_TRIANGLES, 0, g.n); }
+void Renderer::one(const Gpu &g) { glUniform1i(uModel_, g.model); glUniform1f(uLow_, g.bit == Glow::Far ? low : -1e9f); glUniform1i(uRich_, g.rich); glUniform2f(uSize_, g.w, g.h); glBindTexture(GL_TEXTURE_2D, g.show); glBindVertexArray(g.vao); glDrawArrays(GL_TRIANGLES, 0, g.n + (frame_ ? g.extra : 0)); }
 void Renderer::draw(const Mat4 &vp, const Mat4 *lettering) {
     glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glUseProgram(prog_);
     glUniformMatrix4fv(uVp_, 1, GL_FALSE, vp.data());
@@ -154,6 +154,7 @@ void Renderer::draw(const Mat4 &vp, const Mat4 *lettering) {
         for (int i = 0; i < 8; ++i) { const float a = i * .7854f; glUniform2f(uPush_, std::cos(a) * k * 2 / v[2], std::sin(a) * k * 2 / v[3]); one(g); }
         glUniform2f(uPush_, 0, 0); glDepthFunc(GL_LEQUAL); glDepthMask(1); glDisable(GL_BLEND);
     }
+    if (frame_) { drawFrame(vp); glEnable(GL_DEPTH_TEST); glUseProgram(prog_); glActiveTexture(GL_TEXTURE0); }
     glClear(GL_DEPTH_BUFFER_BIT);                          // lettering is in front of everything, but has sides of its own
     glUniform1i(glGetUniformLocation(prog_, "fine"), 0); glUniform1i(uBit_, 0); if (lettering) glUniformMatrix4fv(uVp_, 1, GL_FALSE, lettering->data());
     for (auto &g : text_) { one(g); }
@@ -224,11 +225,33 @@ c = vec4(skyAt(q, a, len / length(d)), 1.0); return;
     if (s.file.local.empty()) { put(atex_, pic); for (auto &m : s.fixed) if (m.kind == Mesh::Sky && !s.deep) put(asky_, m.tex); }
     else { put(atex_, surroundings(s, pic)); for (auto &m : s.fixed) if (m.kind == Mesh::Sky) put(asky_, surroundings(s, m.tex)); }
 }
+bool Renderer::setFrame(const RoomScene &s, const float cam[3], bool surroundings) {
+    frame_ = 0; const Perspective &p = s.p; const float W = s.window, z = -W * p.dist; if (W <= 0 || cam[2] - p.dist < z + .04f * p.dist) return false;
+    // A box around the player with a hole in its front wall. From the home eye.
+    const float B = 28 * p.dist, x0 = W * (1 - p.eyeX), x1 = W * (s.w - 1 - p.eyeX), y0 = W * (p.horizon - 1), y1 = W * (p.horizon - s.h + 1); ring_.clear();
+    auto quad = [&](std::array<float, 3> a, std::array<float, 3> b, std::array<float, 3> c, std::array<float, 3> d) { for (auto &q : {a, b, c, a, c, d}) ring_.insert(ring_.end(), q.begin(), q.end()); };
+    quad({-B, B, z}, {B, B, z}, {B, y0, z}, {-B, y0, z}); quad({-B, y1, z}, {B, y1, z}, {B, -B, z}, {-B, -B, z}); quad({-B, y0, z}, {x0, y0, z}, {x0, y1, z}, {-B, y1, z}); quad({x1, y0, z}, {B, y0, z}, {B, y1, z}, {x1, y1, z});
+    quad({-B, B, z}, {-B, B, B}, {-B, -B, B}, {-B, -B, z}); quad({B, B, z}, {B, B, B}, {B, -B, B}, {B, -B, z}); quad({-B, B, z}, {B, B, z}, {B, B, B}, {-B, B, B}); quad({-B, -B, z}, {B, -B, z}, {B, -B, B}, {-B, -B, B}); quad({-B, B, B}, {B, B, B}, {B, -B, B}, {-B, -B, B});
+    { const float e = 6 * W; hole_ = {x0 - e, y0 + e, z, x1 + e, y0 + e, z, x1 + e, y1 - e, z, x0 - e, y0 + e, z, x1 + e, y1 - e, z, x0 - e, y1 - e, z}; }
+    feye_[0] = p.eyeX; feye_[1] = -p.horizon; feye_[2] = p.dist; for (int i = 0; i < 3; ++i) fcam_[i] = cam[i]; frame_ = surroundings && aprog_ ? 1 : 2; return true;
+}
+void Renderer::ringBuffer(const std::vector<float> &v) {
+    if (!rvao_) { glGenVertexArrays(1, &rvao_); glGenBuffers(1, &rvbo_); glBindVertexArray(rvao_); glBindBuffer(GL_ARRAY_BUFFER, rvbo_); glEnableVertexAttribArray(0); glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 12, nullptr); }
+    glBindVertexArray(rvao_); glBindBuffer(GL_ARRAY_BUFFER, rvbo_); glBufferData(GL_ARRAY_BUFFER, v.size() * 4, v.data(), GL_STREAM_DRAW);
+}
+void Renderer::drawFrame(const Mat4 &vp) {
+    if (frame_ == 2) { std::vector<float> v(ring_); for (std::size_t i = 0; i < v.size(); ++i) v[i] += feye_[i % 3]; drawSolid(vp, v, 0, 0, 0, .001f); return; }
+    ringBuffer(ring_); around(vp, fcam_, rvao_, (int)ring_.size() / 3, 1);
+}
 void Renderer::drawAround(const Mat4 &vp, const float cam[3]) {
+    if (frame_ != 1) { around(vp, cam, avao_, an_, 21.f * ap_.dist); return; }      // the frame brings the rest: every dot of the screen only once
+    ringBuffer(hole_); around(vp, cam, rvao_, (int)hole_.size() / 3, 1);
+}
+void Renderer::around(const Mat4 &vp, const float cam[3], unsigned vao, int n, float size) {
     if (!aprog_ || ap_.bend <= 0) return;
     glDisable(GL_DEPTH_TEST); glUseProgram(aprog_); auto u = [&](const char *n) { return glGetUniformLocation(aprog_, n); };
-    glUniformMatrix4fv(u("vp"), 1, GL_FALSE, vp.data()); glUniform4f(u("eye"), ap_.eyeX, -ap_.horizon, ap_.dist, 21.f * ap_.dist); glUniform3f(u("cam"), cam[0], cam[1], cam[2]); glUniform3f(u("room"), aroom_[0], aroom_[1], aroom_[2]); glUniform2f(u("size"), aw_, ah_); glUniform4f(u("per"), ap_.eyeX, ap_.horizon, ap_.dist, ap_.bend);
-    if (aroom_[2] > 0) { glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, asky_); } glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, atex_); glBindVertexArray(avao_); glDrawArrays(GL_TRIANGLES, 0, an_);
+    glUniformMatrix4fv(u("vp"), 1, GL_FALSE, vp.data()); glUniform4f(u("eye"), ap_.eyeX, -ap_.horizon, ap_.dist, size); glUniform3f(u("cam"), cam[0], cam[1], cam[2]); glUniform3f(u("room"), aroom_[0], aroom_[1], aroom_[2]); glUniform2f(u("size"), aw_, ah_); glUniform4f(u("per"), ap_.eyeX, ap_.horizon, ap_.dist, ap_.bend);
+    if (aroom_[2] > 0) { glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, asky_); } glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, atex_); glBindVertexArray(vao); glDrawArrays(GL_TRIANGLES, 0, n);
 }
 void Renderer::setScreen(const ScreenFrame &f) {
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, stex_); texParams();
