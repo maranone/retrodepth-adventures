@@ -1,4 +1,4 @@
-version 1.9.2
+version 1.10.0
 game tentacle Day of the Tentacle
 game monkey Monkey Island 1
 game monkey2 Monkey Island 2
@@ -21,3 +21,5 @@ game sky Beneath a Steel Sky
 game bladerunner Blade Runner
 game grim Grim Fandango
 game ags Adventure Game Studio games
+game sword1 Broken Sword
+game wme Wintermute Engine games

@@ -2,7 +2,7 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
-## Next version
+## 1.10.0 (2026-12-27)
 - New game in 3D, on Windows and on the Quest: Broken Sword, The Shadow of the Templars (the original for Windows). About 90 rooms. The depth comes from the game itself: how small people get far away, and what the artists let them walk behind; a few rooms were corrected by hand.
 - Wide and high places are shown whole, and you can point and click everywhere in them. In VR a bag below the room opens George's pockets, on the desktop the key 8 does it, or the upper edge as in the original. Maps, close-ups and films are shown flat.
 - New: games made with the Wintermute Engine, on Windows and on the Quest. ScummVM knows about 150 of them. Put the game's folder, the one with `data.dcp`, into `roms` like any other.
