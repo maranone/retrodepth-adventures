@@ -50,7 +50,8 @@ VR
                    (blue mark); press again to go on. It is remembered.
   Left menu button save, load, quit the game
   Stick clicks     left: curved or flat room; left, held: smooth pictures or the original pixels; right: recentre
-  Right stick, held   the quick menu: skip, save and load, tabletop, normal size, life-size, your own room, pictures, solid or flat things, recentre
+  Right stick, held   the quick menu: skip, save and load, tabletop, normal size, life-size, your own room, pictures, solid or flat things, recentre,
+                   and at the bottom a slider that makes the blurred edges around the picture darker, down to black
   Touch            come close to a thing with the controller: the laser goes away, the thing gets its border; the trigger and the grip work as always
   Grab             grip of the hand that does not point: hold and move the room; both grips: turn it, make it bigger or smaller
 

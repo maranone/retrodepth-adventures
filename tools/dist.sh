@@ -1,6 +1,6 @@
 # Puts the shareable folder together: bash tools/dist.sh          (games in dist/roms and saves in dist/saves are never touched)
 set -e; cd "$(dirname "$0")/.."; d=dist; mkdir -p $d/roms $d/saves $d/licenses
-cp output/bin/rds_vr.exe $d/retrodepth-vr.exe; cp output/bin/rds_play.exe $d/retrodepth-desktop.exe; /c/msys64/mingw64/bin/strip $d/*.exe
+for p in rds_vr:retrodepth-vr rds_play:retrodepth-desktop; do /c/msys64/mingw64/bin/strip -o output/stripped.exe output/bin/${p%:*}.exe; cp output/stripped.exe $d/${p#*:}.exe; rm output/stripped.exe; done      # not stripped in place: a virus scanner may hold the new file
 rm -rf $d/rooms; cp -r rooms $d/rooms
 mkdir -p $d/engine-data; cp third_party/scummvm/dists/engine-data/{kyra.dat,sky.cpt,grim-patch.lab} $d/engine-data/
 cp LICENSE $d/LICENSE.txt; cp docs/PLAYER_README.txt $d/README.txt; cp docs/CONTROLS.pdf $d/CONTROLS.pdf; cp docs/ROMS_README.txt "$d/roms/PUT GAMES HERE.txt"
