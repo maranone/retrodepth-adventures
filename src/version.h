@@ -1,4 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
-#define RDS_VERSION "1.7.1"
+#define RDS_VERSION "1.8.0"
 #define RDS_HOME "https://github.com/maranone/retrodepth-adventures"

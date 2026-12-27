@@ -16,15 +16,15 @@
 using namespace rds;
 
 int main(int argc, char **argv) {
-    std::string out, data; float still = -1; int room = 0, slot = -1, move = 0, hx = -1, hy = -1; float col = -1, secs = 2.5f, warm = 3, turn = 17, close = .62f; bool hd = false;
+    std::string out, data; float still = -1; int room = 0, slot = -1, move = 0, hx = -1, hy = -1; float col = -1, secs = 2.5f, warm = 3, turn = 17, close = .62f; bool hd = false; int top = -1, low = -1; bool framed = false;
     for (int i = 2; i + 1 < argc; i += 2) {
         const std::string k = argv[i]; const char *v = argv[i + 1];
         if (k == "--out") out = v; else if (k == "--data") data = v; else if (k == "--room") room = std::atoi(v); else if (k == "--slot") slot = std::atoi(v); else if (k == "--move") move = std::atoi(v);
         else if (k == "--col") col = (float)std::atof(v); else if (k == "--time") secs = (float)std::atof(v); else if (k == "--warm") warm = (float)std::atof(v); else if (k == "--turn") turn = (float)std::atof(v); else if (k == "--near") close = (float)std::atof(v);
-        else if (k == "--still") still = (float)std::atof(v); else if (k == "--smooth") hd = std::atoi(v); else if (k == "--hero") std::sscanf(v, "%d,%d", &hx, &hy);
+        else if (k == "--still") still = (float)std::atof(v); else if (k == "--smooth") hd = std::atoi(v); else if (k == "--rows") std::sscanf(v, "%d,%d", &top, &low); else if (k == "--framed") framed = std::atoi(v); else if (k == "--hero") std::sscanf(v, "%d,%d", &hx, &hy);
     }
     if (argc < 2 || out.empty() || data.empty()) { std::puts("usage: rds_trailer <gameDir> --out film.mp4 --data folder --room N ..."); return 2; }
-    fillAtOnce = true; smoothEdges = hd;
+    fillAtOnce = true; smoothEdges = hd; flatCards = framed;      // --rows a,b: the part of the picture to look at; --framed 1: hide what sticks out of the picture
     SDL_SetMainReady(); SDL_Init(SDL_INIT_VIDEO);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_Window *win = SDL_CreateWindow("film", 0, 0, 640, 360, SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN); SDL_GLContext gl = SDL_GL_CreateContext(win);
@@ -68,7 +68,7 @@ int main(int argc, char **argv) {
         }
         const Perspective &q = scene.p; const float aspect = (float)W / H, bend = q.bend > 0 ? q.bend : 1 / q.dist;
         const float a0 = ((col < 0 ? std::clamp(cur->camLeft + cur->viewW * .5f, cur->viewW * .5f, cur->w - cur->viewW * .5f) : col) - q.eyeX) * bend;
-        const float half = std::min(cur->h * .5f, cur->viewW * .5f / aspect) * .97f, drop = q.horizon - cur->h * .5f, R = q.dist * 1.35f;
+        const float y0 = low > top ? (float)top : 0.f, y1 = low > top ? (float)low : (float)cur->h, half = std::min((y1 - y0) * .5f, cur->viewW * .5f / aspect) * .97f, drop = q.horizon - (y0 + y1) * .5f, R = q.dist * 1.35f;
         // The point in the middle of the room the camera goes around.
         const float F[3] = {q.eyeX + std::sin(a0) * R, -q.horizon + drop * R / q.dist, q.dist - std::cos(a0) * R};
         const float u = f / (float)(total - 1), s = u * u * (3 - 2 * u), w = .35f * u + .65f * s, rad = turn * 3.14159f / 180, bump = std::sin(3.14159f * u);
@@ -83,7 +83,7 @@ int main(int argc, char **argv) {
         const float vx = F[0] - e[0], vy = F[1] - e[1], vz = F[2] - e[2], yaw = std::atan2(-vx, -vz), pitch = std::atan2(vy, std::hypot(vx, vz));
         const float n = 5, y = half / q.dist * n; const Mat4 vp = mul(frustum(-y * aspect, y * aspect, -y, y, n, 40000), viewFrom(e[0], e[1], e[2], yaw, pitch));
         glViewport(0, 0, W, H); glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        r.drawAround(vp, e); r.draw(vp);
+        if (framed) r.setFrame(scene, e, true); r.drawAround(vp, e); r.draw(vp);
         glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
         if (std::fwrite(px.data(), 4, px.size(), p) != px.size()) break;
     }

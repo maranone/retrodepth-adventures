@@ -35,3 +35,5 @@ __pycache__/
 HDFRAMES.DAT
 CDFRAMES*.DAT
 COREANIM.DAT
+*.ags
+ac2game.dat

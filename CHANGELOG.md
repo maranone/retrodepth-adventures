@@ -2,6 +2,12 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## 1.8.0 (2026-12-27)
+- New, asked for by a player: games made with Adventure Game Studio, on Windows and on the Quest. There are hundreds of them, free and commercial, by Wadjet Eye Games, Postmodern Adventures and many others. Put the game's folder into `roms` like any other.
+- Their rooms get their depth by themselves, from what the game knows: where people can walk, how small they get far away, what they can walk behind. Nobody has worked on these rooms by hand. Rooms without that knowledge, such as close-ups and maps, stay flat.
+- Tried with five games, not played through: Billy Masters Was Right, Urban Witch Story, A Date in the Park, The Terrible Old Man, Stranger in Utopia. Please report how others do.
+- In VR, holding Y or X to change the size sometimes ran past life-size or the normal size, in any game. Now it always stops there.
+
 ## 1.7.1 (2026-12-27)
 - New for Blade Runner and Grim Fandango, asked for by a player: a clean frame around the picture. Whatever sticks out of it below or at the sides, when you lean, is hidden, as in a cinema. *Edges: framed* in the quick menu in VR, F6 on the desktop. Open edges stay the default. It is the same setting as *Things: flat* in the other games.
 

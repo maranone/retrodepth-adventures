@@ -194,6 +194,17 @@ static int selftest(App &a, const std::string &out) {
     glBindRenderbuffer(GL_RENDERBUFFER, rb[1]); glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, W, H); glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rb[1]);
     auto shot = [&](const char *n) { a.draw(W, H); std::vector<std::uint32_t> p(W * H), f(p.size()); glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, p.data()); for (int y = 0; y < H; ++y) std::copy_n(&p[(H - 1 - y) * W], W, &f[y * W]); stbi_write_png((out + n).c_str(), W, H, 4, f.data(), W * 4); };
     auto wait = [&](int frames) { const auto f0 = a.cur ? a.cur->frame : 0; const Uint32 t = SDL_GetTicks(); while (a.host.running() && SDL_GetTicks() - t < 3000) { a.update(); if (a.cur && a.cur->frame >= f0 + frames) break; SDL_Delay(1); } };
+    // Adventure Game Studio: a list of steps, "x,y" a click there in the window, "K" Escape, "." the next line, "wN" wait. Says where the hero is.
+    if (const char *steps = std::getenv("RDS_CLICKS")) {
+        std::istringstream in(steps); std::string c; int n = 0, X = 0, Y = 0; a.layout(W, H);
+        while (in >> c && a.host.running()) {
+            a.update(); if (c == "K") { a.host.key(Key::Escape); wait(30); } else if (c == ".") { a.host.key(Key::Period); wait(30); } else if (c[0] == 's') { a.host.save(std::atoi(c.c_str() + 1)); wait(40); } else if (c[0] == 'w') wait(std::atoi(c.c_str() + 1));
+            else if (std::sscanf(c.c_str(), "%d,%d", &X, &Y) == 2) { int gx = -1, gy = -1; const bool on = a.mouse(X, Y, gx, gy); a.host.mouseMove(gx, gy); wait(6); a.host.mouseButton(false, true); wait(4); a.host.mouseButton(false, false); wait(100); std::printf("PLAY click %d,%d -> %d,%d%s\n", X, Y, gx, gy, on ? "" : " (nothing there)"); }
+            a.update(); const ActorSprite *me = nullptr; if (a.cur) for (auto &q : a.cur->actors) if (q.id == a.cur->ego) me = &q; std::printf("PLAY %d %s: room %d input %d hero %d,%d windows %d pointer %d\n", n, c.c_str(), a.cur ? a.cur->room : -1, a.cur ? a.cur->inputOn : 0, me ? me->x : -1, me ? me->y : -1, a.cur ? (int)a.cur->ui.size() : 0, a.cur ? a.cur->cursor.w : 0);
+            shot(("_" + std::to_string(n++) + ".png").c_str());
+        }
+        return 0;
+    }
     auto verbs = [&] { if (!a.in3d() || a.scr->w != 320 || a.split() > .95f) return 0; int n = 0; for (int y = (int)(a.split() * 200); y < 200; ++y) for (int x = 0; x < 320; ++x) n += (a.scr->rgba[y * 320 + x] & 0xFFFFFF) != 0; return n; };
     const Uint32 t0 = SDL_GetTicks(); int ready = 0;
     while (a.host.running() && SDL_GetTicks() - t0 < 45000 && ready < 5) { wait(15); if (verbs() > 1500 || (a.in3d() && a.cur->twice && a.cur->inputOn && !a.cur->asking && a.cur->verbs.size() > 10) || (a.in3d() && a.cur->pointer && a.cur->inputOn && !a.cur->page && (a.cur->bar.size() > 4 || ((a.cur->game == "bladerunner" || a.cur->game == "grim" || a.cur->game == "ft" || a.cur->game == "dig" || a.cur->game == "sky" || a.cur->game == "comi") && !a.cur->skippable)))) ++ready; else {

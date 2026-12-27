@@ -1,3 +1,25 @@
+diff --git a/engines/ags/engine/ac/draw.cpp b/engines/ags/engine/ac/draw.cpp
+index 53375e77..fe8fa495 100644
+--- a/engines/ags/engine/ac/draw.cpp
++++ b/engines/ags/engine/ac/draw.cpp
+@@ -2231,6 +2231,8 @@ void update_room_debug() {
+ 	}
+ }
+ 
++void (*g_rdsAgsHook)() = nullptr; // rdscumm: see src/bridge/capture_ags.cpp
++
+ // Draw everything
+ void render_graphics(IDriverDependantBitmap *extraBitmap, int extraX, int extraY) {
+ 	// Don't render if skipping cutscene
+@@ -2257,6 +2259,8 @@ void render_graphics(IDriverDependantBitmap *extraBitmap, int extraX, int extraY
+ 	}
+ 	construct_game_screen_overlay(true);
+ 	render_to_screen();
++	if (g_rdsAgsHook)
++		g_rdsAgsHook();
+ 
+ 	if (!SHOULD_QUIT && !_GP(play).screen_is_faded_out) {
+ 		// always update the palette, regardless of whether the plugin
 diff --git a/engines/bladerunner/bladerunner.cpp b/engines/bladerunner/bladerunner.cpp
 index ee7a12ef..4640607d 100644
 --- a/engines/bladerunner/bladerunner.cpp

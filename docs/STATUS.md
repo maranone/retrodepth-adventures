@@ -274,3 +274,13 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - `margin()` (deep_scene.cpp) goes on past the picture, colours mirrored, 160 dots each way; `Mesh::extra` counts those corners, they are only drawn with a frame and never picked.
 - `Renderer::setFrame` before each eye; `drawFrame` covers all outside the window after the room, with the surroundings or (real room, desktop) with nothing. Not in tabletop (`noFrame`).
 - Check: `RDS_EDGES=1 RDS_BLADE=1 RDS_THINGS=flat` with `--selftest`: five views leaning and looking around. A real headset has not been tried.
+
+## Adventure Game Studio (27 December 2026, for 1.8.0)
+
+- `src/bridge/capture_ags.cpp`, one hook at the end of `render_graphics` (engines/ags/engine/ac/draw.cpp). The engine draws in software; its object caches hold every figure before it is cut off by scenery.
+- Walk-behind areas become `masks` with `maskStand` = their baseline; for `ags-*` all of them are cut-outs (as with `bands all`). Areas that are black and as wide as the room are borders (`border`): they hide people but are no things. Walkable areas become strips of `WalkBox` with their scale.
+- True colours become a palette per room: 190 for the picture, the rest as figures bring new ones, then the nearest. Soft transparency is on or off, so the check from home reports some wrong pixels in such games.
+- Flat: rooms without walkable areas, zoomed views, rooms higher than the view. A black curtain over everything gives no room at all.
+- Room files would be `rooms/ags-<id>/NNN.room`; there are none. The launcher knows the games by the mark at the end (or start) of their file.
+- FreeType is built by build_scummvm.sh and quest/build_deps.sh: the games need it for their letters. `.999` is the game's own "start again", not a save for Continue.
+- Tests: `RDS_CLICKS="w60 800,416 K s3"` with `rds_play --selftest` (clicks in the window, Escape, save); `rds_view`, `rds_roomdump` as for other games.

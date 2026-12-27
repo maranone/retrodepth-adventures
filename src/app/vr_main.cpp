@@ -529,7 +529,7 @@ struct Vr {
         held += dt; if (held < kTap || stopped || !room()) return;
         if (table) { grown = std::clamp(grown * std::exp(way * .8f * dt), .3f, 8.f); const V3 p0 = world({0, 0, -metres}); metres = tableMetres(); anchor = p0 - turn(yaw, V3{0, 0, -metres}); keep(); return; }      // around its middle
         sizedAt = SDL_GetTicks(); const float l = lifeMetres(), a = metres, b = std::clamp(a * std::exp(way * .8f * dt), .6f, 20.f);
-        auto passes = [&](float m) { return m > 0 && (way > 0 ? a < m * .999f && b >= m : a > m * 1.001f && b <= m); };
+        auto passes = [&](float m) { return m > 0 && (way > 0 ? a < m * .999f && b >= m * .999f : a > m * 1.001f && b <= m * 1.001f); };      // a step that ends just short of it counts, or the next one would begin there and run on
         if (passes(kNormal)) { lifeSize = false; resize(kNormal); stopped = true; } else if (passes(l)) { lifeSize = true; resize(l); stopped = true; } else { lifeSize = false; resize(b); }
         if (stopped) xr.buzz(0);
     }
@@ -1146,7 +1146,7 @@ static int selftest(Vr &a, const std::string &out, int room) {
     // Full Throttle has no row of actions: hold the trigger and its badge appears.
     auto badges = [&] { return a.cur && (a.cur->snap->game == "ft" || a.cur->snap->game == "comi"); }; auto coin = [&] { return a.cur && a.cur->snap->game == "comi"; }; auto digs = [&] { return a.cur && (a.cur->snap->game == "dig" || a.cur->snap->game == "sky"); };
     auto gob = [&] { return a.cur && (a.cur->snap->game.rfind("gob", 0) == 0 || a.cur->snap->game == "kyra1"); };      // Goblins, Kyrandia: no verbs, a click does it all
-    auto quiet = [&] { if (gob()) return a.cur->snap->inputOn; return a.cur && a.cur->snap->inputOn && (coin() ? !a.cur->snap->talker : a.cur->scene.text.empty()) && (badges() || digs() ? a.cur->snap->page == RoomSnapshot::NoPage : a.loom() ? a.cur->snap->verbs.size() > 7 : !a.actions().empty()); };
+    auto quiet = [&] { if (gob()) return a.cur->snap->inputOn; return a.cur && a.cur->snap->inputOn && (coin() ? !a.cur->snap->talker : a.cur->scene.text.empty()) && (badges() || digs() || a.cur->snap->game.rfind("ags-", 0) == 0 ? a.cur->snap->page == RoomSnapshot::NoPage : a.loom() ? a.cur->snap->verbs.size() > 7 : !a.actions().empty()); };
     auto acts = [&] { std::vector<VerbButton> r = a.actions(); if (a.loom()) for (auto &b : a.cur->snap->verbs) if (b.id >= 1 && b.id <= 8) r.push_back(b); return r; };      // Loom: the threads of the distaff
     auto badge = [&] {
         auto until = [&](auto ok, int n) { for (int i = 0; i < n && !ok(); ++i) run(1); return ok(); };
@@ -1275,7 +1275,7 @@ static int selftest(Vr &a, const std::string &out, int room) {
         }
         return bad ? 3 : 0;
     }
-    while (SDL_GetTicks() - t0 < 50000 && ready < 130) { run(2); if (a.room() && a.cur->snap->inputOn && (badges() || digs() ? a.cur->snap->page == RoomSnapshot::NoPage : a.split() < .9f && !acts().empty())) { ++ready; } else { ready = 0; if (a.cur && a.cur->snap->skippable) {
+    while (SDL_GetTicks() - t0 < 50000 && ready < 130) { run(2); if (a.room() && a.cur->snap->inputOn && (badges() || digs() || a.cur->snap->game.rfind("ags-", 0) == 0 ? a.cur->snap->page == RoomSnapshot::NoPage : a.split() < .9f && !acts().empty())) { ++ready; } else { ready = 0; if (a.cur && a.cur->snap->skippable) {
             static bool tried = false;                     // once: everything but the trigger must leave the scene alone
             if (!tried && a.sceneSince && SDL_GetTicks() - a.sceneSince > Vr::kScene) {
                 tried = true; const int k0 = a.skips + a.taps + a.rights; const float m = a.metres; for (const char *g : {"XRMOCK_RIGHT_GRIP", "XRMOCK_LEFT_GRIP"}) { env(g, 1); run(5); env(g, 0); run(5); }

@@ -75,6 +75,7 @@ struct RoomSnapshot {
     std::vector<std::uint8_t> clean;    // room picture without objects (palette index)
     std::vector<std::uint8_t> picture;  // room picture with the objects that are switched on
     std::vector<std::vector<std::uint8_t>> masks; // w*h each, 1 = foreground of z-plane i+1
+    std::vector<std::uint8_t> border;   // Adventure Game Studio: black borders in front of the picture. They hide people, but are no things. Empty: none
     std::vector<int> maskStand;         // SCI: the row where the things of that z-plane stand; empty: not known
     std::vector<WalkBox> boxes;
     std::vector<ScaleSlot> slots;

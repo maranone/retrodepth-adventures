@@ -23,6 +23,8 @@ Put each game's folder in here, unpacked (not as a zip), for example:
   roms\Grim Fandango\DATA000.LAB ... DATA004.LAB, VOX0000.LAB ... VOX0004.LAB, MOVIE00.LAB ..., YEAR0MUS.LAB ... YEAR4MUS.LAB, GRIM.TAB, CREDITS.LAB, IMUSE.PSL from both CDs, and
                       gfupd101.exe, the official update, not unpacked: https://downloads.scummvm.org/frs/extras/patches/gfupd101.exe
 
+  roms\Any Adventure Game Studio game\<name>.exe (or .ags, or ac2game.dat), and all its .vox and .tra files
+
 Games from GOG: install the game, then copy its whole folder into here (GOG Galaxy: right-click the game, Manage installation, Show folder).
 Subfolders are searched too. The new editions do not work directly: Day of the Tentacle Remastered, Full Throttle Remastered, and the
 Special Editions of Monkey Island 1 and 2. Those games need their original versions. The same goes for Blade Runner's Enhanced Edition,

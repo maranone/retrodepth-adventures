@@ -19,7 +19,10 @@ GAMES   Day of the Tentacle, The Secret of Monkey Island, Monkey Island 2,
         Blade Runner (Windows, the original of 1997, not the Enhanced Edition),
         Grim Fandango (Windows, the original of 1998, not Remastered; with its official update gfupd101.exe).
 
-        Green card: 3D, made by hand. Yellow: runs on a flat screen, no depth yet. Red: files missing or not supported.
+        Games made with Adventure Game Studio (Wadjet Eye Games, Postmodern Adventures and many others): those that ScummVM knows.
+        Their depth is made automatically; close-ups, maps and rooms higher than the screen stay flat.
+
+        Green card: 3D, made by hand, or "Automatic depth". Yellow: runs on a flat screen, no depth yet. Red: files missing or not supported.
 
 WRONG DEPTH?   Move the thing yourself: Adjust depth in the VR quick menu (hold the right stick), or F3 and the mouse wheel on the desktop.
         Your changes are in the folder my-rooms and stay when you copy a newer version over this one. F4, or Share my depths in VR, writes them into

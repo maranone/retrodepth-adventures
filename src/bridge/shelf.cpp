@@ -36,7 +36,7 @@ const Known kKnown[] = {{"tentacle", "Day of the Tentacle"}, {"monkey", "Monkey 
     {"monkey2", "Monkey Island 2"}, {"atlantis", "Fate of Atlantis"}, {"samnmax", "Sam & Max"}, {"ft", "Full Throttle", ".la0", ".la1"}, {"dig", "The Dig", ".la0", ".la1"},
     {"comi", "Curse of Monkey Island", ".la0", ".la2"}};
 // Older games with depth: their files are called the same in all of them.
-const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}, {"bladerunner", ""}, {"grim", ""}};      // the games of version.txt this version knows
+const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}, {"bladerunner", ""}, {"grim", ""}, {"ags", ""}};      // the games of version.txt this version knows
 // Sierra's games all have files of the same names: the version is told by the size of the index, some languages by that of the messages.
 struct Sierra { int map; const char *title, *language; int msg = 0; };
 // Coktel Vision's: told by the size of their only common file. Those with several languages: see speaks().
@@ -94,12 +94,20 @@ std::string language(const std::map<std::string, fs::path> &files) {
     if (r.empty()) { std::string k; k.reserve(d.size() * 2); for (char c : d) { k += (char)(c & 127); if (c & 128) k += ' '; } r = wording(k, 4); } return r;      // SCUMM 2: a space is the top bit of the letter before it
 }
 
+// Adventure Game Studio: one big file, the program itself (.exe), .ags or ac2game.dat. It begins with a mark, or ends with one.
+bool studio(const fs::path &p, const std::string &name) {
+    const std::string x = name.size() > 4 ? name.substr(name.size() - 4) : ""; if (x != ".exe" && x != ".ags" && name != "ac2game.dat") return false;
+    std::ifstream in(p, std::ios::binary); char b[12] = {}; if (x != ".exe") { in.read(b, 5); if (!std::memcmp(b, "CLIB\x1a", 5)) return true; in.clear(); }
+    in.seekg(-12, std::ios::end); in.read(b, 12); return in && !std::memcmp(b, "CLIB\1\2\3\4SIGE", 12);
+}
+
 // Newest saved position: <name>.sNN, Sierra's: <name>.NNN, Grim Fandango's: grimNN.gsv
 int newest(const fs::path &dir) {
     int slot = -1; fs::file_time_type when{}; std::error_code e;
     for (auto &f : fs::directory_iterator(dir, e)) {
         const std::string x = lower(utf8(f.path().extension())); int n = 0; const bool grim = x == ".gsv" && std::sscanf(lower(utf8(f.path().filename())).c_str(), "grim%2d.gsv", &n) == 1;
         if (!grim) if (x.size() != 4 || (std::sscanf(x.c_str(), ".s%2d", &n) != 1 && !(x[1] >= '0' && x[1] <= '9' && std::sscanf(x.c_str(), ".%3d", &n) == 1))) continue;
+        if (n == 999) continue;      // Adventure Game Studio: "start again", written by the game itself
         const auto t = f.last_write_time(e); if (slot < 0 || t > when) { slot = n; when = t; }
     }
     return slot;
@@ -191,6 +199,10 @@ void Shelf::scan() {
         if (!found && files.count("data000.lab") && files.count("data001.lab") && files.count("vox0000.lab")) {
             ShelfGame g; g.title = "Grim Fandango"; place(g, dir, "grim"); const auto size = files.count("credits.lab") ? fs::file_size(files["credits.lab"], e) : 0; g.note = files.count("local.lab") ? "Translated" : size ? "English" : ""; int gone = 0; for (const char *n : {"data002.lab", "data003.lab", "data004.lab", "movie01.lab", "movie02.lab", "movie03.lab", "movie04.lab", "vox0001.lab", "vox0002.lab", "vox0003.lab", "vox0004.lab", "year1mus.lab", "year2mus.lab", "year3mus.lab", "year4mus.lab"}) gone += !files.count(n);
             if (gone) g.note = std::to_string(gone) + " files of the CDs are missing"; games.push_back(std::move(g)); found = true;
+        }
+        // Adventure Game Studio: the file has the game's name. Its rooms get their depth by themselves.
+        if (!found) for (auto &[f, p] : files) if (studio(p, f)) {
+            ShelfGame g; g.title = f == "ac2game.dat" ? folder : utf8(p.stem()); g.note = "Automatic depth"; place(g, dir, "ags"); games.push_back(std::move(g)); found = true; break;
         }
         if (!found && files.count("intro.stk")) {
             const auto size = (int)fs::file_size(files["intro.stk"], e); const Gob *is = nullptr; for (auto &k : kGob) if (k.size == size) { is = &k; break; }

@@ -1,4 +1,4 @@
-version 1.7.1
+version 1.8.0
 game tentacle Day of the Tentacle
 game monkey Monkey Island 1
 game monkey2 Monkey Island 2
@@ -20,3 +20,4 @@ game gk1 Gabriel Knight
 game sky Beneath a Steel Sky
 game bladerunner Blade Runner
 game grim Grim Fandango
+game ags Adventure Game Studio games

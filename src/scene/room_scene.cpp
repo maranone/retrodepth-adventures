@@ -218,7 +218,7 @@ bool layout(RoomScene &o, const RoomSnapshot &s) {
         return o.floor = true;
     }
     if (f.present && (f.wall > 0 || f.tunnel)) return true;    // no floor: a plain backdrop
-    if (fb.empty() || (s.h > 160 && s.game != "samnmax" && s.game != "ft" && s.game != "dig" && s.game != "comi")) return false;
+    if (fb.empty() || (s.h > 160 && s.game != "samnmax" && s.game != "ft" && s.game != "dig" && s.game != "comi" && s.game.rfind("ags-", 0))) return false;
 
     // Scale is proportional to 1 / distance, and linear in the row: it reaches 0 at the horizon. Least squares.
     double n = 0, sy = 0, sk = 0, syy = 0, syk = 0;
@@ -508,7 +508,7 @@ void buildFixed(RoomScene &o, const RoomSnapshot &s) {
     }
     for (auto &q : o.file.plain) for (int y = 0; y < s.h; ++y) for (int x = 0; x < s.w; ++x) if (inside(q, x + .5f, y + .5f)) used[(std::size_t)y * s.w + x] = 1;
     // SCI: zones inside each other, some only rough: those the room file names.
-    if (!s.maskStand.empty()) { if (!o.flat) for (int z = (int)s.masks.size(); z >= 1; --z) { const int row = s.maskStand[z - 1]; if (!o.file.allBands && std::none_of(o.file.bands.begin(), o.file.bands.end(), [&](int b) { return std::abs(b - row) <= 1; })) continue; auto m = s.masks[z - 1]; if (z < (int)s.masks.size()) for (std::size_t i = 0; i < m.size(); ++i) if (s.masks[z][i]) m[i] = 0; add(std::move(m), z, nullptr); } }
+    if (!s.maskStand.empty()) { if (!o.flat) for (int z = (int)s.masks.size(); z >= 1; --z) { const int row = s.maskStand[z - 1]; if (!o.file.allBands && s.game.rfind("ags-", 0) && std::none_of(o.file.bands.begin(), o.file.bands.end(), [&](int b) { return std::abs(b - row) <= 1; })) continue; auto m = s.masks[z - 1]; if (z < (int)s.masks.size()) for (std::size_t i = 0; i < m.size(); ++i) if (s.masks[z][i]) m[i] = 0; if (s.border.size() == m.size()) for (std::size_t i = 0; i < m.size(); ++i) if (s.border[i]) m[i] = 0; add(std::move(m), z, nullptr); } }
     else if (!o.flat && !o.file.tunnel) for (int z = (int)s.masks.size(); z >= 1; --z) add(s.masks[z - 1], z, nullptr); // the highest plane is the nearest
 
     Mesh bg;
