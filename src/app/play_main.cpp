@@ -33,8 +33,8 @@ struct App {
         if (auto f = host.screen(); f && f != scr) { scr = f; r.setScreen(*f); }
         auto n = host.room();
         if (!n) { cur = nullptr; return; }
-        const unsigned rev = depthRevision(); if (n == cur && smoothEdges == smoothLook && rev == scene.moved) return;
-        smoothEdges = smoothLook.load(); seen = nullptr; const bool room = !cur || cur->room != n->room; const unsigned had = scene.texture, shapes = scene.geometry;
+        const unsigned rev = depthRevision(); if (n == cur && smoothEdges == smoothLook && flatCards == flatThings && rev == scene.moved) return;
+        smoothEdges = smoothLook.load(); flatCards = flatThings.load(); seen = nullptr; const bool room = !cur || cur->room != n->room; const unsigned had = scene.texture, shapes = scene.geometry;
         updateScene(scene, *n, cur.get(), "rooms/" + n->game);
         if (scene.texture != had) r.setRoom(scene, !scene.deep || room || scene.geometry != shapes);
         r.setActors(scene.actors); r.setText(n->game == "gk1" ? std::vector<Mesh>{} : scene.text);      // here there is room for its lines below the picture
@@ -373,6 +373,7 @@ int main(int argc, char **argv) {
                 case SDLK_RETURN: host.key(Key::Return); break;
                 case SDLK_F5: host.key(Key::F5); break;
                 case SDLK_F2: if (!e.key.repeat) toggleLook(); break;               // smooth pictures, or the original pixels
+                case SDLK_F6: if (!e.key.repeat) toggleThings(); break;             // people and things solid, or flat cut-outs
                 case SDLK_F9: host.key(Key::F9); break;                             // Loom: texts on and off
                 default: if (const int k = e.key.keysym.sym; a.fighting() && ((k >= SDLK_1 && k <= SDLK_9) || (k >= SDLK_KP_1 && k <= SDLK_KP_9))) { if (!e.key.repeat) host.key(Key::Letter, (char)(k >= SDLK_KP_1 ? '1' + (k - SDLK_KP_1) : k)); break; }
                     if (e.key.keysym.sym >= SDLK_1 && e.key.keysym.sym <= SDLK_8 && !e.key.repeat) a.choose(e.key.keysym.sym - SDLK_1); } break;

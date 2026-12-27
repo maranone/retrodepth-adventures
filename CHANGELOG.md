@@ -2,6 +2,10 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## 1.7.0 (2026-12-27)
+- New, asked for by a player: people and things as flat cut-outs, each at its own distance, without the sides we add. Like a film in 3D, or a pop-up book. *Things* in the quick menu in VR and in the menu of games, F6 on the desktop. Solid stays the default; your choice is remembered.
+- It works in 19 games. Blade Runner and Grim Fandango bring their own 3D, without added sides, and stay as they are.
+
 ## 1.6.0 (2026-12-26)
 - New game in 3D, on Windows and on the Quest: Grim Fandango (the original of 1998). Its rooms hold a distance for every dot, and its people have always been real 3D bodies: now you can stand among them.
 - New: adjust the depth yourself. If something stands at the wrong distance, move it nearer or further, inside the game: *Adjust depth* in the quick menu in VR, F3 on the desktop. Your changes stay when you install a newer version, and you can send them in so that everyone gets them. See the README.

@@ -18,7 +18,7 @@ struct ShelfGame {
 std::string speaks(const std::string &dir); bool manyLanguages(const std::string &dir);      // discs with several languages: which one to use
 
 // The quick menu of the headset, one picture of 1280 x 960: two columns of buttons. A label that starts with '-' cannot be used now, one with '*' is switched on.
-struct QuickMenu { static constexpr int kW = 1280, kH = 960; static int hit(float x, float y, int n); static void draw(ScreenFrame &f, const std::vector<std::string> &labels, int hot);
+struct QuickMenu { static constexpr int kW = 1280, kH = 960; static int hit(float x, float y, int n); static void middle(int i, int &x, int &y); static void draw(ScreenFrame &f, const std::vector<std::string> &labels, int hot);
     static void hint(ScreenFrame &f, const std::string &big, const std::string &small); };      // a strip of 1280 x 170 with two lines
 
 class Shelf {

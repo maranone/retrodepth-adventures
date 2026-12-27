@@ -75,7 +75,7 @@ class Builder {
         RoomScene scene; std::shared_ptr<const RoomSnapshot> cur; std::vector<UiPiece> had[3]; std::shared_ptr<const std::vector<Mesh>> board[3];
         while (!stop) {
             auto n = host.room();
-            const bool look = smoothEdges != smoothLook; smoothEdges = smoothLook.load();
+            const bool look = smoothEdges != smoothLook || flatCards != flatThings; smoothEdges = smoothLook.load(); flatCards = flatThings.load();
             if (n == cur && !look && (!n || scene.moved == depthRevision())) { std::this_thread::sleep_for(std::chrono::milliseconds(2)); continue; }
             std::shared_ptr<Built> b;
             if (n) { scene.surround = bend; updateScene(scene, *n, cur.get(), "rooms/" + n->game); b = std::make_shared<Built>(Built{scene, n, {}});
@@ -593,12 +593,13 @@ struct Vr {
 
     // The quick menu: hold the right stick pressed, or turn the left palm to the face and pinch.
     struct Quick { bool open = false, over = false, was = false; V3 c[4], at; int hot = -1; std::vector<std::string> said; Uint32 stick = 0; } quick;
-    enum { kSkip, kSave, kTable, kNormalSize, kLife, kReal, kLook, kRecentre, kAdjust, kShare };
+    enum { kSkip, kSave, kTable, kNormalSize, kLife, kReal, kLook, kThings, kRecentre, kAdjust, kShare, kButtons };
     std::vector<std::string> labels() const {
         const bool talk = cur && !scene && (!cur->scene.text.empty() || (cur->snap->deep && cur->snap->talker));
         return {scene ? "Skip|this scene" : talk ? "Skip|this line" : "-Skip|scenes and speech", host.inMenu() ? "-Save, load|leave the game" : "Save, load|leave the game",
             table ? "*Tabletop|a small room to touch" : "Tabletop|a small room to touch", !table && !lifeSize ? "*Normal size" : "Normal size", table || !lifeSize ? "Life-size|as big as you" : "*Life-size|as big as you",
-            !xr.canSee() ? "-Your own room|this headset cannot show it" : around ? "*Your own room|is around the game" : "Your own room|around the game", smoothLook ? "Pictures: smooth" : "Pictures: original", "Recentre|start again from here",
+            !xr.canSee() ? "-Your own room|this headset cannot show it" : around ? "*Your own room|is around the game" : "Your own room|around the game", smoothLook ? "Pictures: smooth" : "Pictures: original",
+            cur && cur->scene.deep && !host.inMenu() ? "-Things: solid|this game brings its own 3D" : flatThings ? "Things: flat|cut-outs without sides" : "Things: solid|with sides, like models", "Recentre|start again from here",
             adjusting ? "*Adjust depth|is on: press to finish" : host.inMenu() || (cur && cur->scene.deep) ? "-Adjust depth|not here" : "Adjust depth|move things nearer or further", shared.empty() ? "Share my depths|write them into a file" : shared};
     }
     void openQuick(V3 from) {                             // tracked space: near the hand that asked, facing the player
@@ -617,6 +618,7 @@ struct Vr {
             case kLife: setTable(false); if (const float m = lifeMetres(); m > 0) { resize(m); anchor = home; aim(); } lifeSize = true; saveSize(); return;
             case kReal: setReal(!around); return;
             case kLook: toggleLook(); return;
+            case kThings: toggleThings(); return;
             case kRecentre: quick.open = false; put = {}; grown = 1; placed = false; return;
             case kAdjust: adjust(!adjusting); quick.open = false; return;
             case kShare: { const DepthPack p = depthShare(); shared = p.rooms ? "*" + std::to_string(p.rooms) + (p.rooms == 1 ? " scene" : " scenes") + " written|my-rooms/share: see README" : "-Nothing to share|no depth changed yet"; return; }
@@ -655,7 +657,7 @@ struct Vr {
         quick.over = false; touch = false;
         if (quick.open) {
             const V3 from = i.tip - i.poke * kBack; float u, v, t; bool on = onQuad(quick.c, from, i.poke, u, v, t) && t < kBack + .03f; const float gap = t - kBack; touch = on; if (!on) on = onQuad(quick.c, i.o, i.d, u, v, t);
-            if (on) { quick.over = true; quick.at = touch ? from + i.poke * t : i.o + i.d * t; const int was = quick.hot; quick.hot = QuickMenu::hit(u * QuickMenu::kW, v * QuickMenu::kH, 10); if (quick.hot != was && quick.hot >= 0) xr.buzz(hand); } else quick.hot = -1;
+            if (on) { quick.over = true; quick.at = touch ? from + i.poke * t : i.o + i.d * t; const int was = quick.hot; quick.hot = QuickMenu::hit(u * QuickMenu::kW, v * QuickMenu::kH, kButtons); if (quick.hot != was && quick.hot >= 0) xr.buzz(hand); } else quick.hot = -1;
             poked(i, touch, gap, true); if (on) { aimPos = tilted(i.o); aimDir = tilt(i.d, pitch); hit = {}; return; }
         }
         if (!wheel.open && !(room() && cur->snap->page == RoomSnapshot::Badge)) {
@@ -1005,7 +1007,7 @@ static int selftest(Vr &a, const std::string &out, int room) {
         int bad = 0; auto say = [&](const std::string &w, bool ok) { bad += !ok; std::printf("VR depth, %s: %s\n", w.c_str(), ok ? "ok" : "WRONG"); };
         auto until = [&](auto f, int ms) { const Uint32 t = SDL_GetTicks(); while (a.host.running() && SDL_GetTicks() - t < (Uint32)ms) { run(2); if (f()) return true; } return false; };
         auto calm = [&] { return a.room() && a.cur->snap->inputOn && !a.cur->snap->page && !a.cur->snap->skippable; }; auto pull = [&](const char *w) { env(w, 1); run(12); env(w, 0); run(12); };
-        auto quick = [&](int i) { _putenv_s("XRMOCK_BUTTONS", "32"); until([&] { return a.quick.open; }, 1500); _putenv_s("XRMOCK_BUTTONS", "0"); run(6); if (!a.quick.open) return false; const int x = 40 + i % 2 * 616 + 292, y = 30 + i / 2 * 184 + 80; const V3 w = a.quick.c[0] + (a.quick.c[1] - a.quick.c[0]) * (x / 1280.f) + (a.quick.c[2] - a.quick.c[0]) * (y / 960.f); const V3 o{.2f, -.3f, -.3f}, d = unit(w - o); env("XRMOCK_AIM_YAW", std::atan2(-d.x, -d.z) * 57.29578f); env("XRMOCK_AIM_PITCH", std::asin(d.y) * 57.29578f); run(10); snap("_menu"); pull("XRMOCK_RIGHT_TRIGGER"); run(10); return true; };
+        auto quick = [&](int i) { _putenv_s("XRMOCK_BUTTONS", "32"); until([&] { return a.quick.open; }, 1500); _putenv_s("XRMOCK_BUTTONS", "0"); run(6); if (!a.quick.open) return false; int x, y; QuickMenu::middle(i, x, y); const V3 w = a.quick.c[0] + (a.quick.c[1] - a.quick.c[0]) * (x / 1280.f) + (a.quick.c[2] - a.quick.c[0]) * (y / 960.f); const V3 o{.2f, -.3f, -.3f}, d = unit(w - o); env("XRMOCK_AIM_YAW", std::atan2(-d.x, -d.z) * 57.29578f); env("XRMOCK_AIM_PITCH", std::asin(d.y) * 57.29578f); run(10); snap("_menu"); pull("XRMOCK_RIGHT_TRIGGER"); run(10); return true; };
         for (Uint32 t = SDL_GetTicks(), e = 0; !calm() && SDL_GetTicks() - t < 40000;) { run(5); if (a.scene && SDL_GetTicks() - e > 1500) { a.host.key(Key::Escape); e = SDL_GetTicks(); } }
         if (room) { a.host.jumpToRoom(room); until([&] { return a.room() && a.cur->snap->in(room) && calm(); }, 15000); } if (!a.room()) { std::puts("VR depth: no room"); return 3; } run(60);
         if (a.cur->scene.deep) { quick(Vr::kAdjust); say("a game with its own depth is left alone", !a.adjusting); return bad ? 3 : 0; }
@@ -1021,7 +1023,7 @@ static int selftest(Vr &a, const std::string &out, int room) {
             std::printf("VR depth: %s, %.3f, held %d, moved to %.3f, stands at %.3f, taken back %.3f: %s\n", k.name().c_str(), t0, held, t1, t2, t3, good ? "ok" : "WRONG");
         }
         say("things moved and taken back: " + std::to_string(moved) + " of " + std::to_string(tried), tried && moved == tried);
-        say("the game got no clicks", a.cur->snap->room == sc->snap->room); say("finished in the quick menu", quick(Vr::kAdjust) && !a.adjusting); return bad ? 3 : 0;
+        say("the game got no clicks", a.cur->snap->room == sc->snap->room); say("finished in the quick menu", quick(Vr::kAdjust) && !a.adjusting); { a.shared.clear(); const bool got = quick(Vr::kShare); say("the last button answers", got && !a.shared.empty()); } return bad ? 3 : 0;
     }
     if (std::getenv("RDS_TOUCH")) {                        // the little room within reach, touching, grabbing, the quick menu, the real room, bare hands
         int bad = 0; auto say = [&](const char *w, bool ok) { bad += !ok; std::printf("VR touch, %s: %s\n", w, ok ? "ok" : "WRONG"); }; auto len = [](V3 v) { return std::sqrt(dot(v, v)); };
@@ -1032,7 +1034,7 @@ static int selftest(Vr &a, const std::string &out, int room) {
         auto beam = [&](V3 to) { V3 o{.2f, -.25f, -.1f}; if (bare && !a.xr.hasAim) { const V3 s_{.15f, -.2f, 0}; o = s_ + unit(to - s_) * .3f; } const V3 d = unit(to - o); tipTo(o + d * (bare ? .1f : .04f), d); }; auto left = [&](V3 p) { env("XRMOCK_LEFT_X", p.x); env("XRMOCK_LEFT_Y", p.y); env("XRMOCK_LEFT_Z", p.z); };
         auto pull = [&](const char *w, int n = 12) { env(w, 1); run(n); env(w, 0); run(12); }; const char *T = "XRMOCK_RIGHT_TRIGGER", *G = "XRMOCK_RIGHT_GRIP", *LG = "XRMOCK_LEFT_GRIP", *LT = "XRMOCK_LEFT_TRIGGER";
         auto spot = [&](float col, float row, V3 &w) { const auto &s = a.cur->scene; float d[3], c, r_, dist = 0; s.p.ray(col, row, d); const float o[3] = {s.p.eyeX, -s.p.horizon, s.p.dist}; const float n = std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); for (float &v : d) v /= n; if (!pick(s, o, d, c, r_, &dist)) return false; w = back(a.world(V3{d[0], d[1], d[2]} * (dist * a.px()))); return true; };
-        auto button = [&](int i) { const int x = 40 + i % 2 * 616 + 292, y = 30 + i / 2 * 184 + 80; return a.quick.c[0] + (a.quick.c[1] - a.quick.c[0]) * (x / 1280.f) + (a.quick.c[2] - a.quick.c[0]) * (y / 960.f); };
+        auto button = [&](int i) { int x, y; QuickMenu::middle(i, x, y); return a.quick.c[0] + (a.quick.c[1] - a.quick.c[0]) * (x / 1280.f) + (a.quick.c[2] - a.quick.c[0]) * (y / 960.f); };
         auto menu = [&] { if (bare) { left({-.12f, -.12f, -.42f}); env("XRMOCK_LEFT_PALM", 1); run(8); env(LT, 1); run(10); env(LT, 0); run(4); env("XRMOCK_LEFT_PALM", 0); run(12); } else { _putenv_s("XRMOCK_BUTTONS", "32"); const V3 p0 = a.put, n0 = a.anchor; until([&] { return a.quick.open; }, 1500); _putenv_s("XRMOCK_BUTTONS", "0"); run(4); a.put = p0; a.anchor = n0; /* that button is the left stick as well */ } return a.quick.open; };
         auto poke = [&](V3 at_, V3 n) { for (float k : {.05f, .03f, .015f, .009f, .004f, -.004f, -.010f}) { tipTo(at_ - n * k, n); run(3); } run(4); for (float k : {.004f, .016f, .06f}) { tipTo(at_ - n * k, n); run(4); } };
         auto choose = [&](int i, bool push) { const V3 n = unit(cross(a.quick.c[2] - a.quick.c[0], a.quick.c[1] - a.quick.c[0])) * -1.f, m = dot(n, button(i)) > 0 ? n : n * -1.f; if (push) poke(button(i), m); else { beam(button(i)); run(10); snap(bare ? "_quickhand" : "_quick"); pull(T); } run(10); };
@@ -1257,6 +1259,11 @@ static int selftest(Vr &a, const std::string &out, int room) {
         {   // held: smooth pictures or the original pixels, and nothing else changes
             const bool look = smoothLook, bend = a.build.surround(); _putenv_s("XRMOCK_BUTTONS", "4096"); for (const Uint32 t = SDL_GetTicks(); SDL_GetTicks() - t < 1100;) run(1); _putenv_s("XRMOCK_BUTTONS", "0"); run(60); snap("_look");
             const bool ok = smoothLook != look && a.build.surround() == bend && a.cur && a.cur->scene.curved == smoothLook; toggleLook(); run(60); std::printf("VR left stick held: pictures %s -> %s: %s\n", look ? "smooth" : "original", look ? "original" : "smooth", ok ? "ok" : "WRONG"); bad |= !ok;
+        }
+        if (a.cur && !a.cur->scene.deep) {   // flat cut-outs: nobody has sides or a rounded front any more; and back
+            auto sides = [&] { std::size_t n = 0; for (auto *l : {&a.cur->scene.fixed, &a.cur->scene.actors}) for (auto &m : *l) for (auto &v : m.v) n += v.shade < 1; for (auto &m : a.cur->scene.actors) n += m.bulge > 0; return n; };
+            const std::size_t n0 = sides(); a.doQuick(Vr::kThings); run(60); const bool on = a.cur->scene.cards && flatThings; const std::size_t n1 = sides(); env("XRMOCK_HEADX", .35f); snap("_flat"); env("XRMOCK_HEADX", 0);
+            a.doQuick(Vr::kThings); run(60); const std::size_t n2 = sides(); const bool ok = on && n0 && !n1 && n2 && !a.cur->scene.cards; std::printf("VR flat things: sides %d -> %d -> %d: %s\n", (int)n0, (int)n1, (int)n2, ok ? "ok" : "WRONG"); bad |= !ok;
         }
         return bad ? 3 : 0;
     }

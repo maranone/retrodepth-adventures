@@ -66,6 +66,9 @@ but GOG delivers the original game with it: use the folder with `STARTUP.MIX`. G
 **Smooth or original pictures:** outlines are drawn as curves and colours flow into each other, without AI, from your own game files. Text and the
 games' own menus stay as they are. If you prefer the pixels everywhere: the button *Pictures* in the menu, F2, or hold the left stick pressed. It is remembered.
 
+**Solid or flat things:** people and things have sides, like models in a box. The games never drew those sides, so leaning far can show odd edges. If you prefer flat cut-outs that
+still stand at their own distance, like a film in 3D: the button *Things* in the menu and in the VR quick menu, or F6. It is remembered. Blade Runner and Grim Fandango bring their own 3D and stay as they are.
+
 All controls are in [CONTROLS.pdf](docs/CONTROLS.pdf). Any language works.
 
 ### Something stands at the wrong depth? Move it

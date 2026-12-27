@@ -82,7 +82,7 @@ RoomFile loadRoomFile(const std::string &path);
 
 struct RoomScene {
     bool deep = false; std::uint64_t shape = 0; float tilt = 0; std::shared_ptr<struct DeepWork> work; std::shared_ptr<const std::vector<Mesh>> solid;      // Blade Runner: see deep_scene.cpp; tilt: how far the picture looks down; solid: the shapes, shared, for they are big: `fixed` only has their pictures
-    int room = 0, w = 0, h = 0; bool curved = false;      // curved: built with smooth outlines
+    int room = 0, w = 0, h = 0; bool curved = false, cards = false;      // curved: built with smooth outlines; cards: without sides
     bool surround = false;                     // wanted: bend the room around the viewer (set before updateScene)
     bool flat = true;                          // no usable floor: shown as a picture
     bool floor = false;                        // has a floor, `frontRow` below the picture's top edge
@@ -106,6 +106,7 @@ struct RoomScene {
     std::vector<std::uint8_t> lastPalette; int steady = 0;   // the search waits until fading in is over
 };
 extern std::atomic<bool> smoothEdges;                       // outlines drawn as curves instead of along the squares of the pixels
+extern std::atomic<bool> flatCards;                         // people, things and lettering as flat cut-outs: no sides, no rounded fronts. Not for games that bring their own depth
 extern bool fillAtOnce;                        // tools: wait for that search
 
 // The room pixel seen at a 3D point (inverse of the projection from home).

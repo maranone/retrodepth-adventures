@@ -261,3 +261,9 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - `src/scene/adjust.*`: storage, undo, sharing. `depthRevision()` grows with every change; the scene is built again when it has. The step is absolute, so a change that we ship later does not count twice.
 - Tests: `RDS_ADJUST=room,room` with `rds_play --selftest` (moves, saves, reads and takes back every cut-out), `RDS_ADJUST=1` with the VR self-test (by hand). `RDS_NO_BROWSER=1` keeps the browser closed.
 - Jumping into a room of Monkey Island 2 in the middle of its intro crashes the engine (a costume that is not there). Only our test tools jump; tests of that game start from a saved game.
+
+## Flat things (27 December 2026, issue 1, for 1.7.0)
+
+- `flatThings` (host.h) is the setting, the second word of `look.txt`; `flatCards` tells the scene builder; `RDS_THINGS=flat` for tests, also of `rds_view`. `cutout()` then makes no rims and no rounded fronts, `letters()` one sheet.
+- Buttons and the games' own boxes (`pieces()`) keep their sides. Games with `deep` scenes (Blade Runner, Grim Fandango) are not touched: nothing is added to them.
+- Checked: 82 rooms of 19 games are the same from home, solid and flat. The VR self-test with `--room` switches it on and off.

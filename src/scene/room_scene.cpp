@@ -16,7 +16,7 @@
 
 namespace rds {
 bool fillAtOnce = false;
-std::atomic<bool> smoothEdges{false};
+std::atomic<bool> smoothEdges{false}; std::atomic<bool> flatCards{[] { const char *e = std::getenv("RDS_THINGS"); return e && std::string(e) == "flat"; }()};
 struct FillJob { std::size_t key = 0; int w = 0, h = 0; std::vector<std::uint8_t> picture, cut, palette; bool started = false; std::atomic<bool> done{false}; std::shared_ptr<const std::vector<int>> map; };
 namespace {
 
@@ -122,8 +122,11 @@ std::vector<std::array<float, 2>> curve(const std::vector<std::uint8_t> &on, int
 }
 
 thread_local bool asDrawn = false;             // text and the games' own menus keep their pixels
+thread_local bool noSides = false;             // while a room is built with `flatCards`; buttons and the games' own boxes keep their sides
+struct NoSides { NoSides(bool on) { noSides = on; } ~NoSides() { noSides = false; } };
 struct AsDrawn { AsDrawn() { asDrawn = true; } ~AsDrawn() { asDrawn = false; } };
 void cutout(Mesh &m, const Perspective &p, const std::vector<std::uint8_t> &on, int w, int h, int x0, int y0, float t0, float thick, int u0, int v0, const float *tilt = nullptr, const RoomSnapshot *art = nullptr, float radius = 0, float most = 9, const RoomScene *room = nullptr) {
+    if (noSides) thick = radius = 0;
     // `art`: cut from the room picture. Where the cut runs through one colour (a mask that ends on a bare wall) there is no edge to shade.
     auto shade = [&](int x, int y, int X, int Y, float dark) {
         if (!art) return dark; const int a = x0 + x, b = y0 + y, c = x0 + X, d = y0 + Y; if (a < 0 || b < 0 || c < 0 || d < 0 || a >= art->w || c >= art->w || b >= art->h || d >= art->h) return 1.f; // the picture ends here, not the thing
@@ -167,6 +170,7 @@ void cutout(Mesh &m, const Perspective &p, const std::vector<std::uint8_t> &on, 
 
 // Lettering: the bright part stands out by `thick`, its dark outline is the plate behind it. From home nothing changes.
 void letters(Mesh &m, const Perspective &p, const std::vector<std::uint8_t> &on, int w, int h, int x0, int y0, float t, float thick, const std::uint8_t *pal) {
+    if (noSides) { cutout(m, p, on, w, h, x0, y0, t, 0, 0, 0); return; }
     std::vector<std::uint8_t> face(on.size()), plate(on.size());
     for (std::size_t i = 0; i < on.size(); ++i) if (on[i]) { const std::uint8_t *c = pal + 3 * m.tex[i]; (std::max({c[0], c[1], c[2]}) >= 70 ? face : plate)[i] = 1; }
     cutout(m, p, face, w, h, x0, y0, t, thick, 0, 0); cutout(m, p, plate, w, h, x0, y0, t + thick, 0, 0, 0);
@@ -698,7 +702,7 @@ void bounds(std::vector<Mesh> &l) {
 
 void updateScene(RoomScene &o, const RoomSnapshot &s, const RoomSnapshot *prev, const std::string &roomDir) {
     if (s.deep) { updateDeep(o, s, roomDir); o.curved = smoothEdges; buildText(o, s); return; } if (o.deep) { o.deep = false; o.fixed.clear(); o.solid = nullptr; }
-    const bool same = prev && prev->room == s.room && prev->w == s.w && prev->h == s.h && o.room == s.room && !o.fixed.empty() && (o.p.bend > 0) == o.surround && o.curved == smoothEdges; o.curved = smoothEdges;
+    const bool same = prev && prev->room == s.room && prev->w == s.w && prev->h == s.h && o.room == s.room && !o.fixed.empty() && (o.p.bend > 0) == o.surround && o.curved == smoothEdges && o.cards == flatCards; o.curved = smoothEdges; o.cards = flatCards; const NoSides sides(o.cards);
     if (!same) {
         char name[32]; std::snprintf(name, sizeof name, "/%03d.room", s.room);
         const std::string own = ownRoomFile(s.game, s.room); o.file = loadRoomFile(own.empty() ? roomDir + name : own); o.wallAs = o.file.wall;

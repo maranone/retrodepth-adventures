@@ -28,7 +28,7 @@ const char *kBrowser = "The page is open in the browser on your PC.";
 #else
 const char *kBrowser = "The page is open in the headset's browser.";
 #endif
-constexpr int kLook = 205;
+constexpr int kLook = 205, kThings = 206;
 constexpr int kPlay = 0, kContinue = 100, kPrev = 200, kNext = 201, kAgain = 202, kClose = 203, kUpdate = 204;    // what a point of the menu does
 
 struct Known { const char *file, *title, *index = ".000", *data = ".001"; };      // the names of its two files of data
@@ -51,8 +51,10 @@ const Known kFolders[] = {{"maniac", "Maniac Mansion"}, {"zak", "Zak McKracken"}
 
 std::string g_look;
 } // namespace
-void loadLook(const std::string &folder) { g_look = folder + "/look.txt"; std::ifstream f(fs::u8path(g_look)); std::string w; f >> w; smoothLook = w != "original"; if (const char *k = std::getenv("RDS_LOOK")) smoothLook = std::string(k) != "original"; }
-void toggleLook() { smoothLook = !smoothLook; if (!g_look.empty()) { std::ofstream f(fs::u8path(g_look)); f << (smoothLook ? "smooth" : "original") << "\n"; } }
+void loadLook(const std::string &folder) { g_look = folder + "/look.txt"; std::ifstream f(fs::u8path(g_look)); std::string w, t; f >> w >> t; smoothLook = w != "original"; flatThings = t == "flat"; if (const char *k = std::getenv("RDS_THINGS")) flatThings = std::string(k) == "flat"; if (const char *k = std::getenv("RDS_LOOK")) smoothLook = std::string(k) != "original"; }
+static void saveLook() { if (!g_look.empty()) { std::ofstream f(fs::u8path(g_look)); f << (smoothLook ? "smooth" : "original") << (flatThings ? " flat" : " solid") << "\n"; } }
+void toggleLook() { smoothLook = !smoothLook; saveLook(); }
+void toggleThings() { flatThings = !flatThings; saveLook(); }
 // A disc with several languages: a file called spanish.txt (or english, french, german, italian) beside the game decides, then the language of Windows, then English.
 std::string speaks(const std::string &dir) {
     const char *all[][2] = {{"english", "en"}, {"spanish", "es"}, {"french", "fr"}, {"german", "de"}, {"italian", "it"}}; std::error_code e;
@@ -225,7 +227,7 @@ void Shelf::scan() {
 
 int Shelf::hit(int x, int y) const {
     if (release && y >= 100 && y < 144 && x >= W - kLeft - 200 && x < W - kLeft) return kUpdate;
-    if (y >= H - 84 && y < H - 24) { if (x >= W - 224 && x < W - 40) return kClose; if (x >= W - 480 && x < W - 240) return kAgain; if (x >= 236 && x < 556) return kLook; if (x >= 40 && x < 120 && page > 0) return kPrev; if (x >= 136 && x < 216 && (page + 1) * kPer < (int)games.size()) return kNext; }
+    if (y >= H - 84 && y < H - 24) { if (x >= W - 224 && x < W - 40) return kClose; if (x >= W - 480 && x < W - 240) return kAgain; if (x >= 236 && x < 556) return kLook; if (x >= 572 && x < 784) return kThings; if (x >= 40 && x < 120 && page > 0) return kPrev; if (x >= 136 && x < 216 && (page + 1) * kPer < (int)games.size()) return kNext; }
     for (int i = 0; i < kPer; ++i) {
         const int g = page * kPer + i, X = kLeft + i % kCols * (kCw + kGap), Y = kTop + i / kCols * (kCh + kGap); if (g >= (int)games.size()) break;
         if (x < X || y < Y || x >= X + kCw || y >= Y + kCh) continue;
@@ -240,6 +242,7 @@ Shelf::Act Shelf::click(int &game) {
     const int h = hit(mx, my); if (h < 0) return Act::None;
     if (h == kClose) return Act::Close;
     if (h == kLook) { toggleLook(); return Act::None; }
+    if (h == kThings) { toggleThings(); return Act::None; }
     if (h == kAgain) { say.clear(); scan(); return Act::None; }
     if (h == kUpdate) { say = kBrowser; UpdateCheck::openPage(); return Act::None; }
     if (h == kPrev) { --page; return Act::None; }
@@ -294,20 +297,21 @@ void Shelf::draw(ScreenFrame &f, int letters) const {
     std::string hint; if (zips) hint = std::to_string(zips) + (zips == 1 ? " zip file: unpack it" : " zip files: unpack them") + " into a folder.";
     if (!hint.empty()) c.text(hint, 340, H - 24, W - 400, 22, 17, kGrey);
     c.text("Version " RDS_VERSION, 40, H - 24, 300, 22, 17, RGB(110, 114, 140));
-    foot(smoothLook ? "Pictures: Smooth" : "Pictures: Original", 236, 320, kLook);
+    foot(smoothLook ? "Pictures: Smooth" : "Pictures: Original", 236, 320, kLook); foot(flatThings ? "Things: Flat" : "Things: Solid", 572, 212, kThings);
     foot("Look again", W - 480, 240, kAgain); foot("Quit", W - 224, 184, kClose);
     c.take(f);
 }
 
-static void quickBox(int i, int &x, int &y, int &w, int &h) { w = 584; h = 160; x = 40 + i % 2 * (w + 32); y = 30 + i / 2 * (h + 24); }
+static void quickBox(int i, int &x, int &y, int &w, int &h) { w = 584; h = 130; x = 40 + i % 2 * (w + 32); y = 30 + i / 2 * (h + 24); }
 int QuickMenu::hit(float px, float py, int n) { for (int i = 0; i < n; ++i) { int x, y, w, h; quickBox(i, x, y, w, h); if (px >= x && px < x + w && py >= y && py < y + h) return i; } return -1; }
+void QuickMenu::middle(int i, int &x, int &y) { int w, h; quickBox(i, x, y, w, h); x += w / 2; y += h / 2; }
 void QuickMenu::draw(ScreenFrame &f, const std::vector<std::string> &labels, int hot) {
     Canvas c; c.back();
     for (int i = 0; i < (int)labels.size(); ++i) {
         int x, y, w, h; quickBox(i, x, y, w, h); std::string t = labels[i]; const bool off = t[0] == '-', set = t[0] == '*', on = i == hot && !off; if (off || set) t.erase(0, 1);
         if (set) c.box(x - 6, y - 6, w + 12, h + 12, RGB(60, 190, 110)); c.box(x, y, w, h, off ? RGB(24, 26, 40) : on ? kGold : RGB(58, 62, 100));
         std::string sub; if (const auto k = t.find('|'); k != std::string::npos) { sub = t.substr(k + 1); t.resize(k); }
-        c.text(t, x + 10, y + (sub.empty() ? 48 : 26), w - 20, 70, 48, off ? RGB(96, 100, 124) : on ? RGB(20, 20, 30) : kWhite, DT_CENTER, true); if (!sub.empty()) c.text(sub, x + 10, y + 92, w - 20, 50, 32, off ? RGB(80, 84, 106) : on ? RGB(40, 40, 50) : kGrey, DT_CENTER);
+        c.text(t, x + 10, y + (sub.empty() ? 34 : 12), w - 20, 70, 48, off ? RGB(96, 100, 124) : on ? RGB(20, 20, 30) : kWhite, DT_CENTER, true); if (!sub.empty()) c.text(sub, x + 10, y + 76, w - 20, 46, 32, off ? RGB(80, 84, 106) : on ? RGB(40, 40, 50) : kGrey, DT_CENTER);
     }
     c.take(f);
 }

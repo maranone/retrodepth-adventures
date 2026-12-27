@@ -87,6 +87,7 @@ ROWS = [
  ("World bigger / smaller", "Hold Y / hold X. Stops at life-size (green mark) and at the normal size (blue mark); press again to go on", "-"),
  ("Room around you / flat in front", "Click the left stick", "-"),
  ("Smooth pictures / original pixels", "Hold the left stick pressed", "F2"),
+ ("Things solid / flat cut-outs without sides", "Things in the quick menu", "F6"),
  ("Adjusting depth",),
  ("Start / finish", "Adjust depth in the quick menu", "F3"),
  ("Move a thing nearer or further", "Hold the trigger on it and move your hand, or press B / A meanwhile", "Mouse wheel, or + / -"),

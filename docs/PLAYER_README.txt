@@ -44,7 +44,7 @@ VR
                    (blue mark); press again to go on. It is remembered.
   Left menu button save, load, quit the game
   Stick clicks     left: curved or flat room; left, held: smooth pictures or the original pixels; right: recentre
-  Right stick, held   the quick menu: skip, save and load, tabletop, normal size, life-size, your own room, pictures, recentre
+  Right stick, held   the quick menu: skip, save and load, tabletop, normal size, life-size, your own room, pictures, solid or flat things, recentre
   Touch            come close to a thing with the controller: the laser goes away, the thing gets its border; the trigger and the grip work as always
   Grab             grip of the hand that does not point: hold and move the room; both grips: turn it, make it bigger or smaller
 
@@ -69,6 +69,7 @@ DESKTOP
   Home             back to the start position
   Esc / . / F5     skip a scene / skip a line / save, load, quit the game
   F2               smooth pictures or the original pixels (also in the menu of games: "Pictures")
+  F6               people and things solid, or flat cut-outs without sides (also in the menu of games: "Things")
 
 SAM & MAX has no list of verbs: the picture at the pointer says what a click does.
   VR               row of pictures below the room, or hold the trigger on a thing; grip: next picture
