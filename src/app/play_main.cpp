@@ -37,7 +37,7 @@ struct App {
         smoothEdges = smoothLook.load(); flatCards = flatThings.load(); seen = nullptr; const bool room = !cur || cur->room != n->room; const unsigned had = scene.texture, shapes = scene.geometry;
         updateScene(scene, *n, cur.get(), "rooms/" + n->game);
         if (scene.texture != had) r.setRoom(scene, !scene.deep || room || scene.geometry != shapes);
-        r.setActors(scene.actors); r.setText(n->game == "gk1" ? std::vector<Mesh>{} : scene.text);      // here there is room for its lines below the picture
+        r.setActors(scene.actors); r.setVeils(scene.veils); r.setText(n->game == "gk1" ? std::vector<Mesh>{} : scene.text);      // here there is room for its lines below the picture
         r.setPalette(n->palette); r.setGlow(adjusting ? drawing ? line.glow(scene) : depthGlow(scene, thing) : outline(scene, *n, n->onObject, n->onActor)); r.glow = 1;      // what the mouse is on
         if (cur && cur->room != n->room) home();
         if (n->pointer && !(cur && same(n->ui, cur->ui))) r.setBoard(0, pieces(n->ui, false, n->viewW, n->viewH));
@@ -45,7 +45,7 @@ struct App {
         pan = room ? want : pan + (want - pan) * .35f;
         cur = std::move(n);
     }
-    static bool same(const std::vector<UiPiece> &a, const std::vector<UiPiece> &b) { return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](auto &x, auto &y) { return x.id == y.id && x.x == y.x && x.y == y.y && x.w == y.w && x.pixels == y.pixels && x.alpha == y.alpha; }); }
+    static bool same(const std::vector<UiPiece> &a, const std::vector<UiPiece> &b) { return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](auto &x, auto &y) { return x.same(y); }); }
     // Adjusting depths: F3. The wheel moves what the mouse is on, the game gets no clicks meanwhile.
     bool adjusting = false; DepthThing thing, last; mutable const Mesh *seen = nullptr; mutable float seenX = 0, seenY = 0; Uint32 turned = 0, saidAt = 0; std::string said, hintBig, hintSmall; bool dirty = false;
     void tell(const std::string &s) { said = s; saidAt = SDL_GetTicks(); }

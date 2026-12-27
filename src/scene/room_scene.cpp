@@ -595,7 +595,7 @@ void buildFixed(RoomScene &o, const RoomSnapshot &s) {
 }
 
 void buildActors(RoomScene &o, const RoomSnapshot &s) {
-    o.actors.clear();
+    o.actors.clear(); o.veils.clear();
     int order = 0;
     Mesh title_;
     if (!o.title.empty()) {
@@ -608,17 +608,18 @@ void buildActors(RoomScene &o, const RoomSnapshot &s) {
         const auto *mask = a.zplane > 0 && a.zplane <= (int)s.masks.size() ? &s.masks[a.zplane - 1] : nullptr;     // the pixels that hide it
         const bool patch = a.box == -1 || s.game == "kyra1" && a.id > 5 && a.id < 17 && a.bw * a.bh > 40 && std::count(a.alpha.begin(), a.alpha.end(), 255) >= (std::ptrdiff_t)a.alpha.size() * 49 / 50;     // a full rectangle: a piece of the picture that changes (water, fire)
         if (patch || a.id != s.ego && std::any_of(o.file.painted.begin(), o.file.painted.end(), [&](auto &q) { return inside(q, a.bx + a.bw * .5f, a.by + a.bh * .5f); })) {
-            m.t = kMaxT; const float lift = .012f + order * .0005f;
+            m.t = kMaxT; const float lift = .012f + order * .0005f; Mesh soft; soft.kind = Mesh::Actor; soft.t = kMaxT; soft.texW = a.bw; soft.texH = a.bh; soft.veil = a.veil;
             auto under = [&](int x, int y) { const std::size_t i = (std::size_t)y * s.w + x; float b = !o.sky.empty() && o.sky[i] ? kSkyT : a.box == -1 ? std::min(backT(o, x + .5f, y + .5f), backT(o, x + .5f, y + 1.f)) : backT(o, x + .5f, y + .5f); for (auto &f : o.fixed) if (f.kind == Mesh::Prop && f.mask[i]) b = std::min(b, f.t - f.bulge); return b - lift; };
-            for (int y = std::max(0, a.by); y < std::min(s.h, a.by + a.bh); ++y) for (int x = std::max(0, a.bx), e = std::min(s.w, a.bx + a.bw); x < e; ) {
-                auto on = [&](int c) { return a.alpha[(std::size_t)(y - a.by) * a.bw + c - a.bx] && !(mask && (*mask)[(std::size_t)y * s.w + c]); };
+            for (Mesh *g : {&m, &soft}) if (g == &m || a.veil) for (int y = std::max(0, a.by); y < std::min(s.h, a.by + a.bh); ++y) for (int x = std::max(0, a.bx), e = std::min(s.w, a.bx + a.bw); x < e; ) {
+                auto on = [&](int c) { const std::size_t j = (std::size_t)(y - a.by) * a.bw + c - a.bx; return (g == &m ? a.alpha[j] != 0 : (*a.veil)[j] != 0) && !(mask && (*mask)[(std::size_t)y * s.w + c]); };
                 if (!on(x)) { ++x; continue; }
                 const float b = under(x, y); int X = x + 1; while (X < e && X < x + 16 && on(X) && std::fabs(under(X, y) - b) < .004f) ++X;
-                const float u = float(x - a.bx), v = float(y - a.by), U = float(X - a.bx); m.t = std::min(m.t, b);
-                quad(m.v, at(o.p, x, y, b, u, v), at(o.p, X, y, b, U, v), at(o.p, X, y + 1, b, U, v + 1), at(o.p, x, y + 1, b, u, v + 1)); x = X;
+                const float u = float(x - a.bx), v = float(y - a.by), U = float(X - a.bx); g->t = std::min(g->t, b);
+                quad(g->v, at(o.p, x, y, b, u, v), at(o.p, X, y, b, U, v), at(o.p, X, y + 1, b, U, v + 1), at(o.p, x, y + 1, b, u, v + 1)); x = X;
             }
-            o.actors.push_back(std::move(m)); continue;
+            if (!soft.v.empty()) { m.t = std::min(m.t, soft.t); o.veils.push_back(std::move(soft)); } o.actors.push_back(std::move(m)); continue;
         }
+        std::vector<std::uint8_t> both; if (a.veil) { both = a.alpha; for (std::size_t i = 0; i < both.size(); ++i) both[i] |= (*a.veil)[i] >> 24 > 12; } const auto &there = a.veil ? both : a.alpha; const int step = a.veil ? 1 + (int)std::sqrt(a.bw * (float)a.bh / 40000) : 1;      // a veil may be as large as the room: a part of its dots will do
         float t = .93f, before = 0;            // `before`: the farthest thing in front of it
         if (!o.flat || o.file.present || !o.file.layers.empty()) {
             const int col = std::clamp(a.x, 0, s.w);
@@ -629,8 +630,8 @@ void buildActors(RoomScene &o, const RoomSnapshot &s) {
             for (auto &f : o.fixed) {
                 if (f.kind != Mesh::Prop) continue;
                 int hidden = 0, shown = 0;             // what the game does where they meet: a big thing (a boat) may hide a character here and carry another there
-                for (int y = std::max(0, a.by); y < std::min(s.h, a.by + a.bh); ++y) for (int x = std::max(0, a.bx); x < std::min(s.w, a.bx + a.bw); ++x)
-                    if (const std::size_t i = (std::size_t)y * s.w + x; f.mask[i] && a.alpha[(std::size_t)(y - a.by) * a.bw + x - a.bx]) ++(mask && (*mask)[i] ? hidden : shown);
+                for (int y = std::max(0, a.by); y < std::min(s.h, a.by + a.bh); y += step) for (int x = std::max(0, a.bx); x < std::min(s.w, a.bx + a.bw); x += step)
+                    if (const std::size_t i = (std::size_t)y * s.w + x; f.mask[i] && there[(std::size_t)(y - a.by) * a.bw + x - a.bx]) ++(mask && (*mask)[i] ? hidden : shown);
                 if (!hidden && !shown) continue;
                 if (hidden && shown < 3 + hidden / 20) { lo = std::max(lo, f.t + .04f); before = std::max(before, f.t); } else hi = std::min(hi, f.t - f.bulge - .04f);
             }
@@ -641,8 +642,18 @@ void buildActors(RoomScene &o, const RoomSnapshot &s) {
         for (std::size_t j = 0; j < o.actors.size(); ++j) {
             const auto &q = s.actors[j]; bool meets = false;
             const int X0 = std::max(a.bx, q.bx), X1 = std::min(a.bx + a.bw, q.bx + q.bw), Y0 = std::max(a.by, q.by), Y1 = std::min(a.by + a.bh, q.by + q.bh);
-            for (int y = Y0; y < Y1 && !meets; ++y) for (int x = X0; x < X1 && !meets; ++x) meets = a.alpha[(std::size_t)(y - a.by) * a.bw + x - a.bx] && q.alpha[(std::size_t)(y - q.by) * q.bw + x - q.bx];
+            for (int y = Y0; y < Y1 && !meets; y += step) for (int x = X0; x < X1 && !meets; x += step) { const std::size_t k = (std::size_t)(y - q.by) * q.bw + x - q.bx; meets = there[(std::size_t)(y - a.by) * a.bw + x - a.bx] && (q.alpha[k] || (q.veil && (*q.veil)[k])); }
             if (meets) m.t = std::min(m.t, o.actors[j].t - o.actors[j].bulge - .02f);
+        }
+        if (a.veil) {                          // one flat card
+            Mesh k; k.kind = Mesh::Actor; k.id = a.id; k.t = m.t - .004f; k.texW = a.bw; k.texH = a.bh; k.veil = a.veil;
+            if (mask) {                        // what the game hides and nothing nearer does
+                std::vector<std::uint8_t> cover((std::size_t)s.w * s.h); for (auto &f : o.fixed) if (f.kind == Mesh::Prop && f.t < m.t) for (std::size_t i = 0; i < cover.size(); ++i) cover[i] |= f.mask[i];
+                std::vector<std::uint32_t> v(*a.veil); bool less = false; for (int y = std::max(0, a.by); y < std::min(s.h, a.by + a.bh); ++y) for (int x = std::max(0, a.bx); x < std::min(s.w, a.bx + a.bw); ++x) { const std::size_t i = (std::size_t)y * s.w + x; auto &c = v[(std::size_t)(y - a.by) * a.bw + x - a.bx]; if (c && (*mask)[i] && !cover[i]) { c = 0; less = true; } }
+                if (less) k.veil = std::make_shared<const std::vector<std::uint32_t>>(std::move(v));
+            }
+            for (int x = 0, wide = 12 * std::max(1, o.p.scale); x < a.bw; x += wide) { const int X = std::min(a.bw, x + wide); const float l = (float)(a.bx + x), r_ = (float)(a.bx + X), y0 = (float)a.by, y1 = (float)(a.by + a.bh); quad(k.v, at(o.p, l, y0, k.t, (float)x, 0), at(o.p, r_, y0, k.t, (float)X, 0), at(o.p, r_, y1, k.t, (float)X, (float)a.bh), at(o.p, l, y1, k.t, (float)x, (float)a.bh)); }
+            o.veils.push_back(std::move(k));
         }
         // Pixels the game hides, but nothing nearer does here (no room between two things, or a mask that is no thing at all): not drawn.
         std::vector<std::uint8_t> seen;
@@ -667,6 +678,7 @@ void buildActors(RoomScene &o, const RoomSnapshot &s) {
         o.actors.push_back(std::move(m));
     }
     if (!title_.v.empty()) o.actors.push_back(std::move(title_));
+    std::stable_sort(o.veils.begin(), o.veils.end(), [](auto &a, auto &b) { return a.t > b.t; });
 }
 
 void buildText(RoomScene &o, const RoomSnapshot &s) {
@@ -844,7 +856,11 @@ std::vector<Mesh> pieces(const std::vector<UiPiece> &l, bool centred, int screen
         int l = u.w, rr = 0, tt = u.h, bb = 0; for (std::size_t i = 0; i < n; ++i) if (u.alpha[i]) { const int a = (int)i % u.w, b = (int)i / u.w; l = std::min(l, a); rr = std::max(rr, a + 1); tt = std::min(tt, b); bb = std::max(bb, b + 1); }
         const int x = centred ? -(l + rr) / 2 : u.x, y = centred ? -(tt + bb) / 2 : u.y;
         const float unit = 1 / p.dist;                                        // one pixel of depth
-        if (u.w > 100 * p.scale) { m.t = 1; cutout(m, p, u.alpha, u.w, u.h, x, y, 1, 10 * unit, 0, 0, nullptr, nullptr, 3); r.push_back(std::move(m)); continue; }      // the big box
+        if (u.w > 100 * p.scale || u.veil) {
+            m.t = 1; cutout(m, p, u.alpha, u.w, u.h, x, y, 1, 10 * unit, 0, 0, nullptr, nullptr, 3); r.push_back(std::move(m));
+            if (u.veil) { Mesh k; k.kind = Mesh::Prop; k.id = u.id; k.t = 1; k.texW = u.w; k.texH = u.h; k.veil = u.veil; const float X = (float)(x + u.w), Y = (float)(y + u.h); quad(k.v, at(p, (float)x, (float)y, 1, 0, 0), at(p, X, (float)y, 1, (float)u.w, 0), at(p, X, Y, 1, (float)u.w, (float)u.h), at(p, (float)x, Y, 1, 0, (float)u.h)); r.push_back(std::move(k)); }
+            continue;
+        }      // the big box
         // A tile with a symbol on it: the symbol is what has none of the colours along the tile's edge. No tile: all of it.
         bool edge[256] = {}; int on = 0; for (std::size_t i = 0; i < n; ++i) on += u.alpha[i] != 0;
         const bool tile = on > .72f * n; std::vector<std::uint8_t> top(n);

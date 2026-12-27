@@ -25,6 +25,9 @@ struct ScaleSlot { int x1, y1, scale1, x2, y2, scale2; };
 struct RoomObject { int id = 0, x = 0, y = 0, w = 0, h = 0, state = 0; bool usable = false; std::vector<std::uint8_t> area; };   // area: its exact shape, w * h, if the game knows it
 //   // usable: has a name and answers at its middle
 
+// Half-transparent dots, as large as the picture they belong to: 0xAABBGGRR, colours already multiplied by A. The same object as long as nothing changes.
+using Veil = std::shared_ptr<const std::vector<std::uint32_t>>;
+
 // One actor, drawn alone and without occlusion. In room pixels.
 struct ActorSprite {
     int id = 0, costume = 0, room = 0;
@@ -34,6 +37,7 @@ struct ActorSprite {
     int bx = 0, by = 0, bw = 0, bh = 0; // picture rectangle
     std::vector<std::uint8_t> pixels;   // palette index
     std::vector<std::uint8_t> alpha;    // 0 none, 128 shadow, 255 solid
+    Veil veil;                          // its half-transparent dots (`alpha` is 0 there); empty: none
 };
 
 // A button under the room: a verb, an inventory slot, an arrow or a line of dialogue. Screen pixels.
@@ -45,6 +49,9 @@ struct UiPiece {
     int id = 0, x = 0, y = 0, w = 0, h = 0;
     std::vector<std::uint8_t> pixels;   // palette index
     std::vector<std::uint8_t> alpha;    // 0 none, 255 solid
+    Veil veil; bool idle = false;       // half-transparent dots; does not answer to the pointer
+    bool on(int px, int py) const { if (px < x || py < y || px >= x + w || py >= y + h) return false; const std::size_t i = (std::size_t)(py - y) * w + px - x; return alpha[i] || (veil && (*veil)[i] >> 24 > 90); }
+    bool same(const UiPiece &o) const { return id == o.id && x == o.x && y == o.y && w == o.w && h == o.h && veil == o.veil && pixels == o.pixels && alpha == o.alpha; }
 };
 enum Act { ActNone, ActWalk, ActLook, ActPick, ActTalk, ActUse, ActItem, ActMax, ActBox, ActSmell, ActTaste, ActDeeds, ActMagic, ActAsk, ActOpen, ActMove, ActTape, ActPanel };      // deeds, magic: a menu of running and resting, of spells; tape and panel (Gabriel Knight): the recorder, the settings
 inline bool opens(int act) { return act == ActBox || act == ActDeeds || act == ActMagic || act == ActTape || act == ActPanel; }
@@ -96,6 +103,8 @@ struct RoomSnapshot {
     bool label = false;                 // the pointer only shows the name of what it is on: nothing is carried
     int strip = 0;                      // the box is only so many rows at the upper edge (Beneath a Steel Sky); it opens when the mouse is on the first two
     std::vector<UiPiece> ui;            // over the room, back to front
+    bool windows = false;               // Adventure Game Studio: `ui` are the game's windows, shown at their places on the screen all the time
+    Pt top{-1, -1};                     // a window opens when the pointer comes to this place at the upper edge
     std::vector<UiPiece> bar;           // actions that can be chosen now: id = Act, x and y unused
     int act = ActNone;                  // the action chosen now (Badge: the one the pointer is on)
     UiPiece cursor;                     // x, y: its hot spot; w = 0: hidden
@@ -112,7 +121,7 @@ struct RoomSnapshot {
 };
 
 // Checks: something lies over the room at this pixel of the original view.
-inline bool covered(const RoomSnapshot &s, int x, int y) { for (auto &p : s.ui) if (x >= p.x && y >= p.y && x < p.x + p.w && y < p.y + p.h && p.alpha[(std::size_t)(y - p.y) * p.w + x - p.x]) return true; return false; }
+inline bool covered(const RoomSnapshot &s, int x, int y) { for (auto &p : s.ui) if (p.on(x, y)) return true; return false; }
 
 // The Last Crusade: the digit for a pull at this place (screen pixels). Fists: at the height of the head, the belly or the legs, a punch or
 // (guard) a block; behind the hero, a step back. The biplane: towards the place; 5 = straight on.

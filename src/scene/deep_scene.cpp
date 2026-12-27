@@ -174,7 +174,7 @@ void updateDeep(RoomScene &o, const RoomSnapshot &s, const std::string &roomDir)
         mesh(front, o.p, g, kFit); sheet(back, o.p, far_, d.w, d.h); o.window = 0; if (flatCards) { o.window = frameAt(n1, d.w, d.h); margin(front, o.p, n1, d.w, d.h, o.window * .9f); margin(back, o.p, far_, d.w, d.h, 0); } ++o.geometry; bounds(*l); o.solid = std::move(l);
     }
     if (fresh || o.fixed[0].rich != d.rgb) { o.fixed[0].rich = d.rgb; auto &r = o.fixed[1].rich; r.resize(n); for (std::size_t i = 0; i < n; ++i) r[i] = d.rgb[k_.from[i]]; ++o.texture; }
-    o.actors.clear();
+    o.actors.clear(); o.veils.clear();
     for (std::size_t i = 0; i < s.solids.size() && i < s.actors.size(); ++i) {
         const Solid &k = s.solids[i]; Mesh m; m.kind = Mesh::Actor; m.id = s.actors[i].id; m.t = k.t; m.texW = k.texW; m.texH = k.texH; m.rich = k.tex; m.skin = k.skin; m.tint = k.tint; m.v.resize(k.v.size() / 5);
         for (std::size_t j = 0; j < m.v.size(); ++j) { const float *q = &k.v[j * 5]; float x = q[0], y = q[1], t = q[2]; if (const float e = deep(t); e != t) { x *= e / t; y *= e / t; t = e; } m.v[j] = {o.p.eyeX + x, y - o.p.horizon, o.p.dist - t * o.p.dist, q[3], q[4], 1}; }

@@ -48,7 +48,7 @@ int main(int argc, char **argv) {
         const unsigned had = scene.texture;
         updateScene(scene, *n, cur.get(), "rooms/" + n->game);
         if (scene.texture != had) r.setRoom(scene, true);
-        r.setActors(scene.actors); r.setPalette(n->palette); cur = std::move(n);
+        r.setActors(scene.actors); r.setVeils(scene.veils); r.setPalette(n->palette); cur = std::move(n);
     };
 
     if (!shot.empty()) {

@@ -2,6 +2,14 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## Next version
+Games made with Adventure Game Studio, after a player's report about Nightmare Frames, Dreams of the Witch, Dark Rites of Arkham and Unavowed:
+- Glass, fog, light and shadows are half-transparent, as in the game. They were solid, or missing.
+- In VR the game's own windows are there: menus, item bars, language choices. They were invisible in the headset.
+- Pictures the game lays between the things of a room, and what it paints on its background later, are no longer missing.
+- Rooms wider than the screen: you can point and click everywhere, not only at the part the game would show. Rooms higher than the screen have depth too; they were flat.
+- Many of these games open their items when the pointer touches the upper edge. In VR there is a button for it below the room, a bag.
+
 ## 1.9.1 (2026-12-27)
 - New in VR, asked for by a player: a slider for the brightness of the blurred edges around the picture, down to black. It is at the bottom of the quick menu, works in all games, also around films and close-ups, and is remembered.
 

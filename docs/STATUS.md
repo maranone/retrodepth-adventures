@@ -281,8 +281,11 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 
 - `src/bridge/capture_ags.cpp`, one hook at the end of `render_graphics` (engines/ags/engine/ac/draw.cpp). The engine draws in software; its object caches hold every figure before it is cut off by scenery.
 - Walk-behind areas become `masks` with `maskStand` = their baseline; for `ags-*` all of them are cut-outs (as with `bands all`). Areas that are black and as wide as the room are borders (`border`): they hide people but are no things. Walkable areas become strips of `WalkBox` with their scale.
-- True colours become a palette per room: 190 for the picture, the rest as figures bring new ones, then the nearest. Soft transparency is on or off, so the check from home reports some wrong pixels in such games.
-- Flat: rooms without walkable areas, zoomed views, rooms higher than the view. A black curtain over everything gives no room at all.
+- True colours become a palette per room: 190 for the picture, the rest as figures bring new ones, then the nearest. Half-transparent dots are a `Veil` (true colours, `RoomScene::veils`, `Renderer::veils`: after everything solid, back to front, no depth written), unless they only smooth an edge. The check from home does not know them; `rds_roomdump` measures them (`SOFT`).
+- The game's windows are `ui` with `windows` set; VR draws them on `windowSheet`, where they are seen from home. A soft one that takes no clicks (fog, vignette) becomes a veil in front of the room. `top`: a window opens at the upper edge (`topEdge`), VR shows a bag for it.
+- `g_rdsAgsWide` in the engine lets the pointer leave the view when more of the room is shown than the screen holds.
+- Tests: `RDS_WINDOWS=1` (VR), `RDS_AGSTEST=tall|topN` (a view smaller than the room; window N opens at the edge), `RDS_NEEDS=1` with `rds_roomdump` (what a room uses).
+- Flat: rooms without walkable areas, zoomed views, rooms more than three times as high as the view. A black curtain over everything gives no room at all.
 - Room files would be `rooms/ags-<id>/NNN.room`; there are none. The launcher knows the games by the mark at the end (or start) of their file.
 - FreeType is built by build_scummvm.sh and quest/build_deps.sh: the games need it for their letters. `.999` is the game's own "start again", not a save for Continue.
 - Tests: `RDS_CLICKS="w60 800,416 K s3"` with `rds_play --selftest` (clicks in the window, Escape, save); `rds_view`, `rds_roomdump` as for other games.

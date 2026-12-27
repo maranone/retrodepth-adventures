@@ -3,6 +3,7 @@
 // engine's own picture.
 //   rds_roomdump <gameDir> <outDir> <room> [frames] [--play]     --play: do not jump, just run that many frames
 // Prints one line: ROOM n WxH ... wrong=<pixels>
+#include <cmath>
 #include "bridge/host.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
@@ -47,6 +48,7 @@ int main(int argc, char **argv) {
         else if (n && (play || n->in(room))) { if (!from) from = n->frame; s = n; if (n->frame >= from + frames) break; }
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
+    if (s && std::getenv("RDS_NEEDS")) { host.debugVars(); std::this_thread::sleep_for(std::chrono::milliseconds(500)); }
     const char *why = !s ? (host.running() ? "timeout" : "engine-stopped") : "ok";
     if (!s) { std::printf("ROOM %d FAIL %s\n", room, why); std::fflush(stdout); std::_Exit(1); }
 
@@ -58,6 +60,13 @@ int main(int argc, char **argv) {
             if (!a.alpha[k] || (a.zplane && a.zplane <= (int)s->masks.size() && s->masks[a.zplane - 1][d])) continue;
             if (a.alpha[k] == 128) shadow[d] = 1; else { comp[d] = a.pixels[k]; shadow[d] = 0; }
         }
+    {   // half-transparent dots: blended as we do now, and as solid ones, against the engine's picture
+        std::vector<float> now(comp.size() * 3), was(comp.size() * 3); std::vector<char> veiled(comp.size()); for (std::size_t i = 0; i < comp.size(); ++i) for (int k = 0; k < 3; ++k) now[i * 3 + k] = was[i * 3 + k] = s->palette[s->picture[i] * 3 + k];
+        for (auto &a : s->actors) for (int y = 0; y < a.bh; ++y) for (int x = 0; x < a.bw; ++x) { const int X = a.bx + x, Y = a.by + y; if (X < 0 || Y < 0 || X >= s->w || Y >= s->h) continue; const std::size_t j = (std::size_t)y * a.bw + x, d = (std::size_t)Y * s->w + X; if (a.zplane && s->masks[a.zplane - 1][d]) continue;
+            if (a.alpha[j] == 255) { veiled[d] = 0; for (int k = 0; k < 3; ++k) now[d * 3 + k] = was[d * 3 + k] = s->palette[a.pixels[j] * 3 + k]; } else if (a.veil && (*a.veil)[j]) { const std::uint32_t c = (*a.veil)[j], q = c >> 24; veiled[d] = 1; for (int k = 0; k < 3; ++k) { const float v = (float)(c >> (8 * k) & 255); now[d * 3 + k] = v + now[d * 3 + k] * (255 - q) / 255; if (q >= 40) was[d * 3 + k] = v * 255 / q; } } }
+        long n = 0, bad = 0, before = 0; double off = 0, offWas = 0; for (int y = 0; y < s->h; ++y) for (int x = 0; x < s->viewW; ++x) { const std::size_t d = (std::size_t)y * s->w + x + s->camLeft, v = (std::size_t)y * s->viewW + x; if (!veiled[d] || covered(*s, x, y + s->viewTop) || s->text[v] != 0xFD) continue; ++n; float e = 0, f = 0; for (int k = 0; k < 3; ++k) { const float t = s->palette[s->native[v] * 3 + k]; e = std::max(e, std::fabs(now[d * 3 + k] - t)); f = std::max(f, std::fabs(was[d * 3 + k] - t)); } off += e; offWas += f; bad += e > 24; before += f > 24; }
+        if (n) std::printf("SOFT %d: %ld dots; wrong %.1f %% (mean %.1f), as solid %.1f %% (mean %.1f)\n", room, n, bad * 100. / n, off / n, before * 100. / n, offWas / n);
+    }
     int wrong = 0, text = 0, bg = 0; Rgba diff((std::size_t)s->viewW * s->h);
     for (int y = 0; y < s->h; ++y) for (int x = 0; x < s->viewW; ++x) {
         const std::size_t v = (std::size_t)y * s->viewW + x, d = (std::size_t)y * s->w + x + s->camLeft;

@@ -1,17 +1,18 @@
 diff --git a/engines/ags/engine/ac/draw.cpp b/engines/ags/engine/ac/draw.cpp
-index 53375e77..fe8fa495 100644
+index 53375e77..2df41214 100644
 --- a/engines/ags/engine/ac/draw.cpp
 +++ b/engines/ags/engine/ac/draw.cpp
-@@ -2231,6 +2231,8 @@ void update_room_debug() {
+@@ -2231,6 +2231,9 @@ void update_room_debug() {
  	}
  }
  
++int g_rdsAgsWide = 0; // 1: more of the room is shown than fits the screen, the pointer may leave the view; 2: tests, the view is smaller than the screen
 +void (*g_rdsAgsHook)() = nullptr; // rdscumm: see src/bridge/capture_ags.cpp
 +
  // Draw everything
  void render_graphics(IDriverDependantBitmap *extraBitmap, int extraX, int extraY) {
  	// Don't render if skipping cutscene
-@@ -2257,6 +2259,8 @@ void render_graphics(IDriverDependantBitmap *extraBitmap, int extraX, int extraY
+@@ -2257,6 +2260,8 @@ void render_graphics(IDriverDependantBitmap *extraBitmap, int extraX, int extraY
  	}
  	construct_game_screen_overlay(true);
  	render_to_screen();
@@ -20,6 +21,78 @@ index 53375e77..fe8fa495 100644
  
  	if (!SHOULD_QUIT && !_GP(play).screen_is_faded_out) {
  		// always update the palette, regardless of whether the plugin
+diff --git a/engines/ags/engine/ac/game_state.cpp b/engines/ags/engine/ac/game_state.cpp
+index 80f3c55b..7ed0f32a 100644
+--- a/engines/ags/engine/ac/game_state.cpp
++++ b/engines/ags/engine/ac/game_state.cpp
+@@ -87,11 +87,14 @@ const std::vector<PViewport> &GameState::GetRoomViewportsZOrdered() const {
+ 	return _roomViewportsSorted;
+ }
+ 
++extern int g_rdsAgsWide; // rdscumm
+ PViewport GameState::GetRoomViewportAt(int x, int y) const {
+ 	// We iterate backwards, because in AGS low z-order means bottom
+ 	for (auto it = _roomViewportsSorted.rbegin(); it != _roomViewportsSorted.rend(); ++it)
+ 		if ((*it)->IsVisible() && (*it)->GetRect().IsInside(x, y))
+ 			return *it;
++	if (g_rdsAgsWide && (g_rdsAgsWide == 2 || !_mainViewport.IsInside(x + _mainViewport.Left, y + _mainViewport.Top)) && !_roomViewports.empty())
++		return _roomViewports[0];
+ 	return nullptr;
+ }
+ 
+diff --git a/engines/ags/engine/ac/gui.cpp b/engines/ags/engine/ac/gui.cpp
+index 98de129f..75ce004a 100644
+--- a/engines/ags/engine/ac/gui.cpp
++++ b/engines/ags/engine/ac/gui.cpp
+@@ -532,7 +532,7 @@ int gui_on_mouse_move(const int mx, const int my) {
+ 			// Don't allow it to be popped up while skipping cutscene
+ 			if (_GP(play).fast_forward) continue;
+ 
+-			if (_G(mousey) < _GP(guis)[guin].PopupAtMouseY) {
++			if (_G(mousey) >= 0 && _G(mousey) < _GP(guis)[guin].PopupAtMouseY) { // rdscumm: may be above the view of a high room
+ 				set_mouse_cursor(CURS_ARROW);
+ 				_GP(guis)[guin].SetConceal(false);
+ 				_G(ifacepopped) = guin;
+diff --git a/engines/ags/engine/device/mouse_w32.cpp b/engines/ags/engine/device/mouse_w32.cpp
+index 97a7147d..da28be21 100644
+--- a/engines/ags/engine/device/mouse_w32.cpp
++++ b/engines/ags/engine/device/mouse_w32.cpp
+@@ -31,6 +31,7 @@
+ #include "ags/globals.h"
+ 
+ namespace AGS3 {
++extern int g_rdsAgsWide; // rdscumm
+ 
+ using namespace AGS::Shared;
+ using namespace AGS::Engine;
+@@ -57,6 +58,11 @@ void Mouse::Poll() {
+ 	_G(real_mouse_x) = CLIP((int)_G(sys_mouse_x), _GP(mouse).ControlRect.Left, _GP(mouse).ControlRect.Right);
+ 	_G(real_mouse_y) = CLIP((int)_G(sys_mouse_y), _GP(mouse).ControlRect.Top, _GP(mouse).ControlRect.Bottom);
+ 
++	if (g_rdsAgsWide) {
++		_G(real_mouse_x) = (int)_G(sys_mouse_x);
++		_G(real_mouse_y) = (int)_G(sys_mouse_y);
++	}
++
+ 	// Set new in-game cursor position, convert to the in-game logic coordinates
+ 	_G(mousex) = _G(real_mouse_x);
+ 	_G(mousey) = _G(real_mouse_y);
+diff --git a/engines/ags/engine/game/viewport.cpp b/engines/ags/engine/game/viewport.cpp
+index d1c51353..63cbeebd 100644
+--- a/engines/ags/engine/game/viewport.cpp
++++ b/engines/ags/engine/game/viewport.cpp
+@@ -198,9 +198,10 @@ VpPoint Viewport::RoomToScreen(int roomx, int roomy, bool clip) const {
+ 	return std::make_pair(screen_pt, _id);
+ }
+ 
++extern int g_rdsAgsWide; // rdscumm
+ VpPoint Viewport::ScreenToRoom(int scrx, int scry, bool clip, bool convert_cam_to_data) const {
+ 	Point screen_pt(scrx, scry);
+-	if (clip && !_position.IsInside(screen_pt))
++	if (clip && !(g_rdsAgsWide && _id == 0) && !_position.IsInside(screen_pt))
+ 		return std::make_pair(Point(), -1);
+ 	auto cam = _camera.lock();
+ 	if (!cam)
 diff --git a/engines/bladerunner/bladerunner.cpp b/engines/bladerunner/bladerunner.cpp
 index ee7a12ef..4640607d 100644
 --- a/engines/bladerunner/bladerunner.cpp

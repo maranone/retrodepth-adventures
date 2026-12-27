@@ -112,7 +112,9 @@ void Renderer::upload(std::vector<Gpu> &g, const std::vector<Mesh> &m) {
         glBindBuffer(GL_ARRAY_BUFFER, g[i].vbo); glBufferData(GL_ARRAY_BUFFER, m[i].v.size() * sizeof(Vtx), m[i].v.data(), GL_DYNAMIC_DRAW);
         g[i].model = !m[i].tint.empty(); glBindVertexArray(g[i].vao);
         if (g[i].model) { if (!g[i].tbo) glGenBuffers(1, &g[i].tbo); glBindBuffer(GL_ARRAY_BUFFER, g[i].tbo); glBufferData(GL_ARRAY_BUFFER, m[i].tint.size() * 4, m[i].tint.data(), GL_DYNAMIC_DRAW); glEnableVertexAttribArray(2); glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, 4, nullptr); } else glDisableVertexAttribArray(2);
-        glActiveTexture(GL_TEXTURE0); g[i].show = g[i].tex; if (m[i].skin) { g[i].rich = true; g[i].show = skin(m[i]); continue; }
+        glActiveTexture(GL_TEXTURE0); g[i].show = g[i].tex;
+        if (m[i].veil) { if (g[i].veil != m[i].veil) { glBindTexture(GL_TEXTURE_2D, g[i].tex); texParams(); for (int p : {GL_TEXTURE_MIN_FILTER, GL_TEXTURE_MAG_FILTER}) glTexParameteri(GL_TEXTURE_2D, p, GL_LINEAR); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m[i].texW, m[i].texH, 0, GL_RGBA, GL_UNSIGNED_BYTE, m[i].veil->data()); g[i].veil = m[i].veil; } continue; } g[i].veil = nullptr;
+        if (m[i].skin) { g[i].rich = true; g[i].show = skin(m[i]); continue; }
         glBindTexture(GL_TEXTURE_2D, g[i].tex); texParams();
         g[i].rich = !m[i].rich.empty(); if (g[i].rich) { glPixelStorei(GL_UNPACK_ALIGNMENT, 2); glTexImage2D(GL_TEXTURE_2D, 0, GL_R16UI, m[i].texW, m[i].texH, 0, GL_RED_INTEGER, GL_UNSIGNED_SHORT, m[i].rich.data()); glPixelStorei(GL_UNPACK_ALIGNMENT, 1); }
         else glTexImage2D(GL_TEXTURE_2D, 0, GL_R8UI, m[i].texW, m[i].texH, 0, GL_RED_INTEGER, GL_UNSIGNED_BYTE, m[i].tex.data());
@@ -138,7 +140,20 @@ void Renderer::setPalette(const std::array<std::uint8_t, 768> &p) {
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1); glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, pal_); texParams();
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, 256, 1, 0, GL_RGB, GL_UNSIGNED_BYTE, p.data());
 }
-void Renderer::one(const Gpu &g) { glUniform1i(uModel_, g.model); glUniform1f(uLow_, g.bit == Glow::Far ? low : -1e9f); glUniform1i(uRich_, g.rich); glUniform2f(uSize_, g.w, g.h); glBindTexture(GL_TEXTURE_2D, g.show); glBindVertexArray(g.vao); glDrawArrays(GL_TRIANGLES, 0, g.n + (frame_ ? g.extra : 0)); }
+// Glass, fog and light: over what is solid, hidden by what is nearer, hiding nothing themselves.
+void Renderer::veils(const Mat4 &vp, const std::vector<Gpu> &l) {
+    bool any = false; for (auto &g : l) any |= g.veil && g.n; if (!any) return;
+    if (!vprog_) {
+        vprog_ = glCreateProgram();
+        glAttachShader(vprog_, shader(GL_VERTEX_SHADER, R"(layout(location=0) in vec3 p; layout(location=1) in vec3 t; uniform mat4 vp; uniform vec2 size; out vec2 uv; void main() { uv = t.xy / size; gl_Position = vp * vec4(p, 1.0); })"));
+        glAttachShader(vprog_, shader(GL_FRAGMENT_SHADER, R"(in vec2 uv; uniform sampler2D img; out vec4 c; void main() { vec4 k = texture(img, uv); if (k.a < 0.004) discard; c = vec4(k.rgb / k.a, k.a); })")); glLinkProgram(vprog_);
+    }
+    glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glDepthMask(0); glEnable(GL_BLEND); glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    glUseProgram(vprog_); glUniformMatrix4fv(glGetUniformLocation(vprog_, "vp"), 1, GL_FALSE, vp.data()); glActiveTexture(GL_TEXTURE0);
+    for (auto &g : l) if (g.veil && g.n) { glUniform2f(glGetUniformLocation(vprog_, "size"), g.w, g.h); glBindTexture(GL_TEXTURE_2D, g.show); glBindVertexArray(g.vao); glDrawArrays(GL_TRIANGLES, 0, g.n); }
+    glDisable(GL_BLEND); glDepthMask(1); glUseProgram(prog_);
+}
+void Renderer::one(const Gpu &g) { if (g.veil) return; glUniform1i(uModel_, g.model); glUniform1f(uLow_, g.bit == Glow::Far ? low : -1e9f); glUniform1i(uRich_, g.rich); glUniform2f(uSize_, g.w, g.h); glBindTexture(GL_TEXTURE_2D, g.show); glBindVertexArray(g.vao); glDrawArrays(GL_TRIANGLES, 0, g.n + (frame_ ? g.extra : 0)); }
 void Renderer::draw(const Mat4 &vp, const Mat4 *lettering) {
     glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glUseProgram(prog_);
     glUniformMatrix4fv(uVp_, 1, GL_FALSE, vp.data());
@@ -154,6 +169,7 @@ void Renderer::draw(const Mat4 &vp, const Mat4 *lettering) {
         for (int i = 0; i < 8; ++i) { const float a = i * .7854f; glUniform2f(uPush_, std::cos(a) * k * 2 / v[2], std::sin(a) * k * 2 / v[3]); one(g); }
         glUniform2f(uPush_, 0, 0); glDepthFunc(GL_LEQUAL); glDepthMask(1); glDisable(GL_BLEND);
     }
+    veils(vp, veils_);
     if (frame_) { drawFrame(vp); glEnable(GL_DEPTH_TEST); glUseProgram(prog_); glActiveTexture(GL_TEXTURE0); }
     glClear(GL_DEPTH_BUFFER_BIT);                          // lettering is in front of everything, but has sides of its own
     glUniform1i(glGetUniformLocation(prog_, "fine"), 0); glUniform1i(uBit_, 0); if (lettering) glUniformMatrix4fv(uVp_, 1, GL_FALSE, lettering->data());
@@ -164,6 +180,7 @@ void Renderer::drawBoard(int which, const Mat4 &vp, int one, bool fresh) {
     if (fresh) glClear(GL_DEPTH_BUFFER_BIT); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glUseProgram(prog_); glUniformMatrix4fv(uVp_, 1, GL_FALSE, vp.data()); glUniform1i(uBit_, 0); glUniform1i(glGetUniformLocation(prog_, "fine"), 0);
     glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, pal_); glActiveTexture(GL_TEXTURE0);
     for (int i = 0; i < (int)board_[which].size(); ++i) if (one < 0 || i == one) { auto &g = board_[which][i]; this->one(g); }
+    veils(vp, board_[which]);
     glDisable(GL_DEPTH_TEST);
 }
 void Renderer::setAround(const RoomScene &s, const std::vector<std::uint8_t> &pic, const std::array<std::uint8_t, 768> &pal) {

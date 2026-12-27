@@ -40,6 +40,7 @@ struct Mesh {
     std::vector<std::uint8_t> tex;             // palette indices
     std::vector<std::uint16_t> rich;           // or true colours, 5:6:5 (Blade Runner)
     std::shared_ptr<const std::vector<std::uint16_t>> skin;      // the same, kept by the graphics chip as long as it is the same object
+    Veil veil;                                 // or half-transparent dots: drawn after everything solid
     std::vector<std::uint32_t> tint;           // a model of the game (Grim Fandango): the light on every corner; its picture has holes and is evened out
     std::vector<std::pair<int, int>> under;    // props: pixels where it goes on behind nearer ones, and the pixels of its own shown there
 };
@@ -104,6 +105,7 @@ struct RoomScene {
     std::vector<float> base;                   // per column: row where the floor meets the wall
     std::vector<Mesh> fixed;                   // background and props
     std::vector<Mesh> actors;
+    std::vector<Mesh> veils;                   // what is half-transparent about them, the farthest first
     std::vector<Mesh> text;                    // speech, floating in front of the room
     // What shows behind cut-out things: at first the nearest pixels, a moment later matching pieces of the picture, searched on another
     // thread. [0] background, [1] sky.
