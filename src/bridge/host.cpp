@@ -35,6 +35,7 @@
 #include "capture_ags.h"
 #include "capture_wme.h"
 #include "capture_sky.h"
+#include "capture_sword1.h"
 #include "capture_blade.h"
 #include "capture_grim.h"
 #include "voice.h"
@@ -144,13 +145,14 @@ public:
 #ifdef USE_RGB_COLOR
     Graphics::PixelFormat getScreenFormat() const override { return scr.format; }
     Common::List<Graphics::PixelFormat> getSupportedFormats() const override {
-        Common::List<Graphics::PixelFormat> l; if (rich()) l.push_back(deep()); else l.push_back(Graphics::PixelFormat::createFormatCLUT8()); return l;
+        Common::List<Graphics::PixelFormat> l; if (rich()) l.push_back(deep()); else { if (films()) l.push_back(deep()); l.push_back(Graphics::PixelFormat::createFormatCLUT8()); } return l;
     }
 #endif
-    void initSize(uint w, uint h, const Graphics::PixelFormat *) override {
-        scr.free(); scr.create(w, h, rich() ? deep() : Graphics::PixelFormat::createFormatCLUT8()); ++change;
+    void initSize(uint w, uint h, const Graphics::PixelFormat *f) override {
+        scr.free(); scr.create(w, h, rich() || (films() && f && !f->isCLUT8()) ? deep() : Graphics::PixelFormat::createFormatCLUT8()); ++change;
     }
     static bool rich() { const auto e = ConfMan.get("engineid"); return e == "bladerunner" || e == "grim" || e == "ags" || e == "wintermute"; }      // the games with true colours
+    static bool films() { return ConfMan.get("engineid") == "sword1"; }      // 256 colours, but some of its films have more
     static Graphics::PixelFormat deep() { return ConfMan.get("engineid") == "wintermute" ? Graphics::PixelFormat(4, 8, 8, 8, 8, 24, 16, 8, 0) : Graphics::PixelFormat(2, 5, 6, 5, 0, 11, 5, 0, 0); }      // Wintermute insists on its own
     int getScreenChangeID() const override { return change; }
     void beginGFXTransaction() override {}
@@ -387,6 +389,30 @@ void onSky() {
     g.room = std::move(s);
 }
 
+// Broken Sword.
+void onSword(SwordEvent what) {
+    g.ran = true; if (what == SwordEvent::Back) { g.video = 0; return; }
+    if (what == SwordEvent::Film || what == SwordEvent::Page) { g.video = what == SwordEvent::Film ? ScummHost::Movie : ScummHost::Page; if (what == SwordEvent::Film && (g.jump || g.opt.fast)) swordKey(); std::lock_guard<std::mutex> l(g.m); g.room = nullptr; return; }
+    std::shared_ptr<RoomSnapshot> s;
+    if (what == SwordEvent::Fade) {      // nothing is drawn any more, the room gets dark
+        g_system->delayMillis(g.opt.fast ? 10 : 3);      // the engine waits without a pause
+        static uint32 last = 0; const uint32 now = g_system->getMillis(); if (now - last < 30) return; last = now; std::array<std::uint8_t, 768> p; g_system->getPaletteManager()->grabPalette(p.data(), 0, 256);
+        std::shared_ptr<const RoomSnapshot> was; { std::lock_guard<std::mutex> l(g.m); was = g.room; } if (!was || was->palette == p) return; s = std::make_shared<RoomSnapshot>(*was); s->palette = p; s->inputOn = false; s->frame = ++g.frame;
+        std::lock_guard<std::mutex> l(g.m); g.room = std::move(s); return;
+    }
+    g.video = 0; if (g.vars.exchange(false)) swordVars();
+    if (int a = g.act; a && swordChooseAct(a)) g.act.compare_exchange_strong(a, 0);
+    if (const int k = g.save.exchange(-1); k >= 0) swordSave(k);
+    if (const int p = g.place.exchange(-1); p >= 0) swordPlace(p >> 12, p & 4095);
+    if (const int r = g.jump.exchange(0)) swordJump(r);
+    if (swordWaits()) return;
+    const auto t0 = std::chrono::steady_clock::now(); s = swordCapture(g.opt.fast); if (s) s->frame = ++g.frame;
+    if (static const bool say = getenv("RDS_MS"); say) { static double sum = 0; static int n = 0; sum += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); if (++n == 50) { printf("SWORD capture %.2f ms\n", sum / n); fflush(stdout); sum = n = 0; } }
+    std::lock_guard<std::mutex> l(g.m);
+    if (s && s->inputOn && !s->page && g.screen && !g.screen->overlay) g.card = g.screen;
+    g.room = std::move(s);
+}
+
 // Adventure Game Studio.
 void onAgs() {
     g.ran = true; if (g.vars.exchange(false)) agsVars();
@@ -453,6 +479,7 @@ void onGrim(GrimEvent what) {
 void push(const Common::Event &e) { std::lock_guard<std::mutex> l(g.m); g.events.push_back(e); }
 
 } // namespace
+void hostEvent(const Common::Event &e) { push(e); }
 void hostMouse(int x, int y, int click) {
     std::lock_guard<std::mutex> l(g.m); Common::Event e; if (x >= 0) { g.mx = x; g.my = y; e.type = Common::EVENT_MOUSEMOVE; e.mouse = Common::Point(x, y); g.events.push_back(e); } if (!click) return;
     if (click == 3) {      // held for a moment, then let go and moved away; by the clock, for the game may not draw meanwhile (Gabriel Knight's bar)
@@ -505,10 +532,10 @@ static int runGame() {
     Scumm::g_rdsBlastHook = [](Scumm::ScummEngine *e, const Scumm::BompDrawData &d, int id) { captureBlast(*e, d, id); };
     Scumm::g_rdsStageHook = [](Scumm::ScummEngine *e, int part) { captureStage(*e, part); };
     Scumm::g_rdsVideoHook = [](bool fight) { g.ran = true; g.video = fight ? 2 : 1; std::lock_guard<std::mutex> l(g.m); g.room = nullptr; };      // a video is a flat picture
-    sciStart(onSci); gobStart(onGob); kyraStart(onKyra); skyStart(onSky); bladeStart(onBlade); grimStart(onGrim); agsStart(onAgs); wmeStart(onWme);
+    sciStart(onSci); gobStart(onGob); kyraStart(onKyra); skyStart(onSky); swordStart(onSword); bladeStart(onBlade); grimStart(onGrim); agsStart(onAgs); wmeStart(onWme);
     const int code = scummvm_main((int)a.size(), v.data());
     Scumm::g_rdsFrameHook = nullptr; Scumm::g_rdsActorHook = nullptr; Scumm::g_rdsBlastHook = nullptr; Scumm::g_rdsStageHook = nullptr; Scumm::g_rdsVideoHook = nullptr;
-    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr); skyStart(nullptr); bladeStart(nullptr); grimStart(nullptr); agsStart(nullptr); wmeStart(nullptr);
+    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr); skyStart(nullptr); swordStart(nullptr); bladeStart(nullptr); grimStart(nullptr); agsStart(nullptr); wmeStart(nullptr);
     sys->stop();
     g_system->destroy(); g_system = nullptr;
     return code;
@@ -574,6 +601,7 @@ void ScummHost::voicePlain() { g_voice.side = 0; g_voice.behind = 0; g_voice.gai
 void ScummHost::mouseMove(int x, int y) {
     Common::Event e; e.type = Common::EVENT_MOUSEMOVE; e.mouse = Common::Point(x, y);
     std::lock_guard<std::mutex> l(g.m); if (g.room && g.room->game == "gob2" && y < 8) e.mouse.y = y = 0;      // its strip of commands opens in the topmost row only
+    if (g.room && g.room->page == RoomSnapshot::Answers && g.room->game == "sword1" && y >= kTalkY && y < kTalkY + 40) e.mouse.y = y -= kTalkY;
     g.mx = x; g.my = y; g.events.push_back(e);
 }
 void ScummHost::mouseButton(bool right, bool down) {
@@ -591,6 +619,9 @@ void ScummHost::key(Key k, char letter) {
     if (bladeRuns()) {      // it knows actions, not keys. The menu button: saving, loading, back to the launcher, as in all the others
         if (k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; } if (k != Key::Escape && k != Key::Period && k != Key::Return) return;
         g.blade = k == Key::Escape ? g.video == ScummHost::Movie ? 1 : 0 : 2; return;
+    }
+    if (swordRuns()) {      // actions, not keys, here too. In a room there is nothing to leave
+        if (k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; } if ((k == Key::Escape || k == Key::Period) && (g.video == ScummHost::Movie || g.video == ScummHost::Page)) swordKey(); return;
     }
     if ((agsRuns() || wmeRuns()) && k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; }
     if (grimRuns() && k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; }

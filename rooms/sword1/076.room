@@ -1,0 +1,9 @@
+# The cave of the Templars
+horizon 125
+front 400
+base 0,205 640,205
+layer pillar t .9
+round 9
+poly 545,0 640,0 640,400 602,372 562,340 540,280 548,180 562,120 532,60
+layer left t .92
+poly 0,178 10,180 30,270 47,345 30,382 0,400

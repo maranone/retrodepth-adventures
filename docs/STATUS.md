@@ -299,3 +299,14 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - `g_rdsWmeWide`: places outside the screen answer when the whole scene is in sight. The wall ignores the way through doors (`layout`).
 - Scene number: 1000 + hash of its file name; `RDS_NEEDS=1` with `rds_roomdump` lists all scenes and what is drawn. `rds_view` compares in true colours (`nativeTrue`). VR: `RDS_WINDOWS=1`, with `RDS_NOINTRO=1` to jump out of the intro, `RDS_TIMES=1`.
 - Needs `wintermute.zip` and the two Liberation Sans fonts in `engine-data`, libjpeg-turbo and libtheora. Built without `wme3d`: games with 3D characters stop at the start.
+
+## Broken Sword 1 (27 December 2026)
+
+- `src/bridge/capture_sword1.cpp`. The engine calls `g_rdsSwordHook` at the end of `Screen::draw` (its lists of what is drawn still exist then), at the start and end of films and of its own panel, and in fades (nothing is drawn there: only the palette is sent again).
+- Rooms: layer 0 is the empty room. Each layer's grid of blocks becomes planes, one per piece, at the lowest row of a column of blocks. The nearest parallax layer is the nearest plane, held in its middle position. The floor is what is connected with the walk nodes inside the walk bars; the horizon comes from the floor object's own scale (`o_scale_a/b`), not from the walk file. Rooms from 80 on (maps, close-ups) have no floor.
+- Rooms by hand (`rooms/sword1`): only 10, small corrections.
+- Pockets and subjects are the engine's own menus: `strip` 40 opens at the upper edge (ids 100+), subjects at `kTalkY` (ids 200+). Clicks go through `hostMouse`.
+- Some editions have MPEG-2 films (`.mp2` in an AVI): libmpeg2, and a screen of 65536 colours only for them (`films()` in host.cpp). `mpeg2_accel(0)`: the library's SSE2 code crashes in 64 bit Windows programs.
+- The engine only knew complete folders; `detection_tables.h` got entries for two files, for flat folders and `clusters/`. The international disc holds five languages of subtitles: it follows the language of the system.
+- Tests: `RDS_GIVE=n` (things in the pockets), `RDS_GO="x,y;x,y"` (walking), `RDS_TALK=1`, `RDS_DIE=n` (the panel after a death), `RDS_MS=1` (time of the capture). `rds_view`: 0 wrong dots in most rooms; the rest are the edges of subtitles.
+- Not played through. Not tried on a real headset yet.

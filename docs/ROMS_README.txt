@@ -22,6 +22,8 @@ Put each game's folder in here, unpacked (not as a zip), for example:
   roms\Blade Runner\STARTUP.MIX, COREANIM.DAT, HDFRAMES.DAT (or CDFRAMES1.DAT ... CDFRAMES4.DAT), all other .MIX and .TLK files (the original of 1997)
   roms\Grim Fandango\DATA000.LAB ... DATA004.LAB, VOX0000.LAB ... VOX0004.LAB, MOVIE00.LAB ..., YEAR0MUS.LAB ... YEAR4MUS.LAB, GRIM.TAB, CREDITS.LAB, IMUSE.PSL from both CDs, and
                       gfupd101.exe, the official update, not unpacked: https://downloads.scummvm.org/frs/extras/patches/gfupd101.exe
+  roms\Broken Sword\SCRIPTS.CLU, SWORDRES.RIF, and everything else from both CDs: the CLUSTERS, MUSIC, SMACKSHI (or VIDEO) and SPEECH folders
+                      (SPEECH1.CLU from the first CD, SPEECH2.CLU from the second; the Director's Cut does not work, but GOG delivers the original with it)
 
   roms\Any Adventure Game Studio game\<name>.exe (or .ags, or ac2game.dat), and all its .vox and .tra files
   roms\Any Wintermute Engine game\data.dcp, and all its other .dcp files

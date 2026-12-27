@@ -1,0 +1,10 @@
+# From behind the door of the hotel room
+horizon 150
+front 400
+base 0,205 310,203 330,240 400,256 510,288 640,320
+layer door t .85
+round 1
+poly 0,0 128,0 128,400 0,400
+layer frame t .87
+round 3
+poly 510,0 640,0 640,400 510,400

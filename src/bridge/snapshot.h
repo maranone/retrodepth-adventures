@@ -58,6 +58,7 @@ struct UiPiece {
     bool on(int px, int py) const { if (px < x || py < y || px >= x + w || py >= y + h) return false; const std::size_t i = (std::size_t)(py - y) * w + px - x; return alpha[i] || (veil && (*veil)[i] >> 24 > 90); }
     bool same(const UiPiece &o) const { return id == o.id && x == o.x && y == o.y && w == o.w && h == o.h && veil == o.veil && rich == o.rich && pixels == o.pixels && alpha == o.alpha; }
 };
+constexpr int kTalkY = 398;     // Broken Sword: the row where the things carried are shown during a talk (the game has them at the upper edge)
 enum Act { ActNone, ActWalk, ActLook, ActPick, ActTalk, ActUse, ActItem, ActMax, ActBox, ActSmell, ActTaste, ActDeeds, ActMagic, ActAsk, ActOpen, ActMove, ActTape, ActPanel };      // deeds, magic: a menu of running and resting, of spells; tape and panel (Gabriel Knight): the recorder, the settings
 inline bool opens(int act) { return act == ActBox || act == ActDeeds || act == ActMagic || act == ActTape || act == ActPanel; }
 
@@ -75,8 +76,8 @@ struct Solid {
     std::vector<std::uint32_t> tint;                            // Grim Fandango: the light on every corner, 0xAABBGGRR; `skin` then has holes, colour 0x0821
 };
 
-// Games made with an engine for many: their rooms get their depth by themselves.
-inline bool byItself(const std::string &game) { return game.rfind("ags-", 0) == 0 || game.rfind("wme-", 0) == 0; }
+// Games made with an engine for many, and Broken Sword, whose engine knows the slope of its floors: their rooms get their depth by themselves.
+inline bool byItself(const std::string &game) { return game.rfind("ags-", 0) == 0 || game.rfind("wme-", 0) == 0 || game == "sword1"; }
 
 struct RoomSnapshot {
     std::shared_ptr<const Deep> deep; std::vector<Solid> solids;      // Blade Runner only

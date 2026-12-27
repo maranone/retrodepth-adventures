@@ -57,7 +57,7 @@ int main(int argc, char **argv) {
         while (host.running() && SDL_GetTicks() - t0 < 40000) {
             auto n = host.room();
             if (n && !jumped && n->frame >= (slot >= 0 ? 3u : 1u)) { host.jumpToRoom(room); jumped = true; }
-            else if (n && n->in(room)) { if (!from) from = n->frame; if (n->frame >= from + (n->where ? 150 : n->game.rfind("gob", 0) == 0 ? 90 : 12) && (n->fade[0] > .99f || n->frame > from + 90)) { adopt(n); break; } }
+            else if (n && n->in(room)) { if (!from) from = n->frame; if (n->frame >= from + (n->where ? 150 : n->game.rfind("gob", 0) == 0 ? 90 : n->game == "sword1" ? 40 : 12) && (n->fade[0] > .99f || n->frame > from + 90)) { adopt(n); break; } }
             SDL_Delay(1);
         }
         if (!cur) { std::printf("VIEW %d FAIL no room\n", room); std::fflush(stdout); std::_Exit(1); }

@@ -1562,6 +1562,260 @@ index 51fcc649..9595ccf3 100644
  protected:
  	SkyAction _action;
  	Common::KeyState _keyPressed;
+diff --git a/engines/sword1/animation.cpp b/engines/sword1/animation.cpp
+index 6dd77a27..eb52a74d 100644
+--- a/engines/sword1/animation.cpp
++++ b/engines/sword1/animation.cpp
+@@ -310,7 +310,11 @@ void MoviePlayer::performPostProcessing(byte *screen) {
+ 	}
+ }
+ 
++extern void (*g_rdsSwordHook)(Screen *, int); // rdscumm
++
+ bool MoviePlayer::playVideo() {
++	if (g_rdsSwordHook)
++		g_rdsSwordHook(nullptr, 1);
+ 	bool skipped = false;
+ 	uint16 x = (g_system->getWidth() - _decoder->getWidth()) / 2;
+ 	uint16 y = (g_system->getHeight() - _decoder->getHeight()) / 2;
+@@ -421,6 +425,8 @@ bool MoviePlayer::playVideo() {
+ 			performPostProcessing((byte *)screen->getPixels());
+ 			_vm->_system->unlockScreen();
+ 			_vm->_system->updateScreen();
++			if (g_rdsSwordHook)
++				g_rdsSwordHook(nullptr, 1);
+ 		}
+ 
+ 		Common::Event event;
+@@ -437,6 +443,9 @@ bool MoviePlayer::playVideo() {
+ 		_modeChange = false;
+ 	}
+ 
++	if (g_rdsSwordHook)
++		g_rdsSwordHook(nullptr, 2);
++
+ 	return !_vm->shouldQuit() && !skipped;
+ }
+ 
+diff --git a/engines/sword1/control.cpp b/engines/sword1/control.cpp
+index 1c40eb63..3f0529bd 100644
+--- a/engines/sword1/control.cpp
++++ b/engines/sword1/control.cpp
+@@ -216,7 +216,11 @@ bool Control::isPanelShown() {
+ 	return _panelShown;
+ }
+ 
++extern void (*g_rdsSwordHook)(Screen *, int); // rdscumm
++
+ void Control::getPlayerOptions() {
++	if (g_rdsSwordHook)
++		g_rdsSwordHook(nullptr, 3);
+ 	debug(1, "Control::getPlayerOptions(): Entering Control Panel");
+ 	_panelShown = true;
+ 
+@@ -311,6 +315,9 @@ void Control::getPlayerOptions() {
+ 	_screen->clearScreen();
+ 	free(_screenBuf);
+ 
++	if (g_rdsSwordHook)
++		g_rdsSwordHook(nullptr, 2);
++
+ 	debug(1, "Control::getPlayerOptions(): Finished getPlayerOptions()");
+ 	_panelShown = false;
+ 
+diff --git a/engines/sword1/detection_tables.h b/engines/sword1/detection_tables.h
+index 362cf324..0104ce68 100644
+--- a/engines/sword1/detection_tables.h
++++ b/engines/sword1/detection_tables.h
+@@ -714,6 +714,24 @@ static const ADGameDescription gameDescriptions[] = {
+ 		GUIO0()
+ 	},
+ 
++	// rdscumm: the same versions with whatever films lie beside them, or none
++	{ "sword1", "", AD_ENTRY2s("scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "swordres.rif", "5463362dc77b6efc36e46ac84998bd2f", AD_NO_SIZE), Common::UNK_LANG, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("clusters/scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "clusters/swordres.rif", "5463362dc77b6efc36e46ac84998bd2f", AD_NO_SIZE), Common::UNK_LANG, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "swordres.rif", "08d4942cf7c904182a31a1d5333244f3", AD_NO_SIZE), Common::UNK_LANG, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("clusters/scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "clusters/swordres.rif", "08d4942cf7c904182a31a1d5333244f3", AD_NO_SIZE), Common::UNK_LANG, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "swordres.rif", "d21d6321ee2dbb2d7d7ca2d2a940c34a", AD_NO_SIZE), Common::EN_GRB, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("clusters/scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "clusters/swordres.rif", "d21d6321ee2dbb2d7d7ca2d2a940c34a", AD_NO_SIZE), Common::EN_GRB, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "swordres.rif", "c7df52094d590b568a4ed35b70390d9e", AD_NO_SIZE), Common::FR_FRA, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("clusters/scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "clusters/swordres.rif", "c7df52094d590b568a4ed35b70390d9e", AD_NO_SIZE), Common::FR_FRA, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "swordres.rif", "665b7ed64c13013ec4a8bcd101a1e862", AD_NO_SIZE), Common::FR_FRA, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("clusters/scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "clusters/swordres.rif", "665b7ed64c13013ec4a8bcd101a1e862", AD_NO_SIZE), Common::FR_FRA, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "swordres.rif", "b0ae5a47aba74dc0acb3442d4c84b225", AD_NO_SIZE), Common::DE_DEU, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("clusters/scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "clusters/swordres.rif", "b0ae5a47aba74dc0acb3442d4c84b225", AD_NO_SIZE), Common::DE_DEU, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "swordres.rif", "239bdd76c405bad0f804a8ae5df4adb0", AD_NO_SIZE), Common::IT_ITA, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("clusters/scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "clusters/swordres.rif", "239bdd76c405bad0f804a8ae5df4adb0", AD_NO_SIZE), Common::IT_ITA, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "swordres.rif", "34c111f224e75050a523dc758c71d54e", AD_NO_SIZE), Common::PT_BRA, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++	{ "sword1", "", AD_ENTRY2s("clusters/scripts.clu", "72b10193714e8c6e4daca51791c0db0c", AD_NO_SIZE, "clusters/swordres.rif", "34c111f224e75050a523dc758c71d54e", AD_NO_SIZE), Common::PT_BRA, Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO2(GAMEOPTION_WINDOWS_AUDIO_MODE, GAMEOPTION_MULTILANGUAGE) },
++
+ 	AD_TABLE_END_MARKER
+ };
+ 
+diff --git a/engines/sword1/logic.h b/engines/sword1/logic.h
+index 20b298b6..12389a26 100644
+--- a/engines/sword1/logic.h
++++ b/engines/sword1/logic.h
+@@ -54,6 +54,7 @@ typedef int (Logic::*BSMcodeTable)(Object *, int32, int32, int32, int32, int32,
+ 
+ class Logic {
+ 	friend class Control;
++	friend struct RdsSwordCapture; // rdscumm
+ public:
+ 	Logic(SwordEngine *vm, ObjectMan *pObjMan, ResMan *resMan, Screen *pScreen, Mouse *pMouse, Sound *pSound, Menu *pMenu, OSystem *system, Audio::Mixer *mixer);
+ 	~Logic();
+diff --git a/engines/sword1/menu.h b/engines/sword1/menu.h
+index be0a8390..71e42971 100644
+--- a/engines/sword1/menu.h
++++ b/engines/sword1/menu.h
+@@ -63,6 +63,7 @@ private:
+ };
+ 
+ class Menu {
++	friend struct RdsSwordCapture; // rdscumm
+ public:
+ 	Menu(Screen *pScreen, Mouse *pMouse);
+ 	~Menu();
+diff --git a/engines/sword1/mouse.cpp b/engines/sword1/mouse.cpp
+index 994c7a2c..dc017e72 100644
+--- a/engines/sword1/mouse.cpp
++++ b/engines/sword1/mouse.cpp
+@@ -88,7 +88,11 @@ void Mouse::useScreenMutex(Common::Mutex *mutex) {
+ 	_screenAccessMutex = mutex;
+ }
+ 
++extern void (*g_rdsSwordHook)(Screen *, int); // rdscumm
++
+ void Mouse::addToList(int id, Object *compact) {
++	if (g_rdsSwordHook && (id == 8388610 || id == 8388611)) // the zones at the edges of the view that scroll it: the player sees the whole room
++		return;
+ 	_objList[_numObjs].id = id;
+ 	_objList[_numObjs].compact = compact;
+ 	_numObjs++;
+@@ -135,8 +139,8 @@ void Mouse::engine(uint16 x, uint16 y, uint16 eventFlags) {
+ 		_inTopMenu = false;
+ 	}
+ 
+-	Logic::_scriptVars[MOUSE_X] = Logic::_scriptVars[SCROLL_OFFSET_X] + x + 128;
+-	Logic::_scriptVars[MOUSE_Y] = Logic::_scriptVars[SCROLL_OFFSET_Y] + y + 128 - 40;
++	Logic::_scriptVars[MOUSE_X] = Logic::_scriptVars[SCROLL_OFFSET_X] + (int16)x + 128; // rdscumm: signed, the pointer may be left of the view
++	Logic::_scriptVars[MOUSE_Y] = Logic::_scriptVars[SCROLL_OFFSET_Y] + (int16)y + 128 - 40;
+ 
+ 	//-
+ 	int32 touchedId = 0;
+diff --git a/engines/sword1/mouse.h b/engines/sword1/mouse.h
+index b3ef90d3..291b0f06 100644
+--- a/engines/sword1/mouse.h
++++ b/engines/sword1/mouse.h
+@@ -68,6 +68,7 @@ class ResMan;
+ class ObjectMan;
+ 
+ class Mouse {
++	friend struct RdsSwordCapture; // rdscumm
+ public:
+ 	Mouse(OSystem *system, ResMan *pResMan, ObjectMan *pObjMan);
+ 	~Mouse();
+diff --git a/engines/sword1/screen.cpp b/engines/sword1/screen.cpp
+index 67158526..38a06aa3 100644
+--- a/engines/sword1/screen.cpp
++++ b/engines/sword1/screen.cpp
+@@ -44,6 +44,8 @@ namespace Sword1 {
+ #define FADE_UP              1
+ #define FADE_DOWN           -1
+ 
++void (*g_rdsSwordHook)(Screen *, int) = nullptr; // rdscumm: see src/bridge/capture_sword1.cpp
++
+ Screen::Screen(OSystem *system, SwordEngine *vm, ResMan *pResMan, ObjectMan *pObjMan) {
+ 	_system = system;
+ 	_vm = vm;
+@@ -629,6 +631,9 @@ void Screen::draw() {
+ 	for (cnt = 0; cnt < _foreLength; cnt++)
+ 		processImage(_foreList[cnt]);
+ 
++	if (g_rdsSwordHook) // rdscumm: the picture is complete, the lists are still there
++		g_rdsSwordHook(this, 0);
++
+ 	_backLength = _sortLength = _foreLength = 0;
+ }
+ 
+diff --git a/engines/sword1/screen.h b/engines/sword1/screen.h
+index 7834da25..12952fc4 100644
+--- a/engines/sword1/screen.h
++++ b/engines/sword1/screen.h
+@@ -73,6 +73,7 @@ class Text; // Text objects use sprites that are created internally at run-time
+ 			// the buffer belongs to Text, so we need a reference here.
+ 
+ class Screen {
++	friend struct RdsSwordCapture; // rdscumm
+ 	friend class Text;
+ public:
+ 	Screen(OSystem *system, SwordEngine *vm, ResMan *pResMan, ObjectMan *pObjMan);
+diff --git a/engines/sword1/sword1.cpp b/engines/sword1/sword1.cpp
+index 5e550016..e0f905a1 100644
+--- a/engines/sword1/sword1.cpp
++++ b/engines/sword1/sword1.cpp
+@@ -664,6 +664,9 @@ void SwordEngine::checkCdFiles() { // check if we're running from cd, hdd or wha
+ 	_systemVars.isSpanishDemo = (_systemVars.isDemo && Common::parseLanguage(ConfMan.get("language")) == Common::ES_ESP) != 0;
+ }
+ 
++extern void (*g_rdsSwordHook)(Screen *, int); // rdscumm
++int g_rdsSwordStart = 0; // rdscumm: where the next restart begins
++
+ Common::Error SwordEngine::go() {
+ 	_control->checkForOldSaveGames();
+ 	setTotalPlayTime(0);
+@@ -684,7 +687,7 @@ Common::Error SwordEngine::go() {
+ 			_control->doRestore();
+ 			startedFromGMM = true;
+ 			_systemVars.controlPanelMode = CP_NORMAL;
+-		} else if (_control->savegamesExist()) {
++		} else if (_control->savegamesExist() && !g_rdsSwordHook) { // rdscumm: our launcher has asked already
+ 			_systemVars.snrStatus = SNR_MAINPANEL;
+ 			_systemVars.controlPanelMode = CP_NEWGAME;
+ 			_control->getPlayerOptions();
+@@ -705,7 +708,8 @@ Common::Error SwordEngine::go() {
+ 
+ 		} else if (_systemVars.saveGameFlag == SGF_RESTART) {
+ 			debug(1, "SwordEngine::go(): Restarting game");
+-			startPos = 0;
++			startPos = g_rdsSwordStart;
++			g_rdsSwordStart = 0;
+ 			_logic->startPositions(startPos);
+ 		} else if (!startedFromGMM) { // START GAME
+ 			_logic->startPositions(startPos);
+@@ -1098,6 +1102,8 @@ void SwordEngine::waitForFade() {
+ 			_vblCount = 0;
+ 
+ 		pollInput(0);
++		if (g_rdsSwordHook)
++			g_rdsSwordHook(nullptr, 4);
+ 
+ 		// In the remote event that this wait cycle gets
+ 		// stuck during debugging, trigger a timeout
+diff --git a/engines/sword1/sword1.h b/engines/sword1/sword1.h
+index 5cc7d430..5a26004e 100644
+--- a/engines/sword1/sword1.h
++++ b/engines/sword1/sword1.h
+@@ -105,6 +105,7 @@ class SwordEngine : public Engine {
+ 	friend class SwordConsole;
+ 	friend class Screen;
+ 	friend class Control;
++	friend struct RdsSwordCapture; // rdscumm
+ 
+ public:
+ 	SwordEngine(OSystem *syst, const ADGameDescription *gameDesc);
+diff --git a/engines/sword1/text.h b/engines/sword1/text.h
+index 39defa31..19677138 100644
+--- a/engines/sword1/text.h
++++ b/engines/sword1/text.h
+@@ -46,6 +46,7 @@ struct LineInfo {
+ };
+ 
+ class Text {
++	friend struct RdsSwordCapture; // rdscumm
+ public:
+ 	Text(SwordEngine *vm, Logic *pLogic, ObjectMan *pObjMan, ResMan *pResMan, Screen *pScreen, bool czechVersion);
+ 	~Text();
 diff --git a/engines/wintermute/ad/ad_game.cpp b/engines/wintermute/ad/ad_game.cpp
 index 1486a10e..86cce230 100644
 --- a/engines/wintermute/ad/ad_game.cpp

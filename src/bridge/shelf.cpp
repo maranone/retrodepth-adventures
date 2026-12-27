@@ -37,7 +37,7 @@ const Known kKnown[] = {{"tentacle", "Day of the Tentacle"}, {"monkey", "Monkey 
     {"monkey2", "Monkey Island 2"}, {"atlantis", "Fate of Atlantis"}, {"samnmax", "Sam & Max"}, {"ft", "Full Throttle", ".la0", ".la1"}, {"dig", "The Dig", ".la0", ".la1"},
     {"comi", "Curse of Monkey Island", ".la0", ".la2"}};
 // Older games with depth: their files are called the same in all of them.
-const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}, {"bladerunner", ""}, {"grim", ""}, {"ags", ""}, {"wme", ""}};      // the games of version.txt this version knows
+const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}, {"sword1", ""}, {"bladerunner", ""}, {"grim", ""}, {"ags", ""}, {"wme", ""}};      // the games of version.txt this version knows
 // Sierra's games all have files of the same names: the version is told by the size of the index, some languages by that of the messages.
 struct Sierra { int map; const char *title, *language; int msg = 0; };
 // Coktel Vision's: told by the size of their only common file. Those with several languages: see speaks().
@@ -68,7 +68,12 @@ std::string speaks(const std::string &dir) {
 #endif
     return "en";
 }
-bool manyLanguages(const std::string &dir) { std::error_code e; if (fs::exists(fs::u8path(dir) / "sky.dsk", e)) return true;      // the engine takes English if it is not there
+// Broken Sword has all its texts on every disc; which one it is tells its index: the international version (1), the American or Spanish one (2), others (3); 0: not this game.
+static int swordDisc(const std::string &dir) {
+    std::error_code e; fs::path p = fs::u8path(dir) / "swordres.rif"; if (!fs::exists(p, e)) p = fs::u8path(dir) / "SWORDRES.RIF"; if (!fs::exists(p, e)) p = fs::u8path(dir) / "clusters" / "swordres.rif"; if (!fs::exists(p, e)) p = fs::u8path(dir) / "CLUSTERS" / "SWORDRES.RIF"; std::ifstream in(p, std::ios::binary); if (!in) return 0;
+    char b[5000]; in.read(b, sizeof b); std::uint32_t h = 2166136261u; for (int i = 0; i < (int)in.gcount(); ++i) h = (h ^ (std::uint8_t)b[i]) * 16777619u; return h == 0x83b5c420u ? 1 : h == 0xd1c408c2u ? 2 : 3;
+}
+bool manyLanguages(const std::string &dir) { std::error_code e; if (const int d = swordDisc(dir); d == 1 || d == 2) return true; if (fs::exists(fs::u8path(dir) / "sky.dsk", e)) return true;      // the engine takes English if it is not there
     const auto n = fs::file_size(fs::u8path(dir) / "intro.stk", e); if (e) return false; for (auto &k : kGob) if (k.size == (int)n) return std::strstr(k.language, "languages"); return false; }
 namespace {
 std::string lower(std::string s) { for (auto &c : s) if (c >= 'A' && c <= 'Z') c += 32; return s; }
@@ -190,6 +195,11 @@ void Shelf::scan() {
         if (!found && files.count("sky.dsk") && files.count("sky.dnr")) {
             const auto n = (fs::file_size(files["sky.dnr"], e) - 4) / 8; ShelfGame g; g.title = "Beneath a Steel Sky"; place(g, dir, "sky"); const std::string l = speaks(g.dir); g.note = l == "es" ? "Spanish" : l == "fr" ? "French" : l == "de" ? "German" : l == "it" ? "Italian" : "English";
             g.note += n > 5000 ? ", with voices" : n < 300 || n == 1711 ? ", demo" : ", floppy version"; if (files.count("mt32_control.rom") && files.count("mt32_pcm.rom")) g.note += ", MT-32 music"; games.push_back(std::move(g)); found = true;
+        }
+        // Broken Sword: The Shadow of the Templars, the original. Its files lie together, or in a folder called clusters with the films and the music beside it.
+        if (!found && files.count("swordres.rif") && files.count("scripts.clu") && files.count("compacts.clu")) {
+            const fs::path home = lower(folder) == "clusters" ? dir.parent_path() : dir; ShelfGame g; g.title = "Broken Sword"; place(g, home, "sword1"); const int d = swordDisc(utf8(home)); if (d == 1 || d == 2) { const std::string l = speaks(g.dir); g.note = l == "es" ? "Spanish" : l == "fr" ? "French" : l == "de" ? "German" : l == "it" ? "Italian" : "English"; }
+            games.push_back(std::move(g)); found = true;
         }
         // Blade Runner: the original of 1997. The remaster has it among its files; by itself it is another program.
         if (!found && files.count("startup.mix") && files.count("coreanim.dat")) {

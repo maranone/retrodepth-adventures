@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds ScummVM (the engines of our games only) as static libraries. Run with MSYS2 MINGW64 bash: see build.bat.
 # build/deps/mingw64 holds the static FLAC and libmad libraries (MSYS2 packages, unpacked there): music and voices in
-# FLAC (.fla, .sof) and MP3 (.mp3, .so3); and libjpeg-turbo and libtheora: pictures and films of Wintermute's games. Networking and the text console are left out: they need two dozen DLLs.
+# FLAC (.fla, .sof) and MP3 (.mp3, .so3); libmpeg2: films of some copies of Broken Sword; and libjpeg-turbo and libtheora: pictures and films of Wintermute's games. Networking and the text console are left out: they need two dozen DLLs.
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"; out="$root/build/scummvm-all"; deps="../deps/mingw64"
 mkdir -p "$out"; cd "$out"
@@ -15,7 +15,7 @@ fi
 if [ ! -f config.mk ]; then
   CXXFLAGS="-DFLAC__NO_DLL -I/mingw64/include/SDL2" ../../third_party/scummvm/configure --backend=null --disable-all-engines --enable-engine=scumm,scumm-7-8,sci,sci32,sky,agos,sword1,mohawk,myst,gob,kyra,bladerunner,grim,ags,wintermute,foxtail,herocraft \
     --enable-release --disable-debug --disable-eventrecorder --disable-sdlnet --disable-libcurl --disable-readline --disable-cloud \
-    --disable-tts --disable-taskbar --with-flac-prefix="$deps" --with-mad-prefix="$deps" --enable-jpeg --with-jpeg-prefix="$deps" --enable-theoradec --with-theoradec-prefix="$deps" > cfg.log 2>&1 || { tail -20 cfg.log config.log; exit 1; }
+    --disable-tts --disable-taskbar --with-flac-prefix="$deps" --with-mad-prefix="$deps" --enable-jpeg --with-jpeg-prefix="$deps" --enable-theoradec --with-theoradec-prefix="$deps" --enable-mpeg2 --with-mpeg2-prefix="$deps" > cfg.log 2>&1 || { tail -20 cfg.log config.log; exit 1; }
   sed -i 's/^# USE_FREETYPE2 = 1/USE_FREETYPE2 = 1/; s#^INCLUDES += #INCLUDES += -I../deps/ft/include/freetype2 #' config.mk; sed -i 's/^#undef USE_FREETYPE2/#define USE_FREETYPE2/' config.h
 fi
 # base/libbase.a holds version.o, which depends on every other library. (The null-backend scummvm.exe itself

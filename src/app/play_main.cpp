@@ -112,7 +112,7 @@ struct App {
         if (cur->game == "ft") { if (n < 5 && cur->inputOn && cur->page != RoomSnapshot::Answers) host.key(Key::Letter, "pketi"[n]); return; }      // fist, boot, eyes, mouth, inventory: the game's own keys
         if (cur->game == "comi") { if ((n < 4 || n == 7) && cur->inputOn && cur->page != RoomSnapshot::Answers) host.key(Key::Letter, n == 7 ? 'i' : "euti"[n]); return; }      // eyes, hand, mouth, chest
         if (cur->page == RoomSnapshot::Box) { if (n == 7) { if (cur->shutEdge) { press(cur->shut.x, cur->shut.y); box = 2; called = 0; } else if (cur->where) press(cur->shut.x, cur->shut.y); else press(220, 36); } }
-        else if (cur->page == RoomSnapshot::NoPage) { int id = n == 5 ? ActItem : n == 6 ? ActMax : n == 7 ? ActBox : n + ActWalk; if (cur->where && (n == 2 || n == 6)) { const bool qfg = cur->game == "qfg1vga"; id = n == 2 ? qfg ? ActDeeds : ActSmell : qfg ? ActMagic : ActTaste; } for (auto &b : cur->bar) if (b.id == id) { if (id == ActBox && !cur->where && !cur->deep) press(20, 188); else host.act(id); if (id == ActBox) called = std::max<Uint32>(SDL_GetTicks(), 1); } }
+        else if (cur->page == RoomSnapshot::NoPage) { int id = n == 5 ? ActItem : n == 6 ? ActMax : n == 7 ? ActBox : n + ActWalk; if (cur->where && (n == 2 || n == 6)) { const bool qfg = cur->game == "qfg1vga"; id = n == 2 ? qfg ? ActDeeds : ActSmell : qfg ? ActMagic : ActTaste; } for (auto &b : cur->bar) if (b.id == id) { if (id == ActBox && !cur->where && !cur->deep && !cur->strip) press(20, 188); else host.act(id); if (id == ActBox) called = std::max<Uint32>(SDL_GetTicks(), 1); } }
     }
     // Loom: one click takes a look, two use the thing. The right button does the two.
     bool loom() const { return cur && cur->game == "loom"; }
@@ -229,7 +229,7 @@ static int selftest(App &a, const std::string &out) {
     }
     auto verbs = [&] { if (!a.in3d() || a.scr->w != 320 || a.split() > .95f) return 0; int n = 0; for (int y = (int)(a.split() * 200); y < 200; ++y) for (int x = 0; x < 320; ++x) n += (a.scr->rgba[y * 320 + x] & 0xFFFFFF) != 0; return n; };
     const Uint32 t0 = SDL_GetTicks(); int ready = 0;
-    while (a.host.running() && SDL_GetTicks() - t0 < 45000 && ready < 5) { wait(15); if (verbs() > 1500 || (a.in3d() && a.cur->twice && a.cur->inputOn && !a.cur->asking && a.cur->verbs.size() > 10) || (a.in3d() && a.cur->pointer && a.cur->inputOn && !a.cur->page && (a.cur->bar.size() > 4 || ((a.cur->game == "bladerunner" || a.cur->game == "grim" || a.cur->game == "ft" || a.cur->game == "dig" || a.cur->game == "sky" || a.cur->game == "comi") && !a.cur->skippable)))) ++ready; else {
+    while (a.host.running() && SDL_GetTicks() - t0 < 45000 && ready < 5) { wait(15); if (verbs() > 1500 || (a.in3d() && a.cur->twice && a.cur->inputOn && !a.cur->asking && a.cur->verbs.size() > 10) || (a.in3d() && a.cur->pointer && a.cur->inputOn && !a.cur->page && (a.cur->bar.size() > 4 || ((a.cur->game == "bladerunner" || a.cur->game == "grim" || a.cur->game == "ft" || a.cur->game == "dig" || a.cur->game == "sky" || a.cur->game == "sword1" || a.cur->game == "comi") && !a.cur->skippable)))) ++ready; else {
             ready = 0; const VerbButton *choice = nullptr;                 // a choice in the middle of the picture (difficulty): take the first
             if (a.in3d()) for (auto &b : a.cur->verbs) if (!choice && b.y + b.h < a.cur->viewTop + a.cur->h) choice = &b;
             VerbButton box; static int stuck = 0; ++stuck;                // or a box to tick (Monkey Island 2): the first object
@@ -252,11 +252,12 @@ static int selftest(App &a, const std::string &out) {
     for (int px : {250, 1000, 500, 800}) {
         int gx, gy; const int py = a.vy + (int)(a.vh * (a.cur->viewTop + a.cur->h * .9f) / VH);
         if (!a.mouse(px, py, gx, gy)) continue;
-        const Pt b = ego(); a.host.mouseMove(gx, gy); wait(3); a.host.mouseButton(false, true); wait(3); a.host.mouseButton(false, false); wait(60);
+        const Pt b = ego(); a.host.mouseMove(gx, gy); wait(3); a.host.mouseButton(false, true); wait(3); a.host.mouseButton(false, false); wait(60); if (!a.cur) break;      // a scene has begun
         const Pt e = ego(); std::printf("PLAY click room pixel %d,%d: hero %d,%d -> %d,%d\n", gx + a.cur->camLeft, gy, b.x, b.y, e.x, e.y); moved += e.x != b.x || e.y != b.y;
         if (!a.in3d()) break;
     }
-    if (a.loom()) {                                                        // Loom: a look by the left button, use by the right one, a note by its key and by the mouse
+    if (!a.cur) std::puts("PLAY a scene has begun: the rest is left out");
+    else if (a.loom()) {                                                        // Loom: a look by the left button, use by the right one, a note by its key and by the mouse
         a.dx = a.dy = a.yaw = 0; auto until = [&](auto ok) { const Uint32 t = SDL_GetTicks(); while (SDL_GetTicks() - t < 5000 && !ok()) { a.update(); a.stepping(); SDL_Delay(2); } return ok(); };
         auto calm = [&] { for (int i = 0; i < 30 && !(a.cur->inputOn && !a.cur->talker); ++i) { a.host.key(Key::Period); wait(12); } wait(20); };
         auto below = [&] { std::uint64_t h = 1469598103934665603ull; for (int y = (int)(a.split() * a.scr->h); y < a.scr->h; ++y) for (int x = 0; x < a.scr->w; ++x) h = (h ^ a.scr->rgba[y * a.scr->w + x]) * 1099511628211ull; return h; };
@@ -290,6 +291,13 @@ static int selftest(App &a, const std::string &out) {
         a.host.mouseButton(true, true); wait(3); a.host.mouseButton(true, false); const bool open = until([&] { return a.cur->page == RoomSnapshot::Box; }); wait(15); shot("_box.png");
         a.choose(7); const bool shut = until([&] { return a.cur->page == RoomSnapshot::NoPage; }); const bool ok = coin && eyes && open && shut && keys[0] && keys[1] && keys[2];
         std::printf("PLAY coin: opened %d, eyes %d; chest: opened %d, closed %d; keys on %d things: look %d, use %d, talk %d: %s\n", coin, eyes, open, shut, tried, keys[0], keys[1], keys[2], ok ? "ok" : "WRONG"); if (!ok) ++bad;
+    } else if (a.cur->game == "sword1") {                                  // Broken Sword: the strip by its key, a thing taken out of it and put back, closed by a click beside it
+        auto until = [&](auto ok) { const Uint32 t = SDL_GetTicks(); while (SDL_GetTicks() - t < 4000 && !ok()) { a.update(); SDL_Delay(2); } return ok(); };
+        auto click = [&](bool right) { a.host.mouseButton(right, true); wait(3); a.host.mouseButton(right, false); wait(3); };
+        a.dx = a.dy = a.yaw = 0; until([&] { return a.cur && a.cur->inputOn && !a.cur->talker; }); a.host.mouseMove(320, 240); wait(20); a.choose(7); const bool open = until([&] { return a.cur->page == RoomSnapshot::Box; }); wait(25); shot("_box.png");
+        bool taken = false, away = false; for (auto &p : std::vector<UiPiece>(a.cur->ui)) if (p.id >= 100 && p.id < 200) { a.host.mouseMove(p.x + p.w / 2, p.y + p.h / 2); wait(8); click(false); a.host.mouseMove(320, 240); taken = until([&] { return a.cur->page == RoomSnapshot::NoPage && !a.cur->label; }); wait(10); shot("_held.png"); click(true); away = until([&] { return a.cur->label; }); break; }
+        until([&] { return a.cur->inputOn; }); wait(20); a.choose(7); const bool again = until([&] { return a.cur->page == RoomSnapshot::Box; }); wait(10); a.choose(7); const bool shut = until([&] { return a.cur->page == RoomSnapshot::NoPage; });
+        std::printf("PLAY strip: opened %d, taken %d, put away %d, opened again %d, closed %d: %s\n", open, taken, away, again, shut, open && taken && away && again && shut ? "ok" : "WRONG"); if (!(open && taken && away && again && shut)) ++bad;
     } else if (a.cur->game == "dig" || a.cur->game == "sky") {                                     // The Dig: the box by its icon, closed by a click beside it
         auto until = [&](auto ok) { const Uint32 t = SDL_GetTicks(); while (SDL_GetTicks() - t < 4000 && !ok()) { a.update(); a.pressing(); SDL_Delay(2); } return ok(); };
         for (int i = 0; i < 20 && !(a.cur->inputOn && !a.cur->page); ++i) { a.host.key(Key::Period); wait(15); }

@@ -226,7 +226,7 @@ bool layout(RoomScene &o, const RoomSnapshot &s) {
     const double den = n * syy - sy * sy;
     if (n >= 3 && den > 1) {
         const double k = (n * syk - sy * sk) / den, c = (sk - k * sy) / n;
-        if (k > .2 && !f.hasHorizon) { const double hz = -c / k; if (hz > -s.h * .3 && hz < s.h * .75) { o.p.horizon = o.p.vanish = (float)hz; o.p.fromScale = true; } }
+        if (k > (s.game == "sword1" ? .04 : .2) && !f.hasHorizon) { const double hz = -c / k; if (hz > -s.h * .3 && hz < s.h * .75) { o.p.horizon = o.p.vanish = (float)hz; o.p.fromScale = true; } }
     }
 
     // Where the floor ends, per column; walls stand there.
@@ -245,7 +245,7 @@ bool layout(RoomScene &o, const RoomSnapshot &s) {
         int a = s.w, b = 0; for (auto &q : l.polys) for (Pt k : q.q) { a = std::min(a, k.x); b = std::max(b, k.x); }
         for (int x = 0; x <= s.w; ++x) top[x] = std::min(top[x], l.stand - 5 + .8f * std::max({0, a - x, x - b}));
     }
-    if (s.game.rfind("wme-", 0) == 0) {      // Wintermute: the way through a door is no part of the floor's edge, the wall would bend there
+    if (s.game.rfind("wme-", 0) == 0 || s.game == "sword1") {      // Wintermute, Broken Sword: the way through a door is no part of the floor's edge, the wall would bend there
         const int R = s.w / 16; std::vector<float> q(top.size()); for (int pass = 0; pass < 2; ++pass) { for (int x = 0; x <= s.w; ++x) { float v = pass ? 1e9f : -1e9f; for (int k = std::max(0, x - R); k <= std::min(s.w, x + R); ++k) v = pass ? std::min(v, top[k]) : std::max(v, top[k]); q[x] = v; } top = q; }
     }
     for (auto &v : top) v = std::clamp<float>(v - 2, limit, s.h);
