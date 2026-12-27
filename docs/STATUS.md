@@ -24,7 +24,7 @@
   (fan talkie edition). Hand-made scenes: `rooms/monkey` (10), `rooms/monkey2` (17). In 3D: 68 of 81 and 87 of 101 rooms;
   the rest are maps, cards and titles, shown flat.
 - **Surround** (VR only, on by default): the room is bent on a cylinder around the player (`Perspective::bend`), and a sphere
-  with the blurred colours of the picture fills the rest (`Renderer::drawAround`).
+  with the blurred colours of the picture fills the rest (`Renderer::drawAround`). How bright: `edgeLight` (slider in the quick menu, `QuickMenu::kSlider`; third word of `look.txt`), `Renderer::light`, also for the glow around flat pictures.
 - **Far sky and ground**: `sky` outlines in the room files (62 rooms) put sky and sea far away, filled in behind roofs
   and trees; the ground goes on under the player at the floor's height; indoors the glow stays on the walls.
 - **VR controls**: B / A move along the laser (up to the walls indoors), sticks move (left) and turn / tilt (right) at 100 % only, a tap of Y skips a scene that

@@ -592,8 +592,8 @@ struct Vr {
     bool fresh[2]{};
 
     // The quick menu: hold the right stick pressed, or turn the left palm to the face and pinch.
-    struct Quick { bool open = false, over = false, was = false; V3 c[4], at; int hot = -1; std::vector<std::string> said; Uint32 stick = 0; } quick;
-    enum { kSkip, kSave, kTable, kNormalSize, kLife, kReal, kLook, kThings, kRecentre, kAdjust, kShare, kDraw, kButtons };
+    struct Quick { bool open = false, over = false, was = false; V3 c[4], at; int hot = -1; std::vector<std::string> said; Uint32 stick = 0; float u = 0; bool slides = false; } quick;
+    enum { kSkip, kSave, kTable, kNormalSize, kLife, kReal, kLook, kThings, kRecentre, kAdjust, kShare, kDraw, kDim, kButtons }; static_assert(kDim == QuickMenu::kSlider);
     std::vector<std::string> labels() const {
         const bool talk = cur && !scene && (!cur->scene.text.empty() || (cur->snap->deep && cur->snap->talker));
         return {scene ? "Skip|this scene" : talk ? "Skip|this line" : "-Skip|scenes and speech", host.inMenu() ? "-Save, load|leave the game" : "Save, load|leave the game",
@@ -601,14 +601,15 @@ struct Vr {
             !xr.canSee() ? "-Your own room|this headset cannot show it" : around ? "*Your own room|is around the game" : "Your own room|around the game", smoothLook ? "Pictures: smooth" : "Pictures: original",
             cur && cur->scene.deep && !host.inMenu() ? (flatThings ? "Edges: framed|as through a window" : "Edges: open|the room ends where it ends") : flatThings ? "Things: flat|cut-outs without sides" : "Things: solid|with sides, like models", "Recentre|start again from here",
             adjusting ? "*Adjust depth|is on: press to finish" : host.inMenu() || (cur && cur->scene.deep) ? "-Adjust depth|not here" : "Adjust depth|move things nearer or further", shared.empty() ? "Share my changes|write them into a file" : shared,
-            host.inMenu() || (cur && cur->scene.deep) ? "-Draw cut-outs|not here" : !adjusting || !tool ? "Draw cut-outs|new ones, and repairs" : tool == 1 ? "*Draw: a new one|press: add to one" : tool == 2 ? "*Draw: add to one|press: rub out" : "*Draw: rub out|press: no more drawing"};
+            host.inMenu() || (cur && cur->scene.deep) ? "-Draw cut-outs|not here" : !adjusting || !tool ? "Draw cut-outs|new ones, and repairs" : tool == 1 ? "*Draw: a new one|press: add to one" : tool == 2 ? "*Draw: add to one|press: rub out" : "*Draw: rub out|press: no more drawing",
+            around || table ? std::string("-Blurred edges|") + (around ? "not in your own room" : "not on the tabletop") : "Blurred edges: " + (edgeLight ? std::to_string(edgeLight) + " %" : std::string("black")) + (!build.surround() && !(cur && cur->scene.deep) ? "|off: click the left stick" : "|how bright they are")};
     }
     void openQuick(V3 from) {                             // tracked space: near the hand that asked, facing the player
         if (quick.open) { quick.open = false; return; } const V3 h0 = tilt(head - shift, -pitch); V3 f = from - h0; if (dot(f, f) < .01f) f = {0, 0, -1}; f.y = std::clamp(f.y, -.35f * std::hypot(f.x, f.z), .1f); f = unit(f);
         const V3 mid = h0 + f * .52f, r_ = unit(cross(f, {0, 1, 0})), u = cross(r_, f); const float w = .2f, h = w * QuickMenu::kH / QuickMenu::kW;
         quick.c[0] = mid - r_ * w + u * h; quick.c[1] = mid + r_ * w + u * h; quick.c[2] = mid - r_ * w - u * h; quick.c[3] = mid + r_ * w - u * h; quick.open = true; quick.hot = -1; quick.said.clear(); hintSaid.clear(); shared.clear(); wheel = {}; xr.buzz(hand);
     }
-    void showQuick() { if (!quick.open) return; auto l = labels(); l.push_back(std::to_string(quick.hot)); if (l == quick.said) return; quick.said = l; l.pop_back(); ScreenFrame f; QuickMenu::draw(f, l, quick.hot); r.setPlate(f); }
+    void showQuick() { if (!quick.open) return; auto l = labels(); l.push_back(std::to_string(quick.hot)); if (l == quick.said) return; quick.said = l; l.pop_back(); ScreenFrame f; QuickMenu::draw(f, l, quick.hot, edgeLight); r.setPlate(f); }
     void doQuick(int i) {
         const auto l = labels(); if (i < 0 || i >= (int)l.size() || l[i][0] == '-') return; xr.buzz(hand);
         switch (i) {
@@ -683,7 +684,7 @@ struct Vr {
         quick.over = false; touch = false; aiming = false;
         if (quick.open) {
             const V3 from = i.tip - i.poke * kBack; float u, v, t; bool on = onQuad(quick.c, from, i.poke, u, v, t) && t < kBack + .03f; const float gap = t - kBack; touch = on; if (!on) on = onQuad(quick.c, i.o, i.d, u, v, t);
-            if (on) { quick.over = true; quick.at = touch ? from + i.poke * t : i.o + i.d * t; const int was = quick.hot; quick.hot = QuickMenu::hit(u * QuickMenu::kW, v * QuickMenu::kH, kButtons); if (quick.hot != was && quick.hot >= 0) xr.buzz(hand); } else quick.hot = -1;
+            if (on) { quick.over = true; quick.at = touch ? from + i.poke * t : i.o + i.d * t; quick.u = u; const int was = quick.hot; quick.hot = quick.slides ? (int)kDim : QuickMenu::hit(u * QuickMenu::kW, v * QuickMenu::kH, kButtons); if (quick.hot != was && quick.hot >= 0) xr.buzz(hand); } else quick.hot = -1;
             poked(i, touch, gap, true); if (on) { aimPos = tilted(i.o); aimDir = tilt(i.d, pitch); hit = {}; return; }
         }
         if (!wheel.open && !(room() && cur->snap->page == RoomSnapshot::Badge)) {
@@ -776,8 +777,9 @@ struct Vr {
         if ((table || in[hand].bare) && tracked && !touch && !wheel.pressed && !wasTrig[hand] && !grabbing && in[1 - hand].on && !quick.open) { hand = 1 - hand; look(in[hand]); if (!touch) { hand = 1 - hand; look(in[hand]); } }      // the other one touches something
         {   // the quick menu
             const bool ask = in[0].menu; if (ask && !quick.was) openQuick(in[0].joint[XR_HAND_JOINT_PALM_EXT]); quick.was = ask;
-            if (quick.open) { const bool t = in[hand].trig > .55f; if (t && !quickTrig) { if (quick.over) doQuick(quick.hot); else quick.open = false; } quickTrig = t; if (quick.open || t) { in[0].trig = in[1].trig = in[0].grip = in[1].grip = 0; hold = t; } }
-            else if (hold) { if (in[hand].trig < .35f) hold = quickTrig = false; else in[hand].trig = 0; } else quickTrig = false;
+            if (quick.open) { const bool t = in[hand].trig > .55f; if (t && !quickTrig) { if (quick.over && quick.hot == kDim) quick.slides = labels()[kDim][0] != '-' && quick.u * QuickMenu::kW > 605; else if (quick.over) doQuick(quick.hot); else quick.open = false; } quickTrig = t;
+                if (quick.slides && t && quick.over) setEdgeLight(QuickMenu::slide(quick.u * QuickMenu::kW), false); if (quick.slides && !t) { quick.slides = false; setEdgeLight(edgeLight, true); } if (quick.open || t) { in[0].trig = in[1].trig = in[0].grip = in[1].grip = 0; hold = t; } }
+            else if (quick.slides) { quick.slides = false; setEdgeLight(edgeLight, true); } else if (hold) { if (in[hand].trig < .35f) hold = quickTrig = false; else in[hand].trig = 0; } else quickTrig = false;
         }
         const int way = (int)xr.button(xr.fwd, 1) - (int)xr.button(xr.back, 1); const bool fixing = adjusting && !host.inMenu() && !quick.open && (room() || holds); if (!fixing) drawing = false;
         if (host.inMenu() && adjusting) adjust(false);
@@ -844,7 +846,7 @@ struct Vr {
     }
     void eyeView(const XrView &v, int w, int h) {
         glViewport(0, 0, w, h); if (around) glClearColor(0, 0, 0, 0); else if (host.inMenu()) glClearColor(.035f, .035f, .08f, 1); else if (table) glClearColor(.02f, .02f, .035f, 1); else glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        if (!scr) return;
+        if (!scr) return; r.light = edgeLight / 100.f;
         const float n = .05f, f = std::max(100.f, 60 * metres); const Mat4 P = frustum(std::tan(v.fov.angleLeft) * n, std::tan(v.fov.angleRight) * n, std::tan(v.fov.angleDown) * n, std::tan(v.fov.angleUp) * n, n, f);
         const V3 e = tilted(pos(v.pose)), X = tilt(rot(v.pose.orientation, {1, 0, 0}), pitch), Y = tilt(rot(v.pose.orientation, {0, 1, 0}), pitch), Z = tilt(rot(v.pose.orientation, {0, 0, 1}), pitch);
         const Mat4 vp = mul(P, {X.x, Y.x, Z.x, 0, X.y, Y.y, Z.y, 0, X.z, Y.z, Z.z, 0, -dot(X, e), -dot(Y, e), -dot(Z, e), 1});
@@ -1077,11 +1079,17 @@ static int selftest(Vr &a, const std::string &out, int room) {
         auto poke = [&](V3 at_, V3 n) { for (float k : {.05f, .03f, .015f, .009f, .004f, -.004f, -.010f}) { tipTo(at_ - n * k, n); run(3); } run(4); for (float k : {.004f, .016f, .06f}) { tipTo(at_ - n * k, n); run(4); } };
         auto choose = [&](int i, bool push) { const V3 n = unit(cross(a.quick.c[2] - a.quick.c[0], a.quick.c[1] - a.quick.c[0])) * -1.f, m = dot(n, button(i)) > 0 ? n : n * -1.f; if (push) poke(button(i), m); else { beam(button(i)); run(10); snap(bare ? "_quickhand" : "_quick"); pull(T); } run(10); };
         auto hero = [&] { for (auto &k : a.cur->snap->actors) if (k.id == a.cur->snap->ego) return Pt{k.x, k.y}; return Pt{-1, -1}; };
-        if (!until(calm, 40000)) { snap("_nostart"); std::puts("VR touch: the player never got control"); return 3; } if (room) { a.host.jumpToRoom(room); until([&] { return a.room() && a.cur->snap->in(room) && calm(); }, 15000); } run(40);
+        for (Uint32 t = SDL_GetTicks(), e = 0; !calm() && SDL_GetTicks() - t < 30000;) { run(5); if (a.scene && SDL_GetTicks() - e > 1500) { a.host.key(Key::Escape); e = SDL_GetTicks(); } }      // the intro
+        if (!until(calm, 10000)) { snap("_nostart"); std::puts("VR touch: the player never got control"); return 3; } if (room) { a.host.jumpToRoom(room); until([&] { return a.room() && a.cur->snap->in(room) && calm(); }, 15000); } run(40);
         const float before = a.metres;
         for (int pass = 0; pass < 2; ++pass) {
             if (pass) { if (!a.xr.hasHands) break; bare = true; _putenv_s("XRMOCK_BARE", "1"); left({-.3f, -.35f, -.2f}); beam({0, -.2f, -2}); run(20); std::puts("VR touch: the controllers are put down"); say("a bare hand points", a.in[1].bare && a.in[1].on && a.hit.on); }
             say(pass ? "quick menu by the palm and a pinch" : "quick menu by holding the stick", menu()); if (!a.quick.open) { snap("_noquick"); return 3; }
+            if (!pass && a.build.surround()) {              // the slider of the surroundings
+                auto to = [&](int percent) { const V3 m = button(Vr::kDim), x = a.quick.c[1] - a.quick.c[0]; return m + x * ((640 + 5.5f * percent - 640) / 1280.f); }; const int was = edgeLight;
+                beam(to(100)); run(8); env(T, 1); run(6); const int full = edgeLight; snap("_dim100"); beam(to(20)); run(8); const int low = edgeLight; snap("_dim20"); beam(to(0) - (a.quick.c[1] - a.quick.c[0]) * .1f); run(8); const int none = edgeLight; snap("_dim0"); env(T, 0); run(10); beam(to(60)); run(8);
+                    std::printf("VR touch: brightness around the picture %d, %d, %d, and %d after letting go\n", full, low, none, edgeLight.load()); say("the slider follows the laser", full == 100 && low == 20 && none == 0 && edgeLight == 0 && a.quick.open); loadLook(a.sizeFile.substr(0, a.sizeFile.size() - 12)); say("its place is remembered", edgeLight == 0); setEdgeLight(100, false); beam(to(-60)); run(8); pull(T); say("a pull on the words beside it does nothing", edgeLight == 100 && a.quick.open); setEdgeLight(was, true);
+            }
             if (!pass) { choose(Vr::kTable, false); say("tabletop", a.table); until([&] { return a.cur && a.cur->scene.p.bend == 0; }, 3000); } else { const bool was = smoothLook; choose(Vr::kLook, true); say("a button pushed with the finger", smoothLook != was); choose(Vr::kLook, true); }
             tipTo({.3f, -.4f, -.1f}, {0, 0, -1}); if (a.quick.open) { beam({3, 3, -3}); run(5); pull(T); } say("a pull beside the quick menu closes it", !a.quick.open); run(30);
             snap(pass ? "_tablehand" : "_table");
@@ -1110,6 +1118,7 @@ static int selftest(Vr &a, const std::string &out, int room) {
             if (menu()) choose(Vr::kReal, false); say("the real room off again", !a.around); if (a.quick.open) { beam({3, 3, -3}); run(5); pull(T); }
         }
         if (menu()) choose(Vr::kNormalSize, false); if (a.quick.open) { beam({3, 3, -3}); run(5); pull(T); } run(60); say("normal size again", !a.table && std::fabs(a.metres - Vr::kNormal) < .01f && (before > 0)); snap("_back");
+        if (a.xr.hasHands) { bare = true; _putenv_s("XRMOCK_BARE", "1"); left({-.3f, -.35f, -.2f}); beam({0, -.2f, -2}); run(20); const int was = edgeLight; setEdgeLight(100, false); if (menu()) choose(Vr::kDim, true); std::printf("VR touch: the finger puts the slider at %d\n", edgeLight.load()); say("the slider pushed with the finger", edgeLight < 100 && a.quick.open && !a.quick.slides); setEdgeLight(was, true); }
         std::printf("VR touch: %d wrong\n", bad); return bad ? 3 : 0;
     }
     if (std::getenv("RDS_BLADE")) {                        // Blade Runner

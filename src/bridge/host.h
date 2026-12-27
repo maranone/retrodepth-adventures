@@ -12,7 +12,8 @@ namespace rds {
 inline std::string saveDir(std::string game) { while (!game.empty() && (game.back() == '/' || game.back() == '\\')) game.pop_back(); return "output/data/" + game.substr(game.find_last_of("/\\") + 1); }
 // How the pictures are drawn: smooth (curves, colours that flow) or with the original's pixels. One setting for everything, kept in the folder of the saves.
 inline std::atomic<bool> smoothLook{true}, flatThings{false};      // flatThings: people and things as flat cut-outs, without sides
-void loadLook(const std::string &folder); void toggleLook(); void toggleThings();      // shelf.cpp
+inline std::atomic<int> edgeLight{100};      // VR: how bright the blurred surroundings are, in per cent; 0 = black
+void setEdgeLight(int percent, bool keep); void loadLook(const std::string &folder); void toggleLook(); void toggleThings();      // shelf.cpp
 struct HostOptions {
     std::string gameDir;       // folder with TENTACLE.000 etc.; empty: show the menu, and come back to it after each game
     std::string romDir = "roms", saveRoot = "saves";   // for the menu

@@ -2,6 +2,9 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## Next version
+- New in VR, asked for by a player: a slider for the brightness of the blurred edges around the picture, down to black. It is at the bottom of the quick menu, works in all games, also around films and close-ups, and is remembered.
+
 ## 1.9.0 (2026-12-27)
 - New, asked for by a player: draw your own cut-outs. Trace around anything in the picture, with the mouse or with the laser in VR, and it becomes a thing of its own that you can move nearer or further. Add a missing piece to a thing that is cut out badly, or rub out background that came along. Every step can be undone. Step by step in the README: *The cut-out editor*.
 - Drawings are shared like changed depths, with the same button. The file holds only outlines and numbers.

@@ -34,6 +34,7 @@ public:
     void draw(const Mat4 &viewProj, const Mat4 *lettering = nullptr);   // lettering: speech placed elsewhere
     // Beyond the edges of a bent room: its own colours, mirrored and more and more blurred, all around the viewer.
     void setAround(const RoomScene &s, const std::vector<std::uint8_t> &picture, const std::array<std::uint8_t, 768> &pal);
+    float light = 1;                       // how bright the surroundings are; 0: black
     void drawAround(const Mat4 &viewProj, const float cam[3]);   // cam: the player, in room units
     // The room is seen through a frame (RoomScene::window): what sticks out of it is covered with the surroundings, or with nothing. False: no frame, or the player is past it.
     bool setFrame(const RoomScene &s, const float cam[3], bool surroundings);

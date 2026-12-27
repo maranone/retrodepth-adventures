@@ -6,6 +6,7 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
+#include <cmath>
 #include <windows.h>
 #else
 #include "quest/quest.h"
@@ -51,8 +52,9 @@ const Known kFolders[] = {{"maniac", "Maniac Mansion"}, {"zak", "Zak McKracken"}
 
 std::string g_look;
 } // namespace
-void loadLook(const std::string &folder) { g_look = folder + "/look.txt"; std::ifstream f(fs::u8path(g_look)); std::string w, t; f >> w >> t; smoothLook = w != "original"; flatThings = t == "flat"; if (const char *k = std::getenv("RDS_THINGS")) flatThings = std::string(k) == "flat"; if (const char *k = std::getenv("RDS_LOOK")) smoothLook = std::string(k) != "original"; }
-static void saveLook() { if (!g_look.empty()) { std::ofstream f(fs::u8path(g_look)); f << (smoothLook ? "smooth" : "original") << (flatThings ? " flat" : " solid") << "\n"; } }
+void loadLook(const std::string &folder) { g_look = folder + "/look.txt"; std::ifstream f(fs::u8path(g_look)); std::string w, t; int e = 100; f >> w >> t; if (!(f >> e)) e = 100; edgeLight = std::clamp(e, 0, 100); smoothLook = w != "original"; flatThings = t == "flat"; if (const char *k = std::getenv("RDS_THINGS")) flatThings = std::string(k) == "flat"; if (const char *k = std::getenv("RDS_LOOK")) smoothLook = std::string(k) != "original"; }
+static void saveLook() { if (!g_look.empty()) { std::ofstream f(fs::u8path(g_look)); f << (smoothLook ? "smooth" : "original") << (flatThings ? " flat" : " solid") << " " << edgeLight << "\n"; } }
+void setEdgeLight(int percent, bool keep) { edgeLight = std::clamp(percent, 0, 100); if (keep) saveLook(); }
 void toggleLook() { smoothLook = !smoothLook; saveLook(); }
 void toggleThings() { flatThings = !flatThings; saveLook(); }
 // A disc with several languages: a file called spanish.txt (or english, french, german, italian) beside the game decides, then the language of Windows, then English.
@@ -314,16 +316,22 @@ void Shelf::draw(ScreenFrame &f, int letters) const {
     c.take(f);
 }
 
-static void quickBox(int i, int &x, int &y, int &w, int &h) { w = 584; h = 130; x = 40 + i % 2 * (w + 32); y = 30 + i / 2 * (h + 24); }
+static void quickBox(int i, int &x, int &y, int &w, int &h) { w = i == QuickMenu::kSlider ? 1200 : 584; h = 112; x = 40 + i % 2 * (584 + 32); y = 26 + i / 2 * (h + 20); }
+static constexpr int kTrack0 = 640, kTrack1 = 1190;
+int QuickMenu::slide(float x) { return std::clamp((int)std::lround((x - kTrack0) / (kTrack1 - kTrack0) * 20) * 5, 0, 100); }
 int QuickMenu::hit(float px, float py, int n) { for (int i = 0; i < n; ++i) { int x, y, w, h; quickBox(i, x, y, w, h); if (px >= x && px < x + w && py >= y && py < y + h) return i; } return -1; }
 void QuickMenu::middle(int i, int &x, int &y) { int w, h; quickBox(i, x, y, w, h); x += w / 2; y += h / 2; }
-void QuickMenu::draw(ScreenFrame &f, const std::vector<std::string> &labels, int hot) {
+void QuickMenu::draw(ScreenFrame &f, const std::vector<std::string> &labels, int hot, int percent) {
     Canvas c; c.back();
     for (int i = 0; i < (int)labels.size(); ++i) {
         int x, y, w, h; quickBox(i, x, y, w, h); std::string t = labels[i]; const bool off = t[0] == '-', set = t[0] == '*', on = i == hot && !off; if (off || set) t.erase(0, 1);
         if (set) c.box(x - 6, y - 6, w + 12, h + 12, RGB(60, 190, 110)); c.box(x, y, w, h, off ? RGB(24, 26, 40) : on ? kGold : RGB(58, 62, 100));
         std::string sub; if (const auto k = t.find('|'); k != std::string::npos) { sub = t.substr(k + 1); t.resize(k); }
-        c.text(t, x + 10, y + (sub.empty() ? 34 : 12), w - 20, 70, 48, off ? RGB(96, 100, 124) : on ? RGB(20, 20, 30) : kWhite, DT_CENTER, true); if (!sub.empty()) c.text(sub, x + 10, y + 76, w - 20, 46, 32, off ? RGB(80, 84, 106) : on ? RGB(40, 40, 50) : kGrey, DT_CENTER);
+        if (i == kSlider) {
+            const int at = kTrack0 + (kTrack1 - kTrack0) * percent / 100, mid = y + h / 2; w = kTrack0 - x - 30; const auto line = off ? RGB(60, 64, 86) : on ? RGB(110, 90, 40) : RGB(24, 26, 40), full = off ? RGB(80, 84, 106) : on ? RGB(20, 20, 30) : kGold;
+            c.box(kTrack0, mid - 8, kTrack1 - kTrack0, 16, line); c.box(kTrack0, mid - 8, at - kTrack0, 16, full); c.box(at - 13, mid - 34, 26, 68, full);
+        }
+        c.text(t, x + 10, y + (sub.empty() ? 24 : 5), w - 20, 70, 48, off ? RGB(96, 100, 124) : on ? RGB(20, 20, 30) : kWhite, DT_CENTER, true); if (!sub.empty()) c.text(sub, x + 10, y + 64, w - 20, 46, 32, off ? RGB(80, 84, 106) : on ? RGB(40, 40, 50) : kGrey, DT_CENTER);
     }
     c.take(f);
 }

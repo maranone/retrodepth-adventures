@@ -86,6 +86,7 @@ ROWS = [
  ("View",),
  ("World bigger / smaller", "Hold Y / hold X. Stops at life-size (green mark) and at the normal size (blue mark); press again to go on", "-"),
  ("Room around you / flat in front", "Click the left stick", "-"),
+ ("Blurred edges around the picture: darker, down to black", "Slider at the bottom of the quick menu: hold the trigger and drag", "-"),
  ("Smooth pictures / original pixels", "Hold the left stick pressed", "F2"),
  ("Things solid / flat cut-outs without sides", "Things in the quick menu", "F6"),
  ("Blade Runner, Grim Fandango: edges open / framed", "Edges in the quick menu", "F6"),

@@ -170,7 +170,7 @@ void Renderer::setAround(const RoomScene &s, const std::vector<std::uint8_t> &pi
     if (!aprog_) {
         aprog_ = glCreateProgram();
         glAttachShader(aprog_, shader(GL_VERTEX_SHADER, R"(layout(location=0) in vec3 p; uniform mat4 vp; uniform vec4 eye; out vec3 w; void main() { w = eye.xyz + p * eye.w; gl_Position = vp * vec4(eye.xyz + p * eye.w, 1.0); })"));
-        glAttachShader(aprog_, shader(GL_FRAGMENT_SHADER, R"(in vec3 w; uniform vec4 eye; uniform vec3 cam; uniform vec3 room; uniform sampler2D img, sky; uniform vec2 size; uniform vec4 per; out vec4 c;   // room: height of the floor, distance of the walls (0 = none), has a sky
+        glAttachShader(aprog_, shader(GL_FRAGMENT_SHADER, R"(in vec3 w; uniform vec4 eye; uniform vec3 cam; uniform vec3 room; uniform sampler2D img, sky; uniform vec2 size; uniform vec4 per; uniform float light; out vec4 c;   // room: height of the floor, distance of the walls (0 = none), has a sky
 //   // per: eyeX, horizon, dist, bend
 float over(float v, float n) { return max(max(-v, v - n), 0.0); }
 float soft(float v, float n) { float o = over(v, n), k = 0.45 * n * (1.0 - exp(-o / (0.45 * n))); return v < 0.0 ? k : v > n ? n - k : v; }  // mirrored back inside
@@ -200,14 +200,14 @@ void main() {
     float back = max(smoothstep(0.55, 1.0, abs(a) / 3.14159) * step(0.5, side), smoothstep(0.5, 0.15, len / length(d)));
     g = mix(g, m, back) * mix(1.0, 0.5, 1.0 - exp(-e / 250.0));
     if (room.z > 0.5) g = mix(g, skyAt(vec2(q.x, per.y), a, 1.0), 0.9 * smoothstep(0.08, 0.7, near_ / eye.w));   // haze: the ground meets the sky
-    c = vec4(g, 1.0); return;
+    c = vec4(g * light, 1.0); return;
   }
   if (room.z > 0.5) {   // the sky's own colours, all the way over
-c = vec4(skyAt(q, a, len / length(d)), 1.0); return;
+c = vec4(skyAt(q, a, len / length(d)) * light, 1.0); return;
   }
   vec3 near = textureLod(img, vec2(soft(q.x, size.x), soft(q.y, size.y)) / size, min(log2(1.0 + (o + 12.0) * 1.5), top - 1.0)).rgb, mean = textureLod(img, vec2(0.5), top).rgb;
   float far = max(smoothstep(0.55, 1.0, abs(a) / 3.14159) * step(0.5, over(q.x, size.x)), smoothstep(0.35, 0.05, len / length(d)));   // behind the viewer and at the poles: one even colour
-  c = vec4(mix(near, mean, far) * mix(1.0, 0.45, 1.0 - exp(-o / 200.0)), 1.0);
+  c = vec4(mix(near, mean, far) * mix(1.0, 0.45, 1.0 - exp(-o / 200.0)) * light, 1.0);
 })"));
         glLinkProgram(aprog_); glUseProgram(aprog_); glUniform1i(glGetUniformLocation(aprog_, "img"), 0); glUniform1i(glGetUniformLocation(aprog_, "sky"), 1); glGenTextures(1, &atex_); glGenTextures(1, &asky_); glGenVertexArrays(1, &avao_); glGenBuffers(1, &avbo_);
         std::vector<float> v; const int N = 48, M = 24; const float pi = 3.14159265f;
@@ -244,13 +244,14 @@ void Renderer::drawFrame(const Mat4 &vp) {
     ringBuffer(ring_); around(vp, fcam_, rvao_, (int)ring_.size() / 3, 1);
 }
 void Renderer::drawAround(const Mat4 &vp, const float cam[3]) {
+    if (light <= 0) return;                // black already
     if (frame_ != 1) { around(vp, cam, avao_, an_, 21.f * ap_.dist); return; }      // the frame brings the rest: every dot of the screen only once
     ringBuffer(hole_); around(vp, cam, rvao_, (int)hole_.size() / 3, 1);
 }
 void Renderer::around(const Mat4 &vp, const float cam[3], unsigned vao, int n, float size) {
     if (!aprog_ || ap_.bend <= 0) return;
     glDisable(GL_DEPTH_TEST); glUseProgram(aprog_); auto u = [&](const char *n) { return glGetUniformLocation(aprog_, n); };
-    glUniformMatrix4fv(u("vp"), 1, GL_FALSE, vp.data()); glUniform4f(u("eye"), ap_.eyeX, -ap_.horizon, ap_.dist, size); glUniform3f(u("cam"), cam[0], cam[1], cam[2]); glUniform3f(u("room"), aroom_[0], aroom_[1], aroom_[2]); glUniform2f(u("size"), aw_, ah_); glUniform4f(u("per"), ap_.eyeX, ap_.horizon, ap_.dist, ap_.bend);
+    glUniform1f(u("light"), light); glUniformMatrix4fv(u("vp"), 1, GL_FALSE, vp.data()); glUniform4f(u("eye"), ap_.eyeX, -ap_.horizon, ap_.dist, size); glUniform3f(u("cam"), cam[0], cam[1], cam[2]); glUniform3f(u("room"), aroom_[0], aroom_[1], aroom_[2]); glUniform2f(u("size"), aw_, ah_); glUniform4f(u("per"), ap_.eyeX, ap_.horizon, ap_.dist, ap_.bend);
     if (aroom_[2] > 0) { glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, asky_); } glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, atex_); glBindVertexArray(vao); glDrawArrays(GL_TRIANGLES, 0, n);
 }
 void Renderer::setScreen(const ScreenFrame &f) {
@@ -273,19 +274,20 @@ void Renderer::drawQuad(const Mat4 &vp, const float c[4][3], float y0, float y1,
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, stex_); glBindVertexArray(qvao_); glBindBuffer(GL_ARRAY_BUFFER, qvbo_); glBufferData(GL_ARRAY_BUFFER, sizeof v, v, GL_STREAM_DRAW); glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 void Renderer::drawGlow(const Mat4 &vp, const float c[4][3]) {
+    if (light <= 0) return;
     if (!gprog_) {
         gprog_ = glCreateProgram();
         glAttachShader(gprog_, shader(GL_VERTEX_SHADER, R"(layout(location=0) in vec3 p; layout(location=1) in vec2 t; uniform mat4 vp; out vec2 uv; void main() { uv = t; gl_Position = vp * vec4(p, 1.0); })"));
-        glAttachShader(gprog_, shader(GL_FRAGMENT_SHADER, R"(in vec2 uv; uniform sampler2D img; out vec4 c;
+        glAttachShader(gprog_, shader(GL_FRAGMENT_SHADER, R"(in vec2 uv; uniform sampler2D img; uniform float light; out vec4 c;
 void main() {
   vec2 o = max(abs(uv - 0.5) - 0.5, 0.0) * vec2(1.33, 1.0); float d = length(o), r = 0.05 + 0.22 * d; vec2 q = clamp(uv, 0.04, 0.96); vec3 k = vec3(0.0);
   for (int y = -2; y <= 2; ++y) for (int x = -2; x <= 2; ++x) k += textureLod(img, clamp(q + vec2(x, y) * r * 0.5, 0.02, 0.98), 4.5).rgb;
-  c = vec4(k / 25.0 * 0.75 * exp(-d * 2.6) * smoothstep(0.9, 0.5, d), 1.0);
+  c = vec4(k / 25.0 * light * 0.75 * exp(-d * 2.6) * smoothstep(0.9, 0.5, d), 1.0);
 })"));
         glLinkProgram(gprog_); glGenSamplers(1, &gsam_); glSamplerParameteri(gsam_, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glSamplerParameteri(gsam_, GL_TEXTURE_MAG_FILTER, GL_LINEAR); for (int w : {GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T}) glSamplerParameteri(gsam_, w, GL_CLAMP_TO_EDGE);
     }
     float v[20]; for (int i = 0; i < 4; ++i) { const float a = i & 1 ? 1.95f : -.95f, b = i & 2 ? 1.95f : -.95f; for (int k = 0; k < 3; ++k) v[i * 5 + k] = c[0][k] + (c[1][k] - c[0][k]) * a + (c[2][k] - c[0][k]) * b; v[i * 5 + 3] = a; v[i * 5 + 4] = b; }
-    glDisable(GL_DEPTH_TEST); glUseProgram(gprog_); glUniformMatrix4fv(glGetUniformLocation(gprog_, "vp"), 1, GL_FALSE, vp.data());
+    glDisable(GL_DEPTH_TEST); glUseProgram(gprog_); glUniform1f(glGetUniformLocation(gprog_, "light"), light); glUniformMatrix4fv(glGetUniformLocation(gprog_, "vp"), 1, GL_FALSE, vp.data());
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, stex_); if (gfresh_) { glGenerateMipmap(GL_TEXTURE_2D); gfresh_ = false; } glBindSampler(0, gsam_);
     glBindVertexArray(qvao_); glBindBuffer(GL_ARRAY_BUFFER, qvbo_); glBufferData(GL_ARRAY_BUFFER, sizeof v, v, GL_STREAM_DRAW); glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); glBindSampler(0, 0);
 }

@@ -72,6 +72,8 @@ but GOG delivers the original game with it: use the folder with `STARTUP.MIX`. G
 **Smooth or original pictures:** outlines are drawn as curves and colours flow into each other, without AI, from your own game files. Text and the
 games' own menus stay as they are. If you prefer the pixels everywhere: the button *Pictures* in the menu, F2, or hold the left stick pressed. It is remembered.
 
+**Darker edges, in VR:** the blurred colours around the picture too bright? Hold the right stick pressed and drag the slider *Blurred edges* at the bottom of the quick menu, down to black if you like. It is remembered.
+
 **Solid or flat things:** people and things have sides, like models in a box. The games never drew those sides, so leaning far can show odd edges. If you prefer flat cut-outs that
 still stand at their own distance, like a film in 3D: the button *Things* in the menu and in the VR quick menu, or F6. It is remembered.
 Blade Runner and Grim Fandango bring their own 3D, without added sides. There the same button is called *Edges*: *framed* shows the room through a clean window and hides what sticks out of the picture when you lean.
