@@ -31,11 +31,15 @@ The pictures are the original ones. The rooms were given depth by hand; Blade Ru
 | Blade Runner | Windows, the original of 1997 | **1.4** |
 | Grim Fandango | Windows, the original of 1998, with its [official update](https://downloads.scummvm.org/frs/extras/patches/gfupd101.exe) | **1.6** |
 | **Games made with Adventure Game Studio** | the ones ScummVM knows; depth made automatically | **1.8** |
+| **Games made with the Wintermute Engine** | the ones ScummVM knows, without 3D characters; depth made automatically | **next** |
 
 **Adventure Game Studio** is behind hundreds of adventures, free and commercial, by Wadjet Eye Games, Postmodern Adventures and many others. Their rooms get their depth by themselves,
 from what the game knows about them; nobody has worked on them by hand, so expect less than in the games above. Close-ups, maps and zoomed views stay flat. In VR, a bag below the room opens the items in games that keep them at the upper edge.
 Tried so far, not played through: *Billy Masters Was Right* and *Urban Witch Story* (both at [postmodernadventures.itch.io](https://postmodernadventures.itch.io)), *A Date in the Park*, *The Terrible Old Man*, *Stranger in Utopia*.
 Please tell us in the [Issues](https://github.com/maranone/retrodepth-adventures/issues) how others do.
+
+**Wintermute Engine** games get their depth by themselves too, and more of it: the makers cut out the scenery and painted what is behind it. Tried so far, not played through:
+*Dirty Split*, *The White Chamber*, *Rosemary*. Games with 3D characters (*J.U.L.I.A.*, for example) do not work yet.
 
 **New in 1.5, in VR:** hold the right stick pressed for the new quick menu. *Tabletop* turns the room into a small model in front of you, *Your own room* shows
 your real room around it (passthrough), and you can touch things with the controller, grab and turn the room, or play with bare hands.

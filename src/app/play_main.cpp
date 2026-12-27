@@ -220,7 +220,7 @@ static int selftest(App &a, const std::string &out) {
     if (const char *steps = std::getenv("RDS_CLICKS")) {
         std::istringstream in(steps); std::string c; int n = 0, X = 0, Y = 0; a.layout(W, H);
         while (in >> c && a.host.running()) {
-            a.update(); if (c == "K") { a.host.key(Key::Escape); wait(30); } else if (c == ".") { a.host.key(Key::Period); wait(30); } else if (c[0] == 's') { a.host.save(std::atoi(c.c_str() + 1)); wait(40); } else if (c[0] == 'w') wait(std::atoi(c.c_str() + 1));
+            a.update(); if (c == "K") { a.host.key(Key::Escape); wait(30); } else if (c == "M") { a.host.key(Key::F5); wait(60); } else if (c == ".") { a.host.key(Key::Period); wait(30); } else if (c[0] == 's') { a.host.save(std::atoi(c.c_str() + 1)); wait(40); } else if (c[0] == 'w') wait(std::atoi(c.c_str() + 1));
             else if (std::sscanf(c.c_str(), "%d,%d", &X, &Y) == 2) { int gx = -1, gy = -1; const bool on = a.mouse(X, Y, gx, gy); a.host.mouseMove(gx, gy); wait(6); a.host.mouseButton(false, true); wait(4); a.host.mouseButton(false, false); wait(100); std::printf("PLAY click %d,%d -> %d,%d%s\n", X, Y, gx, gy, on ? "" : " (nothing there)"); }
             a.update(); const ActorSprite *me = nullptr; if (a.cur) for (auto &q : a.cur->actors) if (q.id == a.cur->ego) me = &q; std::printf("PLAY %d %s: room %d input %d hero %d,%d windows %d pointer %d\n", n, c.c_str(), a.cur ? a.cur->room : -1, a.cur ? a.cur->inputOn : 0, me ? me->x : -1, me ? me->y : -1, a.cur ? (int)a.cur->ui.size() : 0, a.cur ? a.cur->cursor.w : 0);
             shot(("_" + std::to_string(n++) + ".png").c_str());

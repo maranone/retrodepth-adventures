@@ -289,3 +289,13 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - Room files would be `rooms/ags-<id>/NNN.room`; there are none. The launcher knows the games by the mark at the end (or start) of their file.
 - FreeType is built by build_scummvm.sh and quest/build_deps.sh: the games need it for their letters. `.999` is the game's own "start again", not a save for Continue.
 - Tests: `RDS_CLICKS="w60 800,416 K s3"` with `rds_play --selftest` (clicks in the window, Escape, save); `rds_view`, `rds_roomdump` as for other games.
+
+## Wintermute Engine (27 December 2026)
+
+- `src/bridge/capture_wme.cpp`. Hooks in the engine tell who draws (`rdsTag`), what (`BaseRenderOSystem::drawSurface`, before anything off screen is dropped), which picture is gone, and the finished frame. We put the pictures together ourselves, for the whole scene.
+- Main layer: pictures before the first region are the empty room (`clean`); later ones stand in front of the people of that region and become planes (`masks`, `maskStand` = lower end of the region, or of the picture if that is lower). Layers before the main one, seen through holes in it, are the far background (`far_`). A picture that moves (several frames, or three changes) is an actor.
+- `known`: `clean` really shows what is behind a plane, so nothing is searched for. Not where the thing is also in the room's own picture. A blurred thing (too near for the camera) is a veil as a whole.
+- True colours: `Rich` (5:6:5, dithered for the room) beside the palette numbers, which still serve shapes and searches; `paint` does both. `fade` for the engine's fades.
+- `g_rdsWmeWide`: places outside the screen answer when the whole scene is in sight. The wall ignores the way through doors (`layout`).
+- Scene number: 1000 + hash of its file name; `RDS_NEEDS=1` with `rds_roomdump` lists all scenes and what is drawn. `rds_view` compares in true colours (`nativeTrue`). VR: `RDS_WINDOWS=1`, with `RDS_NOINTRO=1` to jump out of the intro, `RDS_TIMES=1`.
+- Needs `wintermute.zip` and the two Liberation Sans fonts in `engine-data`, libjpeg-turbo and libtheora. Built without `wme3d`: games with 3D characters stop at the start.

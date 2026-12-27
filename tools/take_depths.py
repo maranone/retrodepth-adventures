@@ -14,8 +14,8 @@ def parse(text):
     for no, line in enumerate(text.replace('\r', '').split('\n'), 1):
         line = line.strip()
         if line.startswith('== '):
-            m = re.fullmatch(r'== ([a-z0-9]{1,20}|ags-[a-z0-9]{1,40})/(\d{3,6})\.(depth|room)', line); now = None
-            if not m or not (m[1].startswith('ags-') or os.path.isdir(os.path.join(ROOT, m[1]))): bad.append(f'line {no}: no such scene: {line[:80]!r}'); continue
+            m = re.fullmatch(r'== ([a-z0-9]{1,20}|(?:ags|wme)-[a-z0-9]{1,40})/(\d{3,6})\.(depth|room)', line); now = None
+            if not m or not (m[1].startswith(('ags-', 'wme-')) or os.path.isdir(os.path.join(ROOT, m[1]))): bad.append(f'line {no}: no such scene: {line[:80]!r}'); continue
             now = out.setdefault((m[1], m[2], m[3]), [])
         elif now is None or not line or line.startswith('#') or line.startswith('```'): continue
         else: now.append((no, line))

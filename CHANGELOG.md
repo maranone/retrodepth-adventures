@@ -2,6 +2,11 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## Next version
+- New: games made with the Wintermute Engine, on Windows and on the Quest. ScummVM knows about 150 of them. Put the game's folder, the one with `data.dcp`, into `roms` like any other.
+- Their rooms get their depth by themselves, and it is unusually good: the makers cut the scenery out themselves and painted what is behind it, so nothing has to be guessed when you lean. These games are shown in their true colours, and wide rooms are shown whole.
+- Tried with three games, not played through: Dirty Split, The White Chamber, Rosemary. Please report how others do. Games with 3D characters do not work yet.
+
 ## 1.9.2 (2026-12-27)
 Games made with Adventure Game Studio, after a player's report about Nightmare Frames, Dreams of the Witch, Dark Rites of Arkham and Unavowed:
 - Glass, fog, light and shadows are half-transparent, as in the game. They were solid, or missing.

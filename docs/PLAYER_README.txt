@@ -20,7 +20,8 @@ GAMES   Day of the Tentacle, The Secret of Monkey Island, Monkey Island 2,
         Grim Fandango (Windows, the original of 1998, not Remastered; with its official update gfupd101.exe).
 
         Games made with Adventure Game Studio (Wadjet Eye Games, Postmodern Adventures and many others): those that ScummVM knows.
-        Their depth is made automatically; close-ups, maps and rooms higher than the screen stay flat.
+        Games made with the Wintermute Engine (Dirty Split, The White Chamber, Rosemary and others), without 3D characters: those that ScummVM knows.
+        The depth of both is made automatically; close-ups and maps stay flat.
 
         Green card: 3D, made by hand, or "Automatic depth". Yellow: runs on a flat screen, no depth yet. Red: files missing or not supported.
 

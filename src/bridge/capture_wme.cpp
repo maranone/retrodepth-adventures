@@ -39,6 +39,7 @@
 #include "graphics/transform_struct.h"
 #include "capture_wme.h"
 #include "true_colours.h"
+#include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <map>
@@ -66,7 +67,7 @@ struct RdsWmeCapture {
 
     static PicP cut(const Graphics::Surface &surf, const Common::Rect &src, const Common::Rect &dst, const Graphics::TransformStruct &t, bool opaque) {
         auto p = ::std::make_shared<Pic>(); Common::Rect r = src; r.clip(Common::Rect(surf.w, surf.h)); if (r.isEmpty() || dst.isEmpty()) return p;
-        Graphics::Surface view = const_cast<Graphics::Surface &>(surf).getSubArea(r), *made = nullptr; const int nx = ::std::max(1, (int)t._numTimesX), ny = ::std::max(1, (int)t._numTimesY); const bool even = game()->getBilinearFiltering();
+        Graphics::Surface view = const_cast<Graphics::Surface &>(surf).getSubArea(r), *made = nullptr; const int nx = ::std::max(1, (int)t._numTimesX), ny = ::std::max(1, (int)t._numTimesY); const bool even = true;      // people who are drawn larger or smaller: the colours between the dots evened out
         if (t._angle != Graphics::kDefaultAngle) made = view.rotoscale(t, even); else if ((dst.width() != src.width() || dst.height() != src.height()) && nx * ny == 1) made = view.scale(dst.width(), dst.height(), even);
         const Graphics::Surface &q = made ? *made : view; p->w = q.w * nx; p->h = q.h * ny; p->px.resize((::std::size_t)p->w * p->h); const auto f = q.format; const uint32 m = t._rgbaMod; const int mr = m >> 24 & 255, mg = m >> 16 & 255, mb = m >> 8 & 255, ma = m & 255;      // MS_ARGB
         const bool fx = t._flip & 1, fy = t._flip & 2, add = t._blendMode == Graphics::BLEND_ADDITIVE, sub = t._blendMode == Graphics::BLEND_SUBTRACTIVE;
@@ -198,10 +199,10 @@ struct RdsWmeCapture {
                 o.x = x0; o.y = y0; o.w = x1 - x0; o.h = y1 - y0; o.area.assign((::std::size_t)o.w * o.h, 0); for (auto &d : i->d) for (int y = 0; y < d.pic->h; ++y) for (int x = 0; x < d.pic->w; ++x) { const int X = x + d.x + i->offX - x0, Y = y + d.y + i->offY - y0; if (X >= 0 && Y >= 0 && X < o.w && Y < o.h && d.pic->px[(::std::size_t)y * d.pic->w + x] >> 24 > 40) o.area[(::std::size_t)Y * o.w + X] = 1; } }
             st.spots.push_back(::std::move(o)); } }
     }
-    inline static ::std::map<void *, int> ids;
+    inline static float spent = 0; inline static ::std::map<void *, int> ids;
     static int idOf(void *p) { auto &i = ids[p]; if (!i) i = (int)ids.size(); return i; }
 
-    static ::std::shared_ptr<rds::RoomSnapshot> take(bool c) { checks = c; veils.begin(); auto s = see(); veils.end(); g_rdsWmeWide = s && (s->w > s->viewW || s->h > s->viewH); for (auto i = made.begin(); i != made.end();) if (clock_ - i->second.used > 300) i = made.erase(i); else ++i; return s; }
+    static ::std::shared_ptr<rds::RoomSnapshot> take(bool c) { checks = c; veils.begin(); const auto t0 = ::std::chrono::steady_clock::now(); auto s = see(); const float ms = ::std::chrono::duration<float, ::std::milli>(::std::chrono::steady_clock::now() - t0).count(); spent += (ms - spent) * .02f; if (getenv("RDS_TIMES") && clock_ % 240 == 0) printf("WME time %.2f ms a frame\n", spent); veils.end(); g_rdsWmeWide = s && (s->w > s->viewW || s->h > s->viewH); for (auto i = made.begin(); i != made.end();) if (clock_ - i->second.used > 300) i = made.erase(i); else ++i; return s; }
     static ::std::shared_ptr<rds::RoomSnapshot> see() {
         AdGame *g = (AdGame *)game(); AdScene *sc = g ? g->_scene : nullptr; if (!sc || done.empty() || !sc->_filename) return nullptr;
         int mainLayer = -1; for (int i = 0; i < sc->_layers.getSize(); ++i) if (sc->_layers[i] == sc->_mainLayer) mainLayer = i; if (mainLayer < 0 || sc->_width < 160 || sc->_height < 100 || (long)sc->_width * sc->_height > 12000000) return nullptr;

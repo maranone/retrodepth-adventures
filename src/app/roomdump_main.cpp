@@ -48,6 +48,7 @@ int main(int argc, char **argv) {
         else if (n && (play || n->in(room))) { if (!from) from = n->frame; s = n; if (n->frame >= from + frames) break; }
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
+    if (const char *k = std::getenv("RDS_SAVE"); s && k) { host.save(std::atoi(k)); std::this_thread::sleep_for(std::chrono::milliseconds(1500)); }
     if (s && std::getenv("RDS_NEEDS")) { host.debugVars(); std::this_thread::sleep_for(std::chrono::milliseconds(500)); }
     const char *why = !s ? (host.running() ? "timeout" : "engine-stopped") : "ok";
     if (!s) { std::printf("ROOM %d FAIL %s\n", room, why); std::fflush(stdout); std::_Exit(1); }

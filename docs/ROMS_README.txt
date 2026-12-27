@@ -24,6 +24,7 @@ Put each game's folder in here, unpacked (not as a zip), for example:
                       gfupd101.exe, the official update, not unpacked: https://downloads.scummvm.org/frs/extras/patches/gfupd101.exe
 
   roms\Any Adventure Game Studio game\<name>.exe (or .ags, or ac2game.dat), and all its .vox and .tra files
+  roms\Any Wintermute Engine game\data.dcp, and all its other .dcp files
 
 Games from GOG: install the game, then copy its whole folder into here (GOG Galaxy: right-click the game, Manage installation, Show folder).
 Subfolders are searched too. The new editions do not work directly: Day of the Tentacle Remastered, Full Throttle Remastered, and the
