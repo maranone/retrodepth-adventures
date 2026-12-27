@@ -83,20 +83,60 @@ All controls are in [CONTROLS.pdf](docs/CONTROLS.pdf). Any language works.
 - **In VR:** hold the right stick pressed, choose *Adjust depth*. Point at a thing (it gets a green line), hold the trigger, and move your hand towards you or away, or use B / A. Let go: saved. The grip undoes a step. *Adjust depth* again finishes.
 - **On the desktop:** F3, point at a thing, turn the mouse wheel. Backspace undoes a step, Del puts the thing back as it was, F3 finishes.
 
-Only things that are cut out of the picture can move. Something is painted into the background, or cut out badly? Draw it yourself:
+Something is painted into the background and does not move, or is cut out badly? Draw it yourself, see below. Blade Runner and Grim Fandango bring their own depth and need none of this.
 
-### Draw your own cut-outs
+## The cut-out editor
 
-- **On the desktop:** F3, then hold the left mouse button and draw around anything in the picture. The line closes by itself when you let go, and the piece is a thing of its own: turn the wheel to move it.
-  Repair one that is there already: Shift + drag adds a missing piece, Ctrl + drag rubs out what does not belong. Start the line on the thing you mean. Backspace undoes every step, Del takes your cut-out away.
-- **In VR:** *Draw cut-outs* in the quick menu, then hold the trigger and draw with the laser. Press the same button again for *add to one* and *rub out*. After a new cut-out the trigger moves things again, so you can place it at once. The grip undoes a step.
+A cut-out is a piece of the picture that stands in the room by itself: a chair, a tree, a lamp. We have made thousands of them, and in games made with Adventure Game Studio the program makes them by itself.
+With the editor you add the ones that are missing and repair the ones that are not right. Once drawn, a cut-out is a thing like all the others: point at it, move it, repair it, at any time.
 
-Draw from the place where you start, not leaning: there the picture is as it was painted. Blade Runner and Grim Fandango bring their own depth and need none of this.
-Your changes are small text files in the folder `my-rooms` beside `roms`. A newer version never touches them.
+### On the desktop, with the mouse
+
+1. Start a game, go to the scene and press **F3**. A bar at the top says what you can do. The game gets no clicks meanwhile.
+2. **Make a new cut-out:** hold the **left button** and draw a line around the thing. Let go: the line closes by itself. Esc, while you draw, forgets the line.
+3. **Put it at the right depth:** turn the **mouse wheel** right after drawing. Later: point at it, it gets a green line, and turn the wheel.
+4. **Add a missing piece:** hold **Shift**, start on the thing that lacks it, and draw around the missing piece.
+5. **Rub out what does not belong:** hold **Ctrl**, start on the thing, and draw around the piece of background that came along.
+6. **Look at it from the side:** W A S D move you, Home brings you back.
+7. **F3** again finishes. Everything is saved by itself.
+
+| Key | What it does |
+|---|---|
+| F3 | start and finish |
+| Drag | draw a new cut-out |
+| Shift + drag | add a piece to a thing |
+| Ctrl + drag | rub a piece out of a thing |
+| Mouse wheel, + and - | move the thing nearer or further |
+| Backspace | undo, step by step, until you close the program |
+| Del | a cut-out of your own: remove it. Any other thing: back to how we made it |
+| F4 | write all your changes into a file to share |
+
+### In VR, with the laser
+
+1. Go to the scene, **hold the right stick pressed** for the quick menu and choose ***Draw cut-outs***. Pull the trigger beside the menu to close it.
+2. **Make a new cut-out:** hold the **trigger** and draw around the thing with the laser. Let go: the line closes by itself.
+3. **Put it at the right depth:** after a new cut-out the trigger moves things again. Hold it on the cut-out and move your hand towards you or away, or press B / A meanwhile.
+4. **Repair a thing:** press *Draw cut-outs* again. Every press goes one further: *a new one*, *add to one*, *rub out*, no more drawing. Then start the line on the thing you mean.
+5. The **grip** undoes a step. *Adjust depth* in the quick menu finishes.
+
+### Tips
+
+- Draw from the place where the scene starts, without leaning. From there the picture is exactly as it was painted. In VR *Recentre* brings you back.
+- Draw a little inside the edge rather than outside: a rim of wall around a thing shows more than a missing dot. You can add and rub out as often as you like.
+- A new cut-out begins just in front of what it is taken from. Move it only as far as it looks right, and look from the side.
+- Things standing on the floor look best at the depth of the floor they stand on. If their feet hang in the air, they are too near.
+- Nothing can be pushed through the wall or floor behind it.
+- Each piece has one depth. For a long table that runs into the room, draw two or three pieces.
+- What was hidden behind a thing is filled in from the picture around it. That is a guess, and big things leave big guesses.
+- People still walk in front of and behind things as in the game, whatever you draw.
+
+### Where your changes are, and how to share them
+
+They are small text files in the folder `my-rooms` beside `roms`, one for each scene. A newer version never touches them. To start a scene over, delete its file.
 
 **Share them, so that everyone gets the better version:** F4 while adjusting on the desktop, or *Share my changes* in the VR quick menu. Both write one text file into `my-rooms/share`.
-On the desktop your browser also opens our [Issues](https://github.com/maranone/retrodepth-adventures/issues) page with the text filled in; nothing is sent until you press the button there
-(a free GitHub account is needed). From VR, post the file there later. Good ones become part of the next version. The files only hold names of things, numbers and the outlines you have drawn, nothing of the game's pictures.
+On the desktop your browser also opens our [Issues](https://github.com/maranone/retrodepth-adventures/issues) page with the text filled in, or asks you to drag the file into the box if it is long. Nothing is sent until you press the button there
+(a free GitHub account is needed). From VR, post the file there later. Good ones become part of the next version. The file only holds names of things, numbers and the outlines you have drawn, nothing of the game's pictures.
 
 **Newer versions:** at the start the program reads one small file from this page and says so in the menu when a newer version is out and
 which games it adds. It downloads nothing else and sends nothing about you or your games. To switch it off, put an empty file called

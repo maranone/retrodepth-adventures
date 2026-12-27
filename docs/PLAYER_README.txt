@@ -25,7 +25,10 @@ GAMES   Day of the Tentacle, The Secret of Monkey Island, Monkey Island 2,
         Green card: 3D, made by hand, or "Automatic depth". Yellow: runs on a flat screen, no depth yet. Red: files missing or not supported.
 
 WRONG DEPTH?   Move the thing yourself: Adjust depth in the VR quick menu (hold the right stick), or F3 and the mouse wheel on the desktop.
-        Your changes are in the folder my-rooms and stay when you copy a newer version over this one. F4, or Share my depths in VR, writes them into
+        Something is missing or cut out badly? Draw around it. Desktop: F3, then hold the left button; with Shift it is added to the thing where you
+        start, with Ctrl it is rubbed out of it. VR: Draw cut-outs in the quick menu, then hold the trigger. Step by step, with tips:
+        github.com/maranone/retrodepth-adventures, "The cut-out editor".
+        Your changes are in the folder my-rooms and stay when you copy a newer version over this one. F4, or Share my changes in VR, writes them into
         one file in my-rooms\share: post it on github.com/maranone/retrodepth-adventures/issues and everyone can have them.
 
 NEWER VERSIONS   The menu says when one is out and which games it adds; whether to get it is up to you.
