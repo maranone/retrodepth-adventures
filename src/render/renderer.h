@@ -16,7 +16,7 @@ public:
     void setFixedTextures(const std::vector<Mesh> &m);
     void setActors(const std::vector<Mesh> &m);
     void setVeils(const std::vector<Mesh> &m) { upload(veils_, m); }      // half-transparent, the farthest first
-    void setPalette(const std::array<std::uint8_t, 768> &p);
+    void setPalette(const std::array<std::uint8_t, 768> &p, const std::array<float, 4> &fade = {1, 0, 0, 0});
     void setGlow(const Glow &g);
     bool smooth = false, film = false;         // rooms and characters redrawn finer than their pixels; flat pictures only if they are a film: the others are menus and text
     float low = -1e9f;                         // the far sheet ends at this height (room units)
@@ -41,7 +41,8 @@ public:
     bool setFrame(const RoomScene &s, const float cam[3], bool surroundings);
     void noFrame() { frame_ = 0; }
 private:
-    struct Gpu { unsigned vao = 0, vbo = 0, tex = 0; int n = 0, extra = 0, bit = 0, actor = 0; float w = 1, h = 1; bool rich = false, model = false; unsigned tbo = 0, show = 0; Veil veil; };
+    std::array<float, 4> fade_{1, 0, 0, 0};
+    struct Gpu { unsigned vao = 0, vbo = 0, tex = 0; int n = 0, extra = 0, bit = 0, actor = 0; float w = 1, h = 1; bool rich = false, model = false, body = false; unsigned tbo = 0, show = 0; Veil veil; };
     struct Skin { std::shared_ptr<const std::vector<std::uint16_t>> of; unsigned tex = 0; int idle = 0; }; std::vector<Skin> skins_;      // pictures of bodies that stay the same
     unsigned skin(const Mesh &m);
     bool coarse_ = false;                      // the flat picture has few dots

@@ -8,7 +8,7 @@ if ! grep -qs g_rdsBlastHook third_party/scummvm/engines/scumm/object.cpp; then 
   git -C third_party/scummvm apply ../../patches/scummvm-hooks.patch
 fi
 mkdir -p build/deps; cd build/deps
-for p in flac-1.5.0-1 libmad-0.15.1b-5; do
+for p in flac-1.5.0-1 libmad-0.15.1b-5 libjpeg-turbo-3.2.0-1 libtheora-1.2.0-1; do
   f=mingw-w64-x86_64-$p-any.pkg.tar.zst; [ -f $f ] || curl -fLO https://mirror.msys2.org/mingw/mingw64/$f; tar --zstd -xf $f 2>/dev/null || /c/Windows/System32/tar.exe -xf $f
 done
 echo "ready: now run build.bat"

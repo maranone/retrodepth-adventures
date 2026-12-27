@@ -33,6 +33,7 @@
 #include "capture_gob.h"
 #include "capture_kyra.h"
 #include "capture_ags.h"
+#include "capture_wme.h"
 #include "capture_sky.h"
 #include "capture_blade.h"
 #include "capture_grim.h"
@@ -143,13 +144,14 @@ public:
 #ifdef USE_RGB_COLOR
     Graphics::PixelFormat getScreenFormat() const override { return scr.format; }
     Common::List<Graphics::PixelFormat> getSupportedFormats() const override {
-        Common::List<Graphics::PixelFormat> l; if (rich()) l.push_back(Graphics::PixelFormat(2, 5, 6, 5, 0, 11, 5, 0, 0)); else l.push_back(Graphics::PixelFormat::createFormatCLUT8()); return l;
+        Common::List<Graphics::PixelFormat> l; if (rich()) l.push_back(deep()); else l.push_back(Graphics::PixelFormat::createFormatCLUT8()); return l;
     }
 #endif
     void initSize(uint w, uint h, const Graphics::PixelFormat *) override {
-        scr.free(); scr.create(w, h, rich() ? Graphics::PixelFormat(2, 5, 6, 5, 0, 11, 5, 0, 0) : Graphics::PixelFormat::createFormatCLUT8()); ++change;
+        scr.free(); scr.create(w, h, rich() ? deep() : Graphics::PixelFormat::createFormatCLUT8()); ++change;
     }
-    static bool rich() { const auto e = ConfMan.get("engineid"); return e == "bladerunner" || e == "grim" || e == "ags"; }      // the games with true colours
+    static bool rich() { const auto e = ConfMan.get("engineid"); return e == "bladerunner" || e == "grim" || e == "ags" || e == "wintermute"; }      // the games with true colours
+    static Graphics::PixelFormat deep() { return ConfMan.get("engineid") == "wintermute" ? Graphics::PixelFormat(4, 8, 8, 8, 8, 24, 16, 8, 0) : Graphics::PixelFormat(2, 5, 6, 5, 0, 11, 5, 0, 0); }      // Wintermute insists on its own
     int getScreenChangeID() const override { return change; }
     void beginGFXTransaction() override {}
     OSystem::TransactionError endGFXTransaction() override { return OSystem::kTransactionSuccess; }
@@ -195,6 +197,7 @@ public:
                 uint32 &d = f->rgba[(std::size_t)y * src.w + x];
                 if (overlay) { byte r, gr, b; ofmt.colorToRGB(*(const uint16 *)src.getBasePtr(x, y), r, gr, b); d = 0xFF000000u | r | gr << 8 | b << 16; }
                 else if (scr.format.bytesPerPixel == 2) { const uint16 c = *(const uint16 *)src.getBasePtr(x, y); d = 0xFF000000u | (c >> 11) * 255 / 31 | ((c >> 5 & 63) * 255 / 63) << 8 | ((c & 31) * 255 / 31) << 16; }
+                else if (scr.format.bytesPerPixel == 4) { const uint32 c = *(const uint32 *)src.getBasePtr(x, y); d = 0xFF000000u | c >> 24 | (c >> 16 & 255) << 8 | (c >> 8 & 255) << 16; }
                 else d = rgb(pal, *(const byte *)src.getBasePtr(x, y));
             }
         std::lock_guard<std::mutex> l(g.m);
@@ -396,6 +399,18 @@ void onAgs() {
     g.room = std::move(s);
 }
 
+// Wintermute Engine.
+void onWme() {
+    g.ran = true; if (g.vars.exchange(false)) wmeVars();
+    if (const int k = g.save.exchange(-1); k >= 0) wmeSave(k);
+    if (const int r = g.jump.exchange(0)) wmeJump(r);
+    if (wmeWaits()) return;
+    auto s = wmeCapture(g.opt.fast); if (s) s->frame = ++g.frame;
+    std::lock_guard<std::mutex> l(g.m);
+    if (s && s->inputOn && g.screen && !g.screen->overlay) g.card = g.screen;
+    g.room = std::move(s);
+}
+
 // Westwood's Blade Runner.
 void onBlade(BladeEvent what) {
     g.ran = true; if (const int k = g.blade.exchange(-1); k >= 0) bladeKey(k); if (what == BladeEvent::Same) return;
@@ -490,10 +505,10 @@ static int runGame() {
     Scumm::g_rdsBlastHook = [](Scumm::ScummEngine *e, const Scumm::BompDrawData &d, int id) { captureBlast(*e, d, id); };
     Scumm::g_rdsStageHook = [](Scumm::ScummEngine *e, int part) { captureStage(*e, part); };
     Scumm::g_rdsVideoHook = [](bool fight) { g.ran = true; g.video = fight ? 2 : 1; std::lock_guard<std::mutex> l(g.m); g.room = nullptr; };      // a video is a flat picture
-    sciStart(onSci); gobStart(onGob); kyraStart(onKyra); skyStart(onSky); bladeStart(onBlade); grimStart(onGrim); agsStart(onAgs);
+    sciStart(onSci); gobStart(onGob); kyraStart(onKyra); skyStart(onSky); bladeStart(onBlade); grimStart(onGrim); agsStart(onAgs); wmeStart(onWme);
     const int code = scummvm_main((int)a.size(), v.data());
     Scumm::g_rdsFrameHook = nullptr; Scumm::g_rdsActorHook = nullptr; Scumm::g_rdsBlastHook = nullptr; Scumm::g_rdsStageHook = nullptr; Scumm::g_rdsVideoHook = nullptr;
-    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr); skyStart(nullptr); bladeStart(nullptr); grimStart(nullptr); agsStart(nullptr);
+    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr); skyStart(nullptr); bladeStart(nullptr); grimStart(nullptr); agsStart(nullptr); wmeStart(nullptr);
     sys->stop();
     g_system->destroy(); g_system = nullptr;
     return code;
@@ -577,7 +592,7 @@ void ScummHost::key(Key k, char letter) {
         if (k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; } if (k != Key::Escape && k != Key::Period && k != Key::Return) return;
         g.blade = k == Key::Escape ? g.video == ScummHost::Movie ? 1 : 0 : 2; return;
     }
-    if (agsRuns() && k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; }
+    if ((agsRuns() || wmeRuns()) && k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; }
     if (grimRuns() && k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; }
     if (auto s = room(); (s && (s->where || s->game.rfind("gob", 0) == 0)) || g.sierra || kyraMenu()) { if (k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; } if (k == Key::Period) k = Key::Escape; }     // Sierra: Escape puts a message away
     e.kbd = Common::KeyState(t[(int)k].c, t[(int)k].a);

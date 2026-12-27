@@ -38,7 +38,7 @@ struct App {
         updateScene(scene, *n, cur.get(), "rooms/" + n->game);
         if (scene.texture != had) r.setRoom(scene, !scene.deep || room || scene.geometry != shapes);
         r.setActors(scene.actors); r.setVeils(scene.veils); r.setText(n->game == "gk1" ? std::vector<Mesh>{} : scene.text);      // here there is room for its lines below the picture
-        r.setPalette(n->palette); r.setGlow(adjusting ? drawing ? line.glow(scene) : depthGlow(scene, thing) : outline(scene, *n, n->onObject, n->onActor)); r.glow = 1;      // what the mouse is on
+        r.setPalette(n->palette, n->fade); r.setGlow(adjusting ? drawing ? line.glow(scene) : depthGlow(scene, thing) : outline(scene, *n, n->onObject, n->onActor)); r.glow = 1;      // what the mouse is on
         if (cur && cur->room != n->room) home();
         if (n->pointer && !(cur && same(n->ui, cur->ui))) r.setBoard(0, pieces(n->ui, false, n->viewW, n->viewH));
         const float want = n->camLeft + n->viewW * .5f;

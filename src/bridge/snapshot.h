@@ -28,6 +28,9 @@ struct RoomObject { int id = 0, x = 0, y = 0, w = 0, h = 0, state = 0; bool usab
 // Half-transparent dots, as large as the picture they belong to: 0xAABBGGRR, colours already multiplied by A. The same object as long as nothing changes.
 using Veil = std::shared_ptr<const std::vector<std::uint32_t>>;
 
+// True colours, 5:6:5, beside the palette numbers and as many (Wintermute). The same object as long as nothing changes.
+using Rich = std::shared_ptr<const std::vector<std::uint16_t>>;
+
 // One actor, drawn alone and without occlusion. In room pixels.
 struct ActorSprite {
     int id = 0, costume = 0, room = 0;
@@ -37,6 +40,7 @@ struct ActorSprite {
     int bx = 0, by = 0, bw = 0, bh = 0; // picture rectangle
     std::vector<std::uint8_t> pixels;   // palette index
     std::vector<std::uint8_t> alpha;    // 0 none, 128 shadow, 255 solid
+    std::vector<std::uint16_t> rich;    // its true colours, or empty
     Veil veil;                          // its half-transparent dots (`alpha` is 0 there); empty: none
 };
 
@@ -49,9 +53,10 @@ struct UiPiece {
     int id = 0, x = 0, y = 0, w = 0, h = 0;
     std::vector<std::uint8_t> pixels;   // palette index
     std::vector<std::uint8_t> alpha;    // 0 none, 255 solid
+    std::vector<std::uint16_t> rich;    // its true colours, or empty
     Veil veil; bool idle = false;       // half-transparent dots; does not answer to the pointer
     bool on(int px, int py) const { if (px < x || py < y || px >= x + w || py >= y + h) return false; const std::size_t i = (std::size_t)(py - y) * w + px - x; return alpha[i] || (veil && (*veil)[i] >> 24 > 90); }
-    bool same(const UiPiece &o) const { return id == o.id && x == o.x && y == o.y && w == o.w && h == o.h && veil == o.veil && pixels == o.pixels && alpha == o.alpha; }
+    bool same(const UiPiece &o) const { return id == o.id && x == o.x && y == o.y && w == o.w && h == o.h && veil == o.veil && rich == o.rich && pixels == o.pixels && alpha == o.alpha; }
 };
 enum Act { ActNone, ActWalk, ActLook, ActPick, ActTalk, ActUse, ActItem, ActMax, ActBox, ActSmell, ActTaste, ActDeeds, ActMagic, ActAsk, ActOpen, ActMove, ActTape, ActPanel };      // deeds, magic: a menu of running and resting, of spells; tape and panel (Gabriel Knight): the recorder, the settings
 inline bool opens(int act) { return act == ActBox || act == ActDeeds || act == ActMagic || act == ActTape || act == ActPanel; }
@@ -70,6 +75,9 @@ struct Solid {
     std::vector<std::uint32_t> tint;                            // Grim Fandango: the light on every corner, 0xAABBGGRR; `skin` then has holes, colour 0x0821
 };
 
+// Games made with an engine for many: their rooms get their depth by themselves.
+inline bool byItself(const std::string &game) { return game.rfind("ags-", 0) == 0 || game.rfind("wme-", 0) == 0; }
+
 struct RoomSnapshot {
     std::shared_ptr<const Deep> deep; std::vector<Solid> solids;      // Blade Runner only
     std::string game;                   // ScummVM game id: the folder of its room files
@@ -81,8 +89,11 @@ struct RoomSnapshot {
     int w = 0, h = 0;                   // whole room
     std::vector<std::uint8_t> clean;    // room picture without objects (palette index)
     std::vector<std::uint8_t> picture;  // room picture with the objects that are switched on
+    Rich richClean, richPicture, richFar;      // `clean`, `picture` and `farPicture` in true colours, or null
+    std::array<float, 4> fade{1, 0, 0, 0};     // true colours while the game fades: times the first, plus the others (0..1). `palette` has it already
     std::vector<std::vector<std::uint8_t>> masks; // w*h each, 1 = foreground of z-plane i+1
     std::vector<std::uint8_t> border;   // Adventure Game Studio: black borders in front of the picture. They hide people, but are no things. Empty: none
+    std::vector<std::uint8_t> known;    // Wintermute: 1 = `clean` really shows what is behind the things there. Empty: not known
     std::vector<int> maskStand;         // SCI: the row where the things of that z-plane stand; empty: not known
     std::vector<WalkBox> boxes;
     std::vector<ScaleSlot> slots;
@@ -115,7 +126,7 @@ struct RoomSnapshot {
     int usual = 0;                      // Maniac Mansion: the verb that fits the thing under the pointer
     enum { NoFight, Fists, Flight }; int fight = NoFight; int foe = 0;    // The Last Crusade: played with the digits, without a pointer; the other fighter
     // The original view (viewW * h) as the engine drew it, without speech text. For checks.
-    std::vector<std::uint8_t> native;
+    std::vector<std::uint8_t> native; std::vector<std::uint32_t> nativeTrue;      // the second: in true colours (0xAABBGGRR), if the game has them
     // Speech and other text over the room, screen sized; 0xFD = nothing.
     std::vector<std::uint8_t> text;
 };

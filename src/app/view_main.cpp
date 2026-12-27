@@ -27,6 +27,8 @@ static Mat4 camera(const RoomScene &s, const Eye &e, float aspect) {
     return mul(frustum(-cy * aspect, cy * aspect, mid - cy, mid + cy, n, 20000), viewFrom(s.p.eyeX + e.dx, -s.p.horizon + e.dy, s.p.dist + e.dz, e.yaw, e.pitch));
 }
 
+static bool exact = true;      // false: true colours, a little may be lost
+static bool differs(std::uint32_t a, std::uint32_t b) { if (exact) return a != b; for (int k = 0; k < 24; k += 8) if (std::abs((int)(a >> k & 255) - (int)(b >> k & 255)) > 28) return true; return false; }
 int main(int argc, char **argv) {
     if (argc < 2) { std::puts("usage: rds_view <gameDir> [--room N] [--slot N] [--shot prefix]"); return 2; }
     int room = 0, slot = -1; std::string shot;
@@ -48,14 +50,14 @@ int main(int argc, char **argv) {
         const unsigned had = scene.texture;
         updateScene(scene, *n, cur.get(), "rooms/" + n->game);
         if (scene.texture != had) r.setRoom(scene, true);
-        r.setActors(scene.actors); r.setVeils(scene.veils); r.setPalette(n->palette); cur = std::move(n);
+        r.setActors(scene.actors); r.setVeils(scene.veils); r.setPalette(n->palette, n->fade); cur = std::move(n);
     };
 
     if (!shot.empty()) {
         while (host.running() && SDL_GetTicks() - t0 < 40000) {
             auto n = host.room();
             if (n && !jumped && n->frame >= (slot >= 0 ? 3u : 1u)) { host.jumpToRoom(room); jumped = true; }
-            else if (n && n->in(room)) { if (!from) from = n->frame; if (n->frame >= from + (n->where ? 150 : n->game.rfind("gob", 0) == 0 ? 90 : 12)) { adopt(n); break; } }
+            else if (n && n->in(room)) { if (!from) from = n->frame; if (n->frame >= from + (n->where ? 150 : n->game.rfind("gob", 0) == 0 ? 90 : 12) && (n->fade[0] > .99f || n->frame > from + 90)) { adopt(n); break; } }
             SDL_Delay(1);
         }
         if (!cur) { std::printf("VIEW %d FAIL no room\n", room); std::fflush(stdout); std::_Exit(1); }
@@ -84,10 +86,11 @@ int main(int argc, char **argv) {
         int bad = 0, badActor = 0, bx0 = 9999, by0 = 9999, bx1 = -1, by1 = -1;
         std::vector<std::uint8_t> act(cur->picture.size());
         for (auto &a : cur->actors) for (int y = 0; y < a.bh; ++y) for (int x = 0; x < a.bw; ++x) if (a.alpha[(std::size_t)y * a.bw + x]) act[(std::size_t)(a.by + y) * cur->w + a.bx + x] = 1;
+        exact = cur->nativeTrue.empty();
         for (int y = 0; y < cur->h; ++y) for (int x = 0; x < cur->viewW; ++x) {
             const std::size_t v = (std::size_t)y * cur->viewW + x, d = (std::size_t)y * cur->w + x + cur->camLeft; const std::uint8_t *c = &cur->palette[cur->native[v] * 3];
-            if (cur->where && !cur->text.empty() && cur->text[v] != 0xFD) continue;      // under a window
-            if (!covered(*cur, x, y + cur->viewTop) && home[d] != (0xFF000000u | c[0] | c[1] << 8 | c[2] << 16)) { (act[d] ? badActor : bad)++; if (std::getenv("RDS_BAD")) std::fprintf(stderr, "BAD %d,%d %06x %06x\n", x, y, home[d] & 0xFFFFFF, c[0] | c[1] << 8 | c[2] << 16); bx0 = std::min(bx0, x); bx1 = std::max(bx1, x); by0 = std::min(by0, y); by1 = std::max(by1, y); }
+            if ((cur->where || !exact) && !cur->text.empty() && cur->text[v] != 0xFD) continue;      // under a window
+            if (!covered(*cur, x, y + cur->viewTop) && differs(home[d], exact ? 0xFF000000u | c[0] | c[1] << 8 | c[2] << 16 : cur->nativeTrue[v])) { (act[d] ? badActor : bad)++; if (std::getenv("RDS_BAD")) std::fprintf(stderr, "BAD %d,%d %06x %06x\n", x, y, home[d] & 0xFFFFFF, exact ? c[0] | c[1] << 8 | c[2] << 16 : cur->nativeTrue[v] & 0xFFFFFF); bx0 = std::min(bx0, x); bx1 = std::max(bx1, x); by0 = std::min(by0, y); by1 = std::max(by1, y); }
         }
         // Lean a quarter of the viewing distance: about 40 cm for a room seen from 1.5 m.
         const float L = scene.p.dist * .25f; int holes = 0;
@@ -119,13 +122,14 @@ int main(int argc, char **argv) {
                 while (host.running() && SDL_GetTicks() - t < 1500) { n = host.room(); if (n && n->in(room) && n->camLeft != cam) { cam = n->camLeft; still = n->frame; } if (n && n->frame >= f + 5 && n->frame >= still + 4) break; SDL_Delay(1); }   // the game's camera has come to rest
                 if (!n || !n->in(room)) break;
                 adopt(n); const auto p = render({}, 1, nullptr); int wrong = 0;
-                for (int r = 0; r < cur->h; ++r) for (int c = 0; c < cur->viewW; ++c) { const std::uint8_t *q = &cur->palette[cur->native[(std::size_t)r * cur->viewW + c] * 3]; wrong += !covered(*cur, c, r + cur->viewTop) && !(cur->where && !cur->text.empty() && cur->text[(std::size_t)r * cur->viewW + c] != 0xFD) && p[(std::size_t)r * cur->w + c + cur->camLeft] != (0xFF000000u | q[0] | q[1] << 8 | q[2] << 16); }
+                exact = cur->nativeTrue.empty();
+                for (int r = 0; r < cur->h; ++r) for (int c = 0; c < cur->viewW; ++c) { const std::uint8_t *q = &cur->palette[cur->native[(std::size_t)r * cur->viewW + c] * 3]; wrong += !covered(*cur, c, r + cur->viewTop) && !(cur->where && !cur->text.empty() && cur->text[(std::size_t)r * cur->viewW + c] != 0xFD) && differs(p[(std::size_t)r * cur->w + c + cur->camLeft], cur->nativeTrue.empty() ? 0xFF000000u | q[0] | q[1] << 8 | q[2] << 16 : cur->nativeTrue[(std::size_t)r * cur->viewW + c]); }
                 bool seen = false; for (auto &a : cur->actors) seen |= a.id == cur->ego && a.bx < cur->camLeft + cur->viewW && a.bx + a.bw > cur->camLeft;
                 if (std::getenv("RDS_SIZE")) for (std::size_t i = 0; i < cur->actors.size() && i < scene.actors.size(); ++i) if (const auto &a = cur->actors[i]; a.id == cur->ego && seen) std::printf("SIZE %d row %d scale %d high %d t %.3f\n", room, a.y, a.scaleY, a.bh, deep(scene.actors[i].t));      // high * t: how tall the hero really stands there
                 tried += seen; if (wrong > 3) { ++wrongAt;
                     if (wrong > most) {                      // the worst place: original, ours, and where they differ
                         const int vw = cur->viewW, vh = cur->h; std::vector<std::uint32_t> o((std::size_t)vw * 3 * vh);
-                        for (int r = 0; r < vh; ++r) for (int c = 0; c < vw; ++c) { const std::uint8_t *q = &cur->palette[cur->native[(std::size_t)r * vw + c] * 3]; const std::uint32_t is = 0xFF000000u | q[0] | q[1] << 8 | q[2] << 16, we = p[(std::size_t)r * cur->w + c + cur->camLeft]; auto *l = &o[(std::size_t)r * vw * 3]; l[c] = is; l[vw + c] = we; l[2 * vw + c] = is == we ? (is >> 2 & 0x3F3F3F) | 0xFF000000u : 0xFF00FFFFu; }
+                        for (int r = 0; r < vh; ++r) for (int c = 0; c < vw; ++c) { const std::uint8_t *q = &cur->palette[cur->native[(std::size_t)r * vw + c] * 3]; const std::uint32_t is = cur->nativeTrue.empty() ? 0xFF000000u | q[0] | q[1] << 8 | q[2] << 16 : cur->nativeTrue[(std::size_t)r * vw + c], we = p[(std::size_t)r * cur->w + c + cur->camLeft]; auto *l = &o[(std::size_t)r * vw * 3]; l[c] = is; l[vw + c] = we; l[2 * vw + c] = !differs(is, we) ? (is >> 2 & 0x3F3F3F) | 0xFF000000u : 0xFF00FFFFu; }
                         stbi_write_png((shot + "_walk.png").c_str(), vw * 3, vh, 4, o.data(), vw * 12);
                     }
                     most = std::max(most, wrong); list += " " + std::to_string(x) + "," + std::to_string(y) + "(" + std::to_string(wrong) + ")"; }

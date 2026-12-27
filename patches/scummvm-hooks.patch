@@ -1562,6 +1562,245 @@ index 51fcc649..9595ccf3 100644
  protected:
  	SkyAction _action;
  	Common::KeyState _keyPressed;
+diff --git a/engines/wintermute/ad/ad_game.cpp b/engines/wintermute/ad/ad_game.cpp
+index 1486a10e..86cce230 100644
+--- a/engines/wintermute/ad/ad_game.cpp
++++ b/engines/wintermute/ad/ad_game.cpp
+@@ -73,6 +73,8 @@
+ #include "common/config-manager.h"
+ #include "common/str.h"
+ 
++#include "engines/wintermute/base/gfx/osystem/base_render_osystem.h"
++
+ namespace Wintermute {
+ 
+ IMPLEMENT_PERSISTENT(AdGame, true)
+@@ -1961,6 +1963,9 @@ bool AdGame::displayContent(bool doUpdate, bool displayAll) {
+ 	}
+ 
+ 	// playing exclusive video?
++	rdsTag(kRdsOther);
++	if (_videoPlayer->isPlaying() || (_theoraPlayer && _theoraPlayer->isPlaying()))
++		rdsTag(kRdsVideo);
+ 	if (_videoPlayer->isPlaying()) {
+ 		if (doUpdate) {
+ 			_videoPlayer->update();
+@@ -1999,9 +2004,11 @@ bool AdGame::displayContent(bool doUpdate, bool displayAll) {
+ 		// display in-game windows
+ 		displayWindows(true);
+ 		if (_inventoryBox) {
++			rdsTag(kRdsWindow, _inventoryBox);
+ 			_inventoryBox->display();
+ 		}
+ 		if (_stateEx == GAME_WAITING_RESPONSE) {
++			rdsTag(kRdsWindow, _responseBox);
+ 			_responseBox->display();
+ 		}
+ 		if (_indicatorDisplay) {
+@@ -2014,22 +2021,27 @@ bool AdGame::displayContent(bool doUpdate, bool displayAll) {
+ 		}
+ 
+ 		if (doUpdate || displayAll) {
++			rdsTag(kRdsOther);
+ 			_accessMgr->displayBeforeGUI();
+ 
+ 			// display normal windows
+ 			displayWindows(false);
+ 
++			rdsTag(kRdsOther);
+ 			_accessMgr->displayAfterGUI();
+ 
+ 			setActiveObject(_game->_renderer->getObjectAt(p.x, p.y));
+ 
+ 			// textual info
++			rdsTag(kRdsTalk);
+ 			if (_accessGlobalPaused)
+ 				displaySentences(false);
+ 			else
+ 				displaySentences(_state == GAME_FROZEN);
+ 
++			rdsTag(kRdsCursor);
+ 			showCursor();
++			rdsTag(kRdsFade);
+ 
+ 			if (_fader) {
+ 				_fader->display();
+diff --git a/engines/wintermute/ad/ad_scene.cpp b/engines/wintermute/ad/ad_scene.cpp
+index f5531c57..7793bda8 100644
+--- a/engines/wintermute/ad/ad_scene.cpp
++++ b/engines/wintermute/ad/ad_scene.cpp
+@@ -70,6 +70,8 @@
+ #include "engines/wintermute/base/gfx/3dlight.h"
+ #endif
+ 
++#include "engines/wintermute/base/gfx/osystem/base_render_osystem.h"
++
+ namespace Wintermute {
+ 
+ IMPLEMENT_PERSISTENT(AdScene, false)
+@@ -1161,6 +1163,8 @@ bool AdScene::traverseNodes(bool doUpdate) {
+ 
+ 	//////////////////////////////////////////////////////////////////////////
+ 	// *** display/update everything
++	if (!doUpdate)
++		rdsTag(kRdsScene, this);
+ 	_game->_renderer->setup2D();
+ 
+ 	// for each layer
+@@ -1205,6 +1209,8 @@ bool AdScene::traverseNodes(bool doUpdate) {
+ 			_game->_offsetPercentY = (float)(_offsetTop - viewportY) / ((float)_layers[j]->_height - viewportHeight) * 100.0f;
+ 		}
+ 
++		if (!doUpdate)
++			rdsTag(kRdsLayer, _layers[j], j);
+ #ifdef ENABLE_WME3D
+ 		// render depth info for stencil shadows
+ 		if (!doUpdate && _geom && _layers[j]->_main) {
+@@ -1229,6 +1235,7 @@ bool AdScene::traverseNodes(bool doUpdate) {
+ 					if (doUpdate) {
+ 						node->_entity->update();
+ 					} else {
++						rdsTag(kRdsEntity, node->_entity, k);
+ 						node->_entity->display();
+ 					}
+ #else
+@@ -1259,6 +1266,7 @@ bool AdScene::traverseNodes(bool doUpdate) {
+ 				}
+ 
+ 				if (!doUpdate) {
++					rdsTag(kRdsRegion, node->_region, k);
+ 					displayRegionContent(node->_region);
+ 				}
+ 			}
+@@ -1274,6 +1282,7 @@ bool AdScene::traverseNodes(bool doUpdate) {
+ 			if (doUpdate) {
+ 				updateFreeObjects();
+ 			} else {
++				rdsTag(kRdsRegion);
+ 				displayRegionContent(nullptr);
+ 			}
+ 		}
+@@ -1290,6 +1299,8 @@ bool AdScene::traverseNodes(bool doUpdate) {
+ 	// restore state
+ 	_game->setOffset(origX, origY);
+ 	_game->_renderer->setup2D();
++	if (!doUpdate)
++		rdsTag(kRdsFade);
+ 
+ 	// display/update fader
+ 	if (_fader) {
+@@ -1454,6 +1465,7 @@ bool AdScene::displayRegionContent(AdRegion *region, bool display3DOnly) {
+ #endif
+ 
+ 		if (_game->_editorMode || !obj->_editorOnly) {
++			rdsTag(kRdsObject, obj);
+ 			obj->display();
+ 		}
+ 		obj->_drawn = true;
+diff --git a/engines/wintermute/base/base_active_rect.cpp b/engines/wintermute/base/base_active_rect.cpp
+index 80e27b1a..b251b963 100644
+--- a/engines/wintermute/base/base_active_rect.cpp
++++ b/engines/wintermute/base/base_active_rect.cpp
+@@ -33,6 +33,7 @@
+ #include "engines/wintermute/platform_osystem.h"
+ 
+ namespace Wintermute {
++bool g_rdsWmeWide = false; // RetroDepth: the whole scene is in sight, places outside the screen answer too
+ 
+ //////////////////////////////////////////////////////////////////////
+ BaseActiveRect::BaseActiveRect(BaseGame *inGame) : BaseClass(inGame) {
+@@ -113,6 +114,8 @@ BaseActiveRect::~BaseActiveRect() {
+ 
+ //////////////////////////////////////////////////////////////////////////
+ void BaseActiveRect::clipRect() {
++	if (g_rdsWmeWide)
++		return;
+ 	Common::Rect32 rc;
+ 	bool customViewport;
+ 	_game->getCurrentViewportRect(&rc, &customViewport);
+diff --git a/engines/wintermute/base/base_game.cpp b/engines/wintermute/base/base_game.cpp
+index e6a2bdf5..4682ca07 100644
+--- a/engines/wintermute/base/base_game.cpp
++++ b/engines/wintermute/base/base_game.cpp
+@@ -93,6 +93,8 @@
+ #endif
+ #endif
+ 
++#include "engines/wintermute/base/gfx/osystem/base_render_osystem.h"
++
+ namespace Wintermute {
+ 
+ //////////////////////////////////////////////////////////////////////
+@@ -4434,7 +4436,7 @@ bool BaseGame::displayWindows(bool inGame) {
+ 	// display all windows
+ 	for (int32 i = 0; i < _windows.getSize(); i++) {
+ 		if (_windows[i]->_visible && _windows[i]->_inGame == inGame) {
+-
++			rdsTag(kRdsWindow, _windows[i], i);
+ 			res = _windows[i]->display();
+ 			if (DID_FAIL(res)) {
+ 				return res;
+diff --git a/engines/wintermute/base/gfx/osystem/base_render_osystem.cpp b/engines/wintermute/base/gfx/osystem/base_render_osystem.cpp
+index 2834ea22..a61f7c52 100644
+--- a/engines/wintermute/base/gfx/osystem/base_render_osystem.cpp
++++ b/engines/wintermute/base/gfx/osystem/base_render_osystem.cpp
+@@ -44,6 +44,10 @@
+ #define DIRTY_RECT_LIMIT 800
+ 
+ namespace Wintermute {
++void (*g_rdsWmeTag)(int, void *, int) = nullptr;
++void (*g_rdsWmeDraw)(BaseSurfaceOSystem *, const Graphics::Surface *, const Common::Rect &, const Common::Rect &, const Graphics::TransformStruct &) = nullptr;
++void (*g_rdsWmeGone)(BaseSurfaceOSystem *) = nullptr;
++void (*g_rdsWmeFrame)(const Graphics::Surface *) = nullptr;
+ 
+ BaseRenderer *makeOSystemRenderer(BaseGame *inGame) {
+ 	return new BaseRenderOSystem(inGame);
+@@ -196,6 +200,8 @@ bool BaseRenderOSystem::flip() {
+ 	}
+ 	_lastFrameIter = _renderQueue.end();
+ 
++	if (g_rdsWmeFrame)
++		g_rdsWmeFrame(_renderSurface->surfacePtr());
+ 	g_system->updateScreen();
+ 
+ 	return STATUS_OK;
+@@ -259,6 +265,8 @@ Graphics::PixelFormat BaseRenderOSystem::getPixelFormat() const {
+ 
+ void BaseRenderOSystem::drawSurface(BaseSurfaceOSystem *owner, const Graphics::Surface *surf,
+                                     Common::Rect *srcRect, Common::Rect *dstRect, Graphics::TransformStruct &transform) {
++	if (g_rdsWmeDraw)
++		g_rdsWmeDraw(owner, surf, *srcRect, *dstRect, transform);
+ 	if (_disableDirtyRects) {
+ 		RenderTicket *ticket = new RenderTicket(owner, surf, srcRect, dstRect, transform);
+ 		ticket->_wantsDraw = true;
+@@ -309,6 +317,8 @@ void BaseRenderOSystem::invalidateTicket(RenderTicket *renderTicket) {
+ }
+ 
+ void BaseRenderOSystem::invalidateTicketsFromSurface(BaseSurfaceOSystem *surf) {
++	if (g_rdsWmeGone)
++		g_rdsWmeGone(surf);
+ 	RenderQueueIterator it;
+ 	for (it = _renderQueue.begin(); it != _renderQueue.end(); ++it) {
+ 		if ((*it)->_owner == surf) {
+diff --git a/engines/wintermute/base/gfx/osystem/base_render_osystem.h b/engines/wintermute/base/gfx/osystem/base_render_osystem.h
+index be98fceb..6c84f960 100644
+--- a/engines/wintermute/base/gfx/osystem/base_render_osystem.h
++++ b/engines/wintermute/base/gfx/osystem/base_render_osystem.h
+@@ -37,6 +37,14 @@
+ #include "graphics/transform_struct.h"
+ 
+ namespace Wintermute {
++// RetroDepth: who is about to draw, what is drawn, which picture has changed or gone, and the finished frame.
++class BaseSurfaceOSystem;
++enum RdsWme { kRdsOther, kRdsScene, kRdsLayer, kRdsEntity, kRdsRegion, kRdsObject, kRdsWindow, kRdsTalk, kRdsCursor, kRdsFade, kRdsVideo };
++extern void (*g_rdsWmeTag)(int what, void *who, int number);
++extern void (*g_rdsWmeDraw)(BaseSurfaceOSystem *owner, const Graphics::Surface *surf, const Common::Rect &src, const Common::Rect &dst, const Graphics::TransformStruct &transform);
++extern void (*g_rdsWmeGone)(BaseSurfaceOSystem *owner);
++extern void (*g_rdsWmeFrame)(const Graphics::Surface *screen);
++inline void rdsTag(int what, void *who = nullptr, int number = 0) { if (g_rdsWmeTag) g_rdsWmeTag(what, who, number); }
+ class BaseSurfaceOSystem;
+ class RenderTicket;
+ /**
 diff --git a/graphics/tinygl/vertex.cpp b/graphics/tinygl/vertex.cpp
 index fa99885e..753a6717 100644
 --- a/graphics/tinygl/vertex.cpp

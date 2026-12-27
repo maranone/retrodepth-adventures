@@ -37,7 +37,7 @@ const Known kKnown[] = {{"tentacle", "Day of the Tentacle"}, {"monkey", "Monkey 
     {"monkey2", "Monkey Island 2"}, {"atlantis", "Fate of Atlantis"}, {"samnmax", "Sam & Max"}, {"ft", "Full Throttle", ".la0", ".la1"}, {"dig", "The Dig", ".la0", ".la1"},
     {"comi", "Curse of Monkey Island", ".la0", ".la2"}};
 // Older games with depth: their files are called the same in all of them.
-const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}, {"bladerunner", ""}, {"grim", ""}, {"ags", ""}};      // the games of version.txt this version knows
+const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}, {"bladerunner", ""}, {"grim", ""}, {"ags", ""}, {"wme", ""}};      // the games of version.txt this version knows
 // Sierra's games all have files of the same names: the version is told by the size of the index, some languages by that of the messages.
 struct Sierra { int map; const char *title, *language; int msg = 0; };
 // Coktel Vision's: told by the size of their only common file. Those with several languages: see speaks().
@@ -205,6 +205,11 @@ void Shelf::scan() {
         // Adventure Game Studio: the file has the game's name. Its rooms get their depth by themselves.
         if (!found) for (auto &[f, p] : files) if (studio(p, f)) {
             ShelfGame g; g.title = f == "ac2game.dat" ? folder : utf8(p.stem()); g.note = "Automatic depth"; place(g, dir, "ags"); games.push_back(std::move(g)); found = true; break;
+        }
+        // Wintermute Engine: packages, .dcp. The first is data.dcp; the others are languages and voices.
+        if (!found && files.count("data.dcp")) {
+            ShelfGame g; g.title = depth ? folder : "Wintermute game"; for (auto &[f, p] : files) if (f.size() > 4 && f.substr(f.size() - 4) == ".exe" && f != "game.exe" && f != "wme.exe" && f != "settings.exe" && f.rfind("unins", 0) && !depth) { g.title = utf8(p.stem()); break; }
+            g.note = "Automatic depth"; place(g, dir, "wme"); games.push_back(std::move(g)); found = true;
         }
         if (!found && files.count("intro.stk")) {
             const auto size = (int)fs::file_size(files["intro.stk"], e); const Gob *is = nullptr; for (auto &k : kGob) if (k.size == size) { is = &k; break; }

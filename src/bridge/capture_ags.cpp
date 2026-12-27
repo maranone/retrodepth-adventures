@@ -31,6 +31,7 @@
 #include "ags/shared/gui/gui_main.h"
 #include "ags/globals.h"
 #include "capture_ags.h"
+#include "true_colours.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -39,34 +40,7 @@ namespace AGS3 {
 extern void (*g_rdsAgsHook)(); extern int g_rdsAgsWide;
 using AGS::Shared::Bitmap;
 
-static constexpr int kFirst = 1, kLast = 0xFC;      // colours; 0xFD: "nothing"
-// --- colours
-struct Colours {
-    ::std::array<uint8_t, 768> pal{}; ::std::vector<int16_t> to; int used = 0, room = -999, missed = 0;
-    void reset(int r) { pal.fill(0); to.assign(65536, -1); used = kFirst; room = r; missed = 0; }
-    int nearest(int r, int g, int b, int &far_) const { int best = kFirst; far_ = 1 << 30; for (int i = kFirst; i < used; ++i) { const int x = pal[i * 3] - r, y = pal[i * 3 + 1] - g, z = pal[i * 3 + 2] - b, d = 3 * x * x + 4 * y * y + 2 * z * z; if (d < far_) { far_ = d; best = i; } } return best; }
-    static int key(uint32 c) { return (c >> 8 & 0xF800) | (c >> 5 & 0x07E0) | (c >> 3 & 0x1F); }
-    void put(int r, int g, int b) { if (used > kLast) return; uint8_t *p = &pal[used++ * 3]; p[0] = (uint8_t)r; p[1] = (uint8_t)g; p[2] = (uint8_t)b; }
-    uint8_t index(uint32 c) {
-        int16_t &t = to[key(c)]; if (t >= 0) return (uint8_t)t; const int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255; int d; const int n = nearest(r, g, b, d);
-        if (d > 60 && used <= kLast) { t = (int16_t)used; put(r, g, b); } else { t = (int16_t)n; if (d > 1500) ++missed; } return (uint8_t)t;
-    }
-    // The room's picture first: up to 190 colours, split where they differ most. The rest is for people and things.
-    void learn(const ::std::vector<uint32> &px) {
-        ::std::vector<int> count(65536); for (uint32 c : px) ++count[key(c)];
-        struct Dot { uint8_t c[3]; int n; }; ::std::vector<Dot> d; for (int k = 0; k < 65536; ++k) if (count[k]) d.push_back({{(uint8_t)((k >> 11) * 255 / 31), (uint8_t)((k >> 5 & 63) * 255 / 63), (uint8_t)((k & 31) * 255 / 31)}, count[k]});
-        struct Box { int a, b; }; ::std::vector<Box> box{{0, (int)d.size()}};
-        while ((int)box.size() < 190) {
-            double worst = 0; int at = -1, ax = 0;
-            for (int i = 0; i < (int)box.size(); ++i) { if (box[i].b - box[i].a < 2) continue; double n = 0, s[3] = {}, q[3] = {}; for (int k = box[i].a; k < box[i].b; ++k) { n += d[k].n; for (int c = 0; c < 3; ++c) { s[c] += (double)d[k].n * d[k].c[c]; q[c] += (double)d[k].n * d[k].c[c] * d[k].c[c]; } } for (int c = 0; c < 3; ++c) if (const double v = q[c] - s[c] * s[c] / n; v > worst) { worst = v; at = i; ax = c; } }
-            if (at < 0) break; Box &o = box[at]; double n = 0, s = 0; for (int k = o.a; k < o.b; ++k) { n += d[k].n; s += (double)d[k].n * d[k].c[ax]; } const double mean = s / n;
-            const int m = (int)(::std::partition(d.begin() + o.a, d.begin() + o.b, [&](const Dot &q) { return q.c[ax] <= mean; }) - d.begin()); if (m == o.a || m == o.b) break; const Box more{m, o.b}; o.b = m; box.push_back(more);
-        }
-        for (auto &o : box) { double n = 0, s[3] = {}; for (int k = o.a; k < o.b; ++k) { n += d[k].n; for (int c = 0; c < 3; ++c) s[c] += (double)d[k].n * d[k].c[c]; } if (n) put((int)(s[0] / n + .5), (int)(s[1] / n + .5), (int)(s[2] / n + .5)); }
-        for (uint32 c : px) { int16_t &t = to[key(c)]; if (t < 0) { int far_; t = (int16_t)nearest(c >> 16 & 255, c >> 8 & 255, c & 255, far_); } }
-    }
-};
-
+using rds::Colours;
 struct RdsAgsCapture {
     using Bytes = ::std::vector<uint8_t>;
     static constexpr int kGone = 0xFD, kObjects = 400, kOverlays = 700, kWindows = 850;      // numbers of what is no character
@@ -88,27 +62,15 @@ struct RdsAgsCapture {
     }
     static uint32 solid(const Bitmap &b, int x, int y) { if (b.GetColorDepth() == 32) return ((const uint32 *)b.GetScanLine(y))[x] | 0xFF000000u; const uint32 c = dot(b, x, y, false); return c ? c : b.GetColorDepth() == 16 ? 0xFFFF00FFu : 0xFF000000u; }
 
-    // Half-transparent dots become a veil (glass, fog, light), but not if they only smooth an edge: then they are there or not. w, h: stretched to this size.
+    // w, h: stretched to this size.
     static bool sprite(rds::ActorSprite &a, const Bitmap *b, bool alpha, int see, int w = 0, int h = 0) {
-        if (!b || b->GetWidth() < 1 || b->GetHeight() < 1) return false; const int bw = b->GetWidth(), bh = b->GetHeight(); a.bw = w > 0 ? w : bw; a.bh = h > 0 ? h : bh; a.pixels.assign((::std::size_t)a.bw * a.bh, 0); a.alpha.assign(a.pixels.size(), 0); a.veil = nullptr;
-        static ::std::vector<uint32> px; px.resize(a.pixels.size()); long soft = 0, all = 0;
-        for (int y = 0; y < a.bh; ++y) for (int x = 0; x < a.bw; ++x) { const uint32 c = dot(*b, a.bw == bw ? x : x * bw / a.bw, a.bh == bh ? y : y * bh / a.bh, alpha), k = (c >> 24) * see / 255; px[(::std::size_t)y * a.bw + x] = k < 6 ? 0 : (c & 0xFFFFFF) | k << 24; }
-        auto half = [&](int x, int y) { const uint32 k = px[(::std::size_t)y * a.bw + x] >> 24; return k && k < 236; };
-        for (int y = 0; y < a.bh; ++y) for (int x = 0; x < a.bw; ++x) if (px[(::std::size_t)y * a.bw + x]) { ++all; soft += half(x, y) && (!x || half(x - 1, y)) && (x == a.bw - 1 || half(x + 1, y)) && (!y || half(x, y - 1)) && (y == a.bh - 1 || half(x, y + 1)); }
-        if (!all) return false; const bool veiled = soft > 12 && soft * 40 > all; bool any = veiled; ::std::vector<uint32> v; if (veiled) v.resize(px.size());
-        for (::std::size_t i = 0; i < px.size(); ++i) { const uint32 c = px[i], k = c >> 24; if (k >= (veiled ? 236u : 110u)) { a.pixels[i] = col.index(c); a.alpha[i] = 255; any = true; } else if (veiled && k) v[i] = k << 24 | (c & 255) * k / 255 << 16 | (c >> 8 & 255) * k / 255 << 8 | (c >> 16 & 255) * k / 255; }
-        if (veiled) a.veil = ::std::make_shared<const ::std::vector<uint32_t>>(v.begin(), v.end()); return any;
+        if (!b || b->GetWidth() < 1 || b->GetHeight() < 1) return false; const int bw = b->GetWidth(), bh = b->GetHeight(); a.bw = w > 0 ? w : bw; a.bh = h > 0 ? h : bh;
+        static ::std::vector<uint32_t> px; px.resize((::std::size_t)a.bw * a.bh); for (int y = 0; y < a.bh; ++y) for (int x = 0; x < a.bw; ++x) { const uint32 c = dot(*b, a.bw == bw ? x : x * bw / a.bw, a.bh == bh ? y : y * bh / a.bh, alpha), k = (c >> 24) * see / 255; px[(::std::size_t)y * a.bw + x] = k < 6 ? 0 : (c & 0xFFFFFF) | k << 24; }
+        return rds::cutSprite(a, px, col);
     }
-    // The same veil as in the last frame stays the same object: nothing has to be sent to the graphics chip again.
-    inline static ::std::vector<::std::pair<int, rds::Veil>> kept, keeping;
-    static void keep(int id, rds::Veil &v) { if (!v) return; for (auto &k : kept) if (k.first == id && *k.second == *v) { v = k.second; break; } keeping.push_back({id, v}); }
-    // Only what lies inside the room.
-    static bool clip(rds::ActorSprite &a, int w, int h) {
-        const int x0 = ::std::max(0, a.bx), y0 = ::std::max(0, a.by), x1 = ::std::min(w, a.bx + a.bw), y1 = ::std::min(h, a.by + a.bh); if (x0 >= x1 || y0 >= y1) return false; if (x0 == a.bx && y0 == a.by && x1 - x0 == a.bw && y1 - y0 == a.bh) return true;
-        if (a.veil) { ::std::vector<uint32_t> v; v.reserve((::std::size_t)(x1 - x0) * (y1 - y0)); for (int y = y0; y < y1; ++y) for (int x = x0; x < x1; ++x) v.push_back((*a.veil)[(::std::size_t)(y - a.by) * a.bw + x - a.bx]); a.veil = ::std::make_shared<const ::std::vector<uint32_t>>(::std::move(v)); }
-        Bytes p, q; for (int y = y0; y < y1; ++y) for (int x = x0; x < x1; ++x) { const ::std::size_t i = (::std::size_t)(y - a.by) * a.bw + x - a.bx; p.push_back(a.pixels[i]); q.push_back(a.alpha[i]); }
-        a.bx = x0; a.by = y0; a.bw = x1 - x0; a.bh = y1 - y0; a.pixels = ::std::move(p); a.alpha = ::std::move(q); return true;
-    }
+    inline static rds::VeilStore veils;
+    static void keep(int id, rds::Veil &v) { veils.keep(id, v); }
+    static bool clip(rds::ActorSprite &a, int w, int h) { return rds::clipSprite(a, w, h); }
 
     // A bar or a curtain of one single dark colour over the whole width: cinema bars, or the game fading out. 2: hides the whole room.
     static int curtain(const rds::ActorSprite &a, int left, int viewW, int h) {
@@ -161,7 +123,7 @@ struct RdsAgsCapture {
     static uint64_t sum(const Bitmap &b) { uint64_t k = 1469598103934665603ull; const int n = b.GetWidth() * b.GetBPP() / 4; for (int y = 0; y < b.GetHeight(); ++y) { const uint32 *l = (const uint32 *)b.GetScanLine(y); for (int x = 0; x < n; ++x) k = (k ^ l[x]) * 1099511628211ull; } return k; }
     inline static uint64_t painted = 0;
 
-    static ::std::shared_ptr<rds::RoomSnapshot> take() { g_rdsAgsWide = 0; keeping.clear(); pretend(); auto s = see(); kept.swap(keeping); return s; }
+    static ::std::shared_ptr<rds::RoomSnapshot> take() { g_rdsAgsWide = 0; veils.begin(); pretend(); auto s = see(); veils.end(); return s; }
     static ::std::shared_ptr<rds::RoomSnapshot> see() {
         const int at = _G(displayed_room); if (at < 0 || !_G(croom) || !_G(gfxDriver) || _GP(play).screen_is_faded_out || _GP(play).complete_overlay_on) return nullptr;
         auto &R = _GP(thisroom); const Bitmap *bg = R.BgFrames[_GP(play).bg_frame].Graphic.get(); const Bitmap *screen = _G(gfxDriver)->GetMemoryBackBuffer(); if (!bg || !screen) return nullptr;
@@ -273,7 +235,7 @@ struct RdsAgsCapture {
 
 namespace rds {
 using Cap = AGS3::RdsAgsCapture; bool agsButtons = false;
-void agsStart(void (*what)()) { Cap::tell = what; Cap::room = -999; Cap::frame = -1; Cap::shown.clear(); Cap::opens = false; Cap::kept.clear(); AGS3::g_rdsAgsWide = 0; AGS3::g_rdsAgsHook = what ? Cap::hook : nullptr; }
+void agsStart(void (*what)()) { Cap::tell = what; Cap::room = -999; Cap::frame = -1; Cap::shown.clear(); Cap::opens = false; Cap::veils = {}; AGS3::g_rdsAgsWide = 0; AGS3::g_rdsAgsHook = what ? Cap::hook : nullptr; }
 ::std::shared_ptr<RoomSnapshot> agsCapture(bool checks) { Cap::checks = checks; return Cap::take(); }
 // Asked for again until the room is there: a game that is just starting, or entering another room, forgets it.
 static int g_want = -1, g_since = 0;
