@@ -531,7 +531,7 @@ static int runGame() {
     std::vector<std::string> a = {"rdscumm", "--path=" + g.opt.gameDir, "--savepath=" + g.opt.dataDir, "--subtitles"};
     if (g.opt.saveSlot >= 0) a.push_back("--save-slot=" + std::to_string(g.opt.saveSlot));
     { std::error_code e; for (const char *d : {"engine-data", "third_party/scummvm/dists/engine-data"}) if (std::filesystem::exists(std::filesystem::path(d) / "kyra.dat", e)) { a.push_back("--extrapath=" + std::filesystem::absolute(d, e).string()); break; } }      // tables ScummVM needs for some engines
-    { std::error_code e; if (!std::filesystem::exists("engine-data/scummremastered.zip", e) && std::filesystem::exists("third_party/scummvm/gui/themes/scummremastered.zip", e)) a.push_back("--themepath=" + std::filesystem::absolute("third_party/scummvm/gui/themes", e).string()); }      // the look of its menus; in a release it is with the tables
+    { std::error_code e; for (const char *d : {"engine-data", "third_party/scummvm/gui/themes"}) if (std::filesystem::exists(std::filesystem::path(d) / "scummremastered.zip", e)) { a.push_back("--themepath=" + std::filesystem::absolute(d, e).string()); break; } }      // the look of its menus. By name: not every engine lets it be found by searching
     if (manyLanguages(g.opt.gameDir)) a.push_back("--language=" + speaks(g.opt.gameDir));
     for (auto &x : g.opt.extraArgs) a.push_back(x);
     if (const char *k = getenv("RDS_BOOT")) a.push_back(std::string("--boot-param=") + k);        // tools: the makers' own way to start somewhere else

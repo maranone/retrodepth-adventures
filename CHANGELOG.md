@@ -2,7 +2,7 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
-## next
+## 1.12.1 (2026-12-28)
 - The menu for saving, loading and options (left menu button, F5) is easy to read, on Windows and on the Quest: clear letters, drawn with four times the dots, and pictures of your saved games. It was thin green lettering that fell apart in the headset.
 
 ## 1.12.0 (2026-12-28)
