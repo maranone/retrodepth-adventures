@@ -34,11 +34,11 @@ public:
     void drawSolid(const Mat4 &vp, const std::vector<float> &xyz, float r, float g, float b, float a, bool solid = false);
     void draw(const Mat4 &viewProj, const Mat4 *lettering = nullptr);   // lettering: speech placed elsewhere
     // Beyond the edges of a bent room: its own colours, mirrored and more and more blurred, all around the viewer.
-    void setAround(const RoomScene &s, const std::vector<std::uint8_t> &picture, const std::array<std::uint8_t, 768> &pal);
+    void setAround(const RoomScene &s, const std::vector<std::uint8_t> &picture, const std::array<std::uint8_t, 768> &pal, int left = 0, int width = 0);      // left, width: only this part of a wide picture
     float light = 1;                       // how bright the surroundings are; 0: black
     void drawAround(const Mat4 &viewProj, const float cam[3]);   // cam: the player, in room units
     // The room is seen through a frame (RoomScene::window): what sticks out of it is covered with the surroundings, or with nothing. False: no frame, or the player is past it.
-    bool setFrame(const RoomScene &s, const float cam[3], bool surroundings);
+    bool setFrame(const RoomScene &s, const float cam[3], bool surroundings, float left = 0, float right = 0);      // left, right: only these columns
     void noFrame() { frame_ = 0; }
 private:
     std::array<float, 4> fade_{1, 0, 0, 0};
@@ -48,7 +48,7 @@ private:
     bool coarse_ = false;                      // the flat picture has few dots
     std::vector<Gpu> fixed_, actors_, veils_, text_, board_[3]; unsigned vprog_ = 0; void veils(const Mat4 &vp, const std::vector<Gpu> &l);
     float aroom_[3] = {};   // floor height, wall distance, has a sky
-    unsigned plate_ = 0; unsigned prog_ = 0, pal_ = 0, sprog_ = 0, stex_ = 0, svao_ = 0, qprog_ = 0, qvao_ = 0, qvbo_ = 0, aprog_ = 0, gprog_ = 0, gsam_ = 0, atex_ = 0, asky_ = 0, avao_ = 0, avbo_ = 0; int an_ = 0; Perspective ap_; float aw_ = 1, ah_ = 1; int uVp_ = -1, uSize_ = -1, uRows_ = -1;
+    unsigned plate_ = 0; unsigned prog_ = 0, pal_ = 0, sprog_ = 0, stex_ = 0, svao_ = 0, qprog_ = 0, qvao_ = 0, qvbo_ = 0, aprog_ = 0, gprog_ = 0, gsam_ = 0, atex_ = 0, asky_ = 0, avao_ = 0, avbo_ = 0; int an_ = 0; Perspective ap_; float aleft_ = 0, aw_ = 1, ah_ = 1; int uVp_ = -1, uSize_ = -1, uRows_ = -1;
     unsigned gtex_ = 0; int uGlow_ = -1, uBit_ = -1, uRich_ = -1, uPush_ = -1, uLow_ = -1, uModel_ = -1, gActor_ = 0; bool gOn_ = false, gfresh_ = true;
     void around(const Mat4 &vp, const float cam[3], unsigned vao, int n, float size);
     int frame_ = 0; float fcam_[3] = {}, feye_[3] = {}; std::vector<float> ring_, hole_; void ringBuffer(const std::vector<float> &v); unsigned rvao_ = 0, rvbo_ = 0; void drawFrame(const Mat4 &vp);     // 1: surroundings, 2: nothing

@@ -162,7 +162,7 @@ void behind(const Grid &g, std::vector<int> &from, std::vector<float> &far_) {
 
 void updateDeep(RoomScene &o, const RoomSnapshot &s, const std::string &roomDir) {
     const Deep &d = *s.deep; const std::size_t n = (std::size_t)d.w * d.h; if (d.rgb.size() != n || !d.near_ || d.near_->size() != n) return;
-    const bool fresh = o.room != s.room || o.fixed.size() != 2 || !o.deep || o.shape != d.shape || o.p.dist != d.dist || (o.window > 0) != flatCards;
+    const bool fresh = o.room != s.room || o.fixed.size() != 2 || !o.deep || o.shape != d.shape || o.p.dist != d.dist || (o.window > 0) != (flatCards || movieCards);
     if (!o.work) o.work = std::make_shared<DeepWork>(); DeepWork &k_ = *o.work;
     if (o.room != s.room || !o.deep) { char name[32]; std::snprintf(name, sizeof name, "/%03d.room", s.room % 1000); o.file = loadRoomFile(roomDir + name); for (auto &e : o.file.errors) std::fprintf(stderr, "room %d: %s\n", s.room, e.c_str()); k_.made.clear(); k_.hand.clear(); k_.wall.clear();
         for (auto &l : o.file.layers) if (l.t > 0) { k_.hand.resize(n, 0.f); for (auto &q : l.polys) for (std::size_t i = 0; i < n; ++i) if (!k_.hand[i] && within(q.q, i % d.w + .5f, i / d.w + .5f)) k_.hand[i] = 1 / l.t; } }
@@ -171,7 +171,7 @@ void updateDeep(RoomScene &o, const RoomSnapshot &s, const std::string &roomDir)
         o.shape = d.shape; o.file.indoors = true; o.p = {}; o.p.eyeX = d.w * .5f; o.p.horizon = o.p.vanish = d.h * .5f; o.p.dist = d.dist; o.p.scale = 2; o.p.frontRow = (float)d.h; o.wallT = 2; o.tilt = d.tilt;
         std::vector<float> n1 = *d.near_; for (std::size_t i = 0; i < k_.hand.size(); ++i) if (k_.hand[i] > 0) n1[i] = k_.hand[i]; complete(k_, o.file, n1, d.w, d.h); const Grid g(n1, d.w, d.h, .03f); std::vector<float> far_; behind(g, k_.from, far_); 
         o.fixed.clear(); o.fixed.resize(2); auto l = std::make_shared<std::vector<Mesh>>(2); auto &front = (*l)[0], &back = (*l)[1]; for (auto *k : {&o.fixed, l.get()}) { (*k)[0].kind = Mesh::Background; (*k)[1].kind = Mesh::Sky; for (auto &m : *k) { m.texW = d.w; m.texH = d.h; m.rich.resize(n); } }
-        mesh(front, o.p, g, kFit); sheet(back, o.p, far_, d.w, d.h); o.window = 0; if (flatCards) { o.window = frameAt(n1, d.w, d.h); margin(front, o.p, n1, d.w, d.h, o.window * .9f); margin(back, o.p, far_, d.w, d.h, 0); } ++o.geometry; bounds(*l); o.solid = std::move(l);
+        mesh(front, o.p, g, kFit); sheet(back, o.p, far_, d.w, d.h); o.window = 0; if (flatCards || movieCards) { o.window = frameAt(n1, d.w, d.h); margin(front, o.p, n1, d.w, d.h, o.window * .9f); margin(back, o.p, far_, d.w, d.h, 0); } ++o.geometry; bounds(*l); o.solid = std::move(l);
     }
     if (fresh || o.fixed[0].rich != d.rgb) { o.fixed[0].rich = d.rgb; auto &r = o.fixed[1].rich; r.resize(n); for (std::size_t i = 0; i < n; ++i) r[i] = d.rgb[k_.from[i]]; ++o.texture; }
     o.actors.clear(); o.veils.clear();

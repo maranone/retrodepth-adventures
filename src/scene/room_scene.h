@@ -115,6 +115,7 @@ struct RoomScene {
 };
 extern std::atomic<bool> smoothEdges;                       // outlines drawn as curves instead of along the squares of the pixels
 extern std::atomic<bool> noFrame;                           // the frame is left out (a room on the table, seen from all sides)
+extern std::atomic<bool> movieCards;                        // the room is only seen from its own place, through a frame (VR: Movie)
 extern std::atomic<bool> flatCards;                         // people, things and lettering as flat cut-outs: no sides, no rounded fronts. Not for games that bring their own depth
 extern bool fillAtOnce;                        // tools: wait for that search
 

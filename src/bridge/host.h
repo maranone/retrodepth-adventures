@@ -11,7 +11,7 @@ namespace rds {
 // Saves and settings, one folder per game version: a save of one language does not fit another.
 inline std::string saveDir(std::string game) { while (!game.empty() && (game.back() == '/' || game.back() == '\\')) game.pop_back(); return "output/data/" + game.substr(game.find_last_of("/\\") + 1); }
 // How the pictures are drawn: smooth (curves, colours that flow) or with the original's pixels. One setting for everything, kept in the folder of the saves.
-inline std::atomic<bool> smoothLook{true}, flatThings{false};      // flatThings: people and things as flat cut-outs, without sides
+inline std::atomic<bool> smoothLook{true}, flatThings{false}, movieLook{false};      // flatThings: people and things as flat cut-outs, without sides
 inline std::atomic<int> edgeLight{100};      // VR: how bright the blurred surroundings are, in per cent; 0 = black
 void setEdgeLight(int percent, bool keep); void loadLook(const std::string &folder); void toggleLook(); void toggleThings();      // shelf.cpp
 struct HostOptions {

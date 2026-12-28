@@ -2,6 +2,9 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## next
+- New in VR, asked for by a player: *Movie* in the quick menu (hold the right stick pressed). The game is a screen with depth that stays still in front of you. Leaning does not change the picture, so there are no gaps behind things and nothing sticks out at the sides, also in Blade Runner. It works in all games, is remembered, and is off by default. Wide rooms scroll on it, as in the original.
+
 ## 1.11.0 (2026-12-28)
 - New game in 3D, on Windows and on the Quest: I Have No Mouth, and I Must Scream (DOS version, as sold by GOG and Steam), after a player's request. All five stories and the last chapter, 94 rooms. The depth comes from the game itself: where people can walk, how small they get far away, and what covers them; three rooms were corrected by hand.
 - Its verbs and pockets are below the room, as in the original, and in VR also in the wheel. Answers are chosen on the same panel. The choice of the five, films, close-ups and the page behind the disk symbol are shown flat.

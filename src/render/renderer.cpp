@@ -184,7 +184,7 @@ void Renderer::drawBoard(int which, const Mat4 &vp, int one, bool fresh) {
     veils(vp, board_[which]);
     glDisable(GL_DEPTH_TEST);
 }
-void Renderer::setAround(const RoomScene &s, const std::vector<std::uint8_t> &pic, const std::array<std::uint8_t, 768> &pal) {
+void Renderer::setAround(const RoomScene &s, const std::vector<std::uint8_t> &pic, const std::array<std::uint8_t, 768> &pal, int left, int width) {
     if (!aprog_) {
         aprog_ = glCreateProgram();
         glAttachShader(aprog_, shader(GL_VERTEX_SHADER, R"(layout(location=0) in vec3 p; uniform mat4 vp; uniform vec4 eye; out vec3 w; void main() { w = eye.xyz + p * eye.w; gl_Position = vp * vec4(eye.xyz + p * eye.w, 1.0); })"));
@@ -233,20 +233,20 @@ c = vec4(skyAt(q, a, len / length(d)) * light, 1.0); return;
         for (int i = 0; i < N; ++i) for (int j = 0; j < M; ++j) { put(i, j); put(i + 1, j); put(i + 1, j + 1); put(i, j); put(i + 1, j + 1); put(i, j + 1); }
         an_ = (int)v.size() / 3; glBindVertexArray(avao_); glBindBuffer(GL_ARRAY_BUFFER, avbo_); glBufferData(GL_ARRAY_BUFFER, v.size() * 4, v.data(), GL_STATIC_DRAW); glEnableVertexAttribArray(0); glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 12, nullptr);
     }
-    ap_ = s.p; if (s.deep) ap_.bend = 1 / s.p.dist; aw_ = (float)s.w; ah_ = (float)s.h; aroom_[0] = s.floor && !s.file.open ? -s.p.frontRow : 0; aroom_[1] = s.floor && (s.sky.empty() || s.file.indoors) ? s.wallT * s.p.dist * 1.02f : 0; aroom_[2] = !s.sky.empty() && !s.file.indoors;
+    ap_ = s.p; if (s.deep || s.window > 0) ap_.bend = 1 / s.p.dist; if (width <= 0 || left < 0 || left + width > s.w) { left = 0; width = s.w; } aleft_ = (float)left; aw_ = (float)width; ah_ = (float)s.h; aroom_[0] = s.floor && !s.file.open ? -s.p.frontRow : 0; aroom_[1] = s.floor && (s.sky.empty() || s.file.indoors) ? s.wallT * s.p.dist * 1.02f : 0; aroom_[2] = !s.sky.empty() && !s.file.indoors;
     auto put = [&](unsigned tex, const std::vector<std::uint8_t> &pic) {
-    std::vector<std::uint8_t> rgb(pic.size() * 3); for (std::size_t i = 0; i < pic.size(); ++i) for (int k = 0; k < 3; ++k) rgb[i * 3 + k] = pal[pic[i] * 3 + k];
+    const std::size_t rows = pic.size() / s.w; std::vector<std::uint8_t> rgb(rows * width * 3); for (std::size_t y = 0, i = 0; y < rows; ++y) for (int x = 0; x < width; ++x, ++i) for (int k = 0; k < 3; ++k) rgb[i * 3 + k] = pal[pic[y * s.w + left + x] * 3 + k];
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, tex); texParams();
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, s.w, s.h, 0, GL_RGB, GL_UNSIGNED_BYTE, rgb.data()); glGenerateMipmap(GL_TEXTURE_2D);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, width, s.h, 0, GL_RGB, GL_UNSIGNED_BYTE, rgb.data()); glGenerateMipmap(GL_TEXTURE_2D);
     };
     if (s.file.local.empty()) { put(atex_, pic); for (auto &m : s.fixed) if (m.kind == Mesh::Sky && !s.deep) put(asky_, m.tex); }
     else { put(atex_, surroundings(s, pic)); for (auto &m : s.fixed) if (m.kind == Mesh::Sky) put(asky_, surroundings(s, m.tex)); }
 }
-bool Renderer::setFrame(const RoomScene &s, const float cam[3], bool surroundings) {
+bool Renderer::setFrame(const RoomScene &s, const float cam[3], bool surroundings, float left, float right) {
     frame_ = 0; const Perspective &p = s.p; const float W = s.window, z = -W * p.dist; if (W <= 0 || cam[2] - p.dist < z + .04f * p.dist) return false;
     // A box around the player with a hole in its front wall. From the home eye.
-    const float B = 28 * p.dist, x0 = W * (1 - p.eyeX), x1 = W * (s.w - 1 - p.eyeX), y0 = W * (p.horizon - 1), y1 = W * (p.horizon - s.h + 1); ring_.clear();
+    const float B = 28 * p.dist, x0 = W * (std::max(1.f, left) - p.eyeX), x1 = W * ((right > left ? std::min(right, s.w - 1.f) : s.w - 1.f) - p.eyeX), y0 = W * (p.horizon - 1), y1 = W * (p.horizon - s.h + 1); ring_.clear();
     auto quad = [&](std::array<float, 3> a, std::array<float, 3> b, std::array<float, 3> c, std::array<float, 3> d) { for (auto &q : {a, b, c, a, c, d}) ring_.insert(ring_.end(), q.begin(), q.end()); };
     quad({-B, B, z}, {B, B, z}, {B, y0, z}, {-B, y0, z}); quad({-B, y1, z}, {B, y1, z}, {B, -B, z}, {-B, -B, z}); quad({-B, y0, z}, {x0, y0, z}, {x0, y1, z}, {-B, y1, z}); quad({x1, y0, z}, {B, y0, z}, {B, y1, z}, {x1, y1, z});
     quad({-B, B, z}, {-B, B, B}, {-B, -B, B}, {-B, -B, z}); quad({B, B, z}, {B, B, B}, {B, -B, B}, {B, -B, z}); quad({-B, B, z}, {B, B, z}, {B, B, B}, {-B, B, B}); quad({-B, -B, z}, {B, -B, z}, {B, -B, B}, {-B, -B, B}); quad({-B, B, B}, {B, B, B}, {B, -B, B}, {-B, -B, B});
@@ -269,7 +269,7 @@ void Renderer::drawAround(const Mat4 &vp, const float cam[3]) {
 void Renderer::around(const Mat4 &vp, const float cam[3], unsigned vao, int n, float size) {
     if (!aprog_ || ap_.bend <= 0) return;
     glDisable(GL_DEPTH_TEST); glUseProgram(aprog_); auto u = [&](const char *n) { return glGetUniformLocation(aprog_, n); };
-    glUniform1f(u("light"), light); glUniformMatrix4fv(u("vp"), 1, GL_FALSE, vp.data()); glUniform4f(u("eye"), ap_.eyeX, -ap_.horizon, ap_.dist, size); glUniform3f(u("cam"), cam[0], cam[1], cam[2]); glUniform3f(u("room"), aroom_[0], aroom_[1], aroom_[2]); glUniform2f(u("size"), aw_, ah_); glUniform4f(u("per"), ap_.eyeX, ap_.horizon, ap_.dist, ap_.bend);
+    glUniform1f(u("light"), light); glUniformMatrix4fv(u("vp"), 1, GL_FALSE, vp.data()); glUniform4f(u("eye"), ap_.eyeX, -ap_.horizon, ap_.dist, size); glUniform3f(u("cam"), cam[0], cam[1], cam[2]); glUniform3f(u("room"), aroom_[0], aroom_[1], aroom_[2]); glUniform2f(u("size"), aw_, ah_); glUniform4f(u("per"), ap_.eyeX - aleft_, ap_.horizon, ap_.dist, ap_.bend);
     if (aroom_[2] > 0) { glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, asky_); } glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, atex_); glBindVertexArray(vao); glDrawArrays(GL_TRIANGLES, 0, n);
 }
 void Renderer::setScreen(const ScreenFrame &f) {

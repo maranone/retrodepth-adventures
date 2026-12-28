@@ -322,3 +322,10 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - Changes in the engine: no notice box about the AdLib instrument files (GOG's copy lacks `SAMPLE.AD` and `SAMPLE.OPL`; ScummVM's own instruments are used), and loading a game saved before any music has played.
 - Tests: `RDS_ROOM=<room>` starts in a room (its chapter is chosen by itself; `chapter*1000+room` forces one), `RDS_TALK=1`, `RDS_TRACE=1`, `RDS_CHAPTER=1`. `rds_view`: 0 wrong dots in the scenery of all 94 rooms. Scene numbers without a picture (23, 26, 27, 32, 43, 45-50 and others) are unused and stop the engine.
 - Checked from the real start: each of the five stories begins; saving, `--slot`, the option page. Not played through. Not tried on a real headset yet.
+
+## Movie view in VR (28 December 2026)
+
+- `movieLook` (saved in `vr-view.txt`), `Vr::slant()`. A picture on a screen, drawn for eyes that never leave the room's own place, looks to a moving head exactly like the room slanted around the screen: a point at `d` times the screen's distance moves by `(1 - d)` times the head. So the room is drawn with that slant, by ordinary means, and `world()` / `local()` / `onward()` carry it: pointing, speech, voices and depth order need nothing of their own.
+- The frame is the one of *Edges: framed* (`window`, .85 where the game has no depth of its own); only the columns of the original view are shown, and `pan` follows the game's camera. No curved rooms, no levelling of tilted cameras, and entering a room does not turn the screen.
+- Tests: `RDS_MOVIE=1` (or another room), `bash output/movie.sh`: every dot of the screen shows the same dot of the game from eight places of the head. `RDS_SHOW=<folder>`: one recording filmed in every view.
+- Not tried on a real headset yet.

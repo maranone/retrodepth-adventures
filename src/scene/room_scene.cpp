@@ -16,7 +16,7 @@
 
 namespace rds {
 bool fillAtOnce = false;
-std::atomic<bool> noFrame{false}; std::atomic<bool> smoothEdges{false}; std::atomic<bool> flatCards{[] { const char *e = std::getenv("RDS_THINGS"); return e && std::string(e) == "flat"; }()};
+std::atomic<bool> noFrame{false}, movieCards{false}; std::atomic<bool> smoothEdges{false}; std::atomic<bool> flatCards{[] { const char *e = std::getenv("RDS_THINGS"); return e && std::string(e) == "flat"; }()};
 struct FillJob { std::size_t key = 0; int w = 0, h = 0; std::vector<std::uint8_t> picture, cut, palette; bool started = false; std::atomic<bool> done{false}; std::shared_ptr<const std::vector<int>> map; };
 namespace {
 

@@ -89,6 +89,7 @@ ROWS = [
  ("Blurred edges around the picture: darker, down to black", "Slider at the bottom of the quick menu: hold the trigger and drag", "-"),
  ("Smooth pictures / original pixels", "Hold the left stick pressed", "F2"),
  ("Things solid / flat cut-outs without sides", "Things in the quick menu", "F6"),
+ ("Movie: a screen with depth that stays still when you lean", "Movie in the quick menu", "-"),
  ("Blade Runner, Grim Fandango: edges open / framed", "Edges in the quick menu", "F6"),
  ("Adjusting depth and drawing cut-outs",),
  ("Start / finish", "Adjust depth in the quick menu", "F3"),
