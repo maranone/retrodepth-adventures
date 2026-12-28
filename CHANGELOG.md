@@ -2,7 +2,7 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
-## next
+## 1.12.0 (2026-12-28)
 - New in VR, asked for by a player: *Movie* in the quick menu (hold the right stick pressed). The game is a screen with depth that stays still in front of you. Leaning does not change the picture, so there are no gaps behind things and nothing sticks out at the sides, also in Blade Runner. It works in all games, is remembered, and is off by default. Wide rooms scroll on it, as in the original.
 
 ## 1.11.0 (2026-12-28)

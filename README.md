@@ -84,7 +84,7 @@ games' own menus stay as they are. If you prefer the pixels everywhere: the butt
 still stand at their own distance, like a film in 3D: the button *Things* in the menu and in the VR quick menu, or F6. It is remembered.
 Blade Runner and Grim Fandango bring their own 3D, without added sides. There the same button is called *Edges*: *framed* shows the room through a clean window and hides what sticks out of the picture when you lean.
 
-**Movie, in VR:** you would rather have depth like a film in 3D than a room to look around in? Hold the right stick pressed and choose *Movie*. The game becomes a screen with depth that stays
+**Movie, in VR (new in 1.12):** you would rather have depth like a film in 3D than a room to look around in? Hold the right stick pressed and choose *Movie*. The game becomes a screen with depth that stays
 still: leaning does not change the picture, so there are no gaps behind things. B / A bring the screen nearer or push it away, Y / X make it bigger or smaller. It works in all games and is remembered.
 
 All controls are in [CONTROLS.pdf](docs/CONTROLS.pdf). Any language works.
