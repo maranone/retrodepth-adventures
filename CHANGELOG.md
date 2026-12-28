@@ -2,6 +2,10 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## next
+- Games made with Adventure Game Studio, after a player's report about Nightmare Frames: the answers you can choose from in a conversation are visible. They could be clicked, but not seen, on Windows and on the Quest. The same goes for the engine's own box for saving and loading.
+- Windows of these games that lie on one another are stacked as in the game; parts of a lower one could cover a higher one.
+
 ## 1.10.0 (2026-12-27)
 - New game in 3D, on Windows and on the Quest: Broken Sword, The Shadow of the Templars (the original for Windows). About 90 rooms. The depth comes from the game itself: how small people get far away, and what the artists let them walk behind; a few rooms were corrected by hand.
 - Wide and high places are shown whole, and you can point and click everywhere in them. In VR a bag below the room opens George's pockets, on the desktop the key 8 does it, or the upper edge as in the original. Maps, close-ups and films are shown flat.

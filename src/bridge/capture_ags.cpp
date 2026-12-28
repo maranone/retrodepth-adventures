@@ -29,6 +29,8 @@
 #include "ags/shared/game/room_struct.h"
 #include "ags/shared/gfx/bitmap.h"
 #include "ags/shared/gui/gui_main.h"
+#include "ags/engine/gfx/ali_3d_scummvm.h"
+#include "ags/engine/ac/global_dialog.h"
 #include "ags/globals.h"
 #include "capture_ags.h"
 #include "true_colours.h"
@@ -37,13 +39,13 @@
 #include <cstring>
 
 namespace AGS3 {
-extern void (*g_rdsAgsHook)(); extern int g_rdsAgsWide;
+extern void (*g_rdsAgsHook)(); extern int g_rdsAgsWide; extern AGS::Engine::IDriverDependantBitmap *g_rdsAgsExtra; extern int g_rdsAgsExtraX, g_rdsAgsExtraY;
 using AGS::Shared::Bitmap;
 
 using rds::Colours;
 struct RdsAgsCapture {
     using Bytes = ::std::vector<uint8_t>;
-    static constexpr int kGone = 0xFD, kObjects = 400, kOverlays = 700, kWindows = 850;      // numbers of what is no character
+    static constexpr int kGone = 0xFD, kObjects = 400, kOverlays = 700, kWindows = 850, kAnswers = 1000;      // numbers of what is no character
     inline static void (*tell)() = nullptr;
     inline static bool busy = false;
     static void hook() { if (busy) return; busy = true; if (tell) tell(); busy = false; }
@@ -183,10 +185,15 @@ struct RdsAgsCapture {
             if (a.veil && o.bgSpeechForChar < 0) { front(a, p.X, p.Y); continue; }
             for (int y = 0; y < a.bh; ++y) for (int x = 0; x < a.bw; ++x) { const int X = x + p.X - vr.Left, Y = y + p.Y - s.viewTop; if (X < 0 || Y < 0 || X >= s.viewW || Y >= h) continue; const ::std::size_t i = (::std::size_t)y * a.bw + x; if (a.alpha[i]) s.text[(::std::size_t)Y * s.viewW + X] = a.pixels[i]; else if (a.veil && (*a.veil)[i] >> 24 >= 100) { const uint32 v = (*a.veil)[i], k = v >> 24; s.text[(::std::size_t)Y * s.viewW + X] = col.index((v & 255) * 255 / k << 16 | (v >> 8 & 255) * 255 / k << 8 | (v >> 16 & 255) * 255 / k); } }
         }
-        for (int i = 0; i < _GP(game).numgui; ++i) {      // the game's own windows
+        for (int i : _GP(play).gui_draw_order) {      // the game's own windows, the lowest first
             auto &g = _GP(guis)[i]; if (!g.IsDisplayed() || g.Transparency == 255) continue; const Bitmap *b = i < (int)_GP(guibg).size() ? _GP(guibg)[i].Bmp.get() : nullptr; if (!b) continue;
             rds::ActorSprite a; if (!sprite(a, b, g.HasAlphaChannel(), GfxDef(g.Transparency))) continue; a.id = kWindows + i % 150; if (a.veil && !g.IsClickable() && a.bw * a.bh > s.viewW * s.viewH / 4) { front(a, g.X, g.Y); continue; }
             keep(a.id, a.veil); rds::UiPiece p; p.veil = a.veil; p.idle = !g.IsClickable() && !carries(g); p.id = 3000 + i; p.x = g.X; p.y = g.Y; p.w = a.bw; p.h = a.bh; p.pixels = ::std::move(a.pixels); p.alpha = ::std::move(a.alpha); s.ui.push_back(::std::move(p));
+        }
+        if (g_rdsAgsExtra) {      // the answers of a conversation, or the engine's own box: drawn by the engine itself, neither window nor overlay
+            const auto *e = (const AGS::Engine::ALSW::ALSoftwareBitmap *)g_rdsAgsExtra; rds::ActorSprite a; a.id = kAnswers;
+            if (e->_bmp && sprite(a, e->_bmp, e->_hasAlpha, 255)) { keep(a.id, a.veil);
+                if (static int told = 0; getenv("RDS_AGSTEST") && told++ % 60 == 20) { long all = 0, same = 0, r = 0, g = 0, b = 0; for (int y = 0; y < a.bh; ++y) for (int x = 0; x < a.bw; ++x) { const int X = x + g_rdsAgsExtraX, Y = y + g_rdsAgsExtraY; if (a.alpha[(::std::size_t)y * a.bw + x] != 255 || X < 0 || Y < 0 || X >= screen->GetWidth() || Y >= screen->GetHeight()) continue; const uint32 c = dot(*e->_bmp, x, y, false); ++all; same += (c & 0xFFFFFF) == (solid(*screen, X, Y) & 0xFFFFFF); r += c >> 16 & 255; g += c >> 8 & 255; b += c & 255; } if (all) printf("AGS answers: %ld of %ld dots are on the engine's picture; middle colour %ld %ld %ld\n", same, all, r / all, g / all, b / all); fflush(stdout); } rds::UiPiece p; p.veil = a.veil; p.id = 3000 + kAnswers - kWindows; p.x = g_rdsAgsExtraX; p.y = g_rdsAgsExtraY; p.w = a.bw; p.h = a.bh; p.pixels = ::std::move(a.pixels); p.alpha = ::std::move(a.alpha); s.ui.push_back(::std::move(p)); }
         }
         s.top = topEdge(); if (rds::agsButtons && s.top.x >= 0 && IsInterfaceEnabled()) s.bar.push_back(bag());
         s.objects = spots; s.objects.erase(::std::remove_if(s.objects.begin(), s.objects.end(), [](auto &o) { return !_G(croom)->hotspot[o.id - 2000].Enabled; }), s.objects.end());
@@ -215,6 +222,8 @@ struct RdsAgsCapture {
     static void pretend() {
         static const char *what = getenv("RDS_AGSTEST"); if (!what || _G(displayed_room) < 0) return;
         if (!strncmp(what, "tall", 4)) { auto v = _GP(play).GetRoomViewport(0); auto c = v ? v->GetCamera() : nullptr; if (c && v->GetRect().GetHeight() > 180) { const int W = v->GetRect().GetWidth() * 5 / 8, H = v->GetRect().GetHeight() * 5 / 8; v->SetRect(RectWH(0, 0, W, H)); c->SetSize(Size(W, H)); } if (c) c->Release(); }
+        // "talkN:R": in room R conversation N begins by itself once the player may move. It runs inside this call, so the hook has to answer meanwhile.
+        if (static int calm = 0; !strncmp(what, "talk", 4) && calm >= 0 && (calm = IsInterfaceEnabled() ? calm + 1 : 0) > 60) { const char *in = strchr(what, ':'); static bool sent = false; if (in && _G(displayed_room) != atoi(in + 1)) { calm = 0; if (!sent) { sent = true; setevent(EV_NEWROOM, atoi(in + 1)); } return; } calm = -1; const int n = atoi(what + 4); if (n < _GP(game).numdialog) { printf("AGS conversation %d of %d\n", n, _GP(game).numdialog); fflush(stdout); busy = false; RunDialog(n); busy = true; printf("AGS conversation over\n"); fflush(stdout); } }
         if (!strncmp(what, "top", 3)) { const int n = atoi(what + 3); if (n < _GP(game).numgui && _GP(guis)[n].PopupStyle != AGS::Shared::kGUIPopupMouseY) { auto &g = _GP(guis)[n]; g.PopupStyle = AGS::Shared::kGUIPopupMouseY; g.PopupAtMouseY = 8; g.Y = 0; g.SetVisible(true); g.SetConceal(true); } }
     }
     static void needs() {
@@ -227,7 +236,7 @@ struct RdsAgsCapture {
         fflush(stdout);
     }
     static void vars() { needs();
-        printf("AGS room %d colours %d far off %d boxes %d behinds", _G(displayed_room), col.used, col.missed, (int)boxes.size()); if (_G(croom)) for (int i = 1; i < MAX_WALK_BEHINDS; ++i) if (_G(croom)->walkbehind_base[i]) printf(" %d:%d", i, _G(croom)->walkbehind_base[i]);
+        printf("AGS conversations %d window %d own %d\n", _GP(game).numdialog, _GP(game).options[OPT_DIALOGIFACE], _GP(game).options[OPT_DIALOGOPTIONSAPI]); printf("AGS room %d colours %d far off %d boxes %d behinds", _G(displayed_room), col.used, col.missed, (int)boxes.size()); if (_G(croom)) for (int i = 1; i < MAX_WALK_BEHINDS; ++i) if (_G(croom)->walkbehind_base[i]) printf(" %d:%d", i, _G(croom)->walkbehind_base[i]);
         printf("\n  areas"); for (int i = 1; i < MAX_WALK_AREAS; ++i) { const auto &k = _GP(thisroom).WalkAreas[i]; if (k.Bottom) printf(" %d: rows %d..%d scale %d..%d", i, k.Top, k.Bottom, k.ScalingFar, k.ScalingNear); } printf("\n  rooms"); for (int i = 0; i < 1000; ++i) if (_GP(AssetMgr)->DoesAssetExist(AGS::Shared::String::FromFormat("room%d.crm", i))) printf(" %d", i); printf("\n"); fflush(stdout);
     }
 };

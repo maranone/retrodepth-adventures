@@ -1,23 +1,30 @@
 diff --git a/engines/ags/engine/ac/draw.cpp b/engines/ags/engine/ac/draw.cpp
-index 53375e77..2df41214 100644
+index 53375e77..47223205 100644
 --- a/engines/ags/engine/ac/draw.cpp
 +++ b/engines/ags/engine/ac/draw.cpp
-@@ -2231,6 +2231,9 @@ void update_room_debug() {
+@@ -2231,6 +2231,11 @@ void update_room_debug() {
  	}
  }
  
 +int g_rdsAgsWide = 0; // 1: more of the room is shown than fits the screen, the pointer may leave the view; 2: tests, the view is smaller than the screen
 +void (*g_rdsAgsHook)() = nullptr; // rdscumm: see src/bridge/capture_ags.cpp
++IDriverDependantBitmap *g_rdsAgsExtra = nullptr; // rdscumm: the answers of a conversation, or the engine's own box; only while the hook runs
++int g_rdsAgsExtraX = 0, g_rdsAgsExtraY = 0;
 +
  // Draw everything
  void render_graphics(IDriverDependantBitmap *extraBitmap, int extraX, int extraY) {
  	// Don't render if skipping cutscene
-@@ -2257,6 +2260,8 @@ void render_graphics(IDriverDependantBitmap *extraBitmap, int extraX, int extraY
+@@ -2257,6 +2262,13 @@ void render_graphics(IDriverDependantBitmap *extraBitmap, int extraX, int extraY
  	}
  	construct_game_screen_overlay(true);
  	render_to_screen();
-+	if (g_rdsAgsHook)
++	if (g_rdsAgsHook) {
++		g_rdsAgsExtra = extraBitmap;
++		g_rdsAgsExtraX = extraX;
++		g_rdsAgsExtraY = extraY;
 +		g_rdsAgsHook();
++		g_rdsAgsExtra = nullptr;
++	}
  
  	if (!SHOULD_QUIT && !_GP(play).screen_is_faded_out) {
  		// always update the palette, regardless of whether the plugin

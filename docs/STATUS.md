@@ -284,6 +284,8 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - True colours become a palette per room: 190 for the picture, the rest as figures bring new ones, then the nearest. Half-transparent dots are a `Veil` (true colours, `RoomScene::veils`, `Renderer::veils`: after everything solid, back to front, no depth written), unless they only smooth an edge. The check from home does not know them; `rds_roomdump` measures them (`SOFT`).
 - The game's windows are `ui` with `windows` set; VR draws them on `windowSheet`, where they are seen from home. A soft one that takes no clicks (fog, vignette) becomes a veil in front of the room. `top`: a window opens at the upper edge (`topEdge`), VR shows a bag for it.
 - `g_rdsAgsWide` in the engine lets the pointer leave the view when more of the room is shown than the screen holds.
+- The answers of a conversation (and the engine's save box) are the `extraBitmap` of `render_graphics`, neither window nor overlay: `g_rdsAgsExtra`, piece 3150, always on top. Windows from 3000 on that overlap are lifted 6 units per level (`pieces`).
+- `RDS_AGSTEST=talkN:R` opens conversation N in room R (VR with `RDS_WINDOWS=1`; desktop with `RDS_CLICKS`) and compares the answers with the engine's own picture.
 - Tests: `RDS_WINDOWS=1` (VR), `RDS_AGSTEST=tall|topN` (a view smaller than the room; window N opens at the edge), `RDS_NEEDS=1` with `rds_roomdump` (what a room uses).
 - Flat: rooms without walkable areas, zoomed views, rooms more than three times as high as the view. A black curtain over everything gives no room at all.
 - Room files would be `rooms/ags-<id>/NNN.room`; there are none. The launcher knows the games by the mark at the end (or start) of their file.

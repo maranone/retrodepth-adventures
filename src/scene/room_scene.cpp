@@ -859,14 +859,17 @@ RoomFile loadRoomFile(const std::string &path) {
 
 std::vector<Mesh> pieces(const std::vector<UiPiece> &l, bool centred, int screenW, int screenH) {
     const AsDrawn keep; std::vector<Mesh> r; Perspective p; p.scale = std::max(1, screenW / 320); p.dist = 600.f * p.scale; p.eyeX = centred ? 0 : screenW / 2; p.horizon = centred ? 0 : screenH / 2;
+    // Windows of the game (3000 and up) may lie on one another: each stands a little in front of those it covers.
+    std::vector<int> level(l.size()); for (std::size_t i = 0; i < l.size(); ++i) if (!centred && l[i].id >= 3000) for (std::size_t k = 0; k < i; ++k) if (auto &a = l[i], &b = l[k]; b.id >= 3000 && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) level[i] = std::max(level[i], level[k] + 1);
     for (auto &u : l) {
+        const float T = 1 - 6 * std::min(level[&u - l.data()], 8) / p.dist;
         Mesh m; m.kind = Mesh::Prop; m.id = u.id; m.texW = u.w; m.texH = u.h; m.tex = u.pixels; m.rich = u.rich; const std::size_t n = u.pixels.size();
         int l = u.w, rr = 0, tt = u.h, bb = 0; for (std::size_t i = 0; i < n; ++i) if (u.alpha[i]) { const int a = (int)i % u.w, b = (int)i / u.w; l = std::min(l, a); rr = std::max(rr, a + 1); tt = std::min(tt, b); bb = std::max(bb, b + 1); }
         const int x = centred ? -(l + rr) / 2 : u.x, y = centred ? -(tt + bb) / 2 : u.y;
         const float unit = 1 / p.dist;                                        // one pixel of depth
         if (u.w > 100 * p.scale || u.veil) {
-            m.t = 1; cutout(m, p, u.alpha, u.w, u.h, x, y, 1, 10 * unit, 0, 0, nullptr, nullptr, 3); r.push_back(std::move(m));
-            if (u.veil) { Mesh k; k.kind = Mesh::Prop; k.id = u.id; k.t = 1; k.texW = u.w; k.texH = u.h; k.veil = u.veil; const float X = (float)(x + u.w), Y = (float)(y + u.h); quad(k.v, at(p, (float)x, (float)y, 1, 0, 0), at(p, X, (float)y, 1, (float)u.w, 0), at(p, X, Y, 1, (float)u.w, (float)u.h), at(p, (float)x, Y, 1, 0, (float)u.h)); r.push_back(std::move(k)); }
+            m.t = T; cutout(m, p, u.alpha, u.w, u.h, x, y, T, 10 * unit, 0, 0, nullptr, nullptr, 3); r.push_back(std::move(m));
+            if (u.veil) { Mesh k; k.kind = Mesh::Prop; k.id = u.id; k.t = T; k.texW = u.w; k.texH = u.h; k.veil = u.veil; const float X = (float)(x + u.w), Y = (float)(y + u.h); quad(k.v, at(p, (float)x, (float)y, T, 0, 0), at(p, X, (float)y, T, (float)u.w, 0), at(p, X, Y, T, (float)u.w, (float)u.h), at(p, (float)x, Y, T, 0, (float)u.h)); r.push_back(std::move(k)); }
             continue;
         }      // the big box
         // A tile with a symbol on it: the symbol is what has none of the colours along the tile's edge. No tile: all of it.
@@ -874,9 +877,9 @@ std::vector<Mesh> pieces(const std::vector<UiPiece> &l, bool centred, int screen
         const bool tile = on > .72f * n; std::vector<std::uint8_t> top(n);
         if (tile) for (int b = 0; b < u.h; ++b) for (int a = 0; a < u.w; ++a) if ((a < 3 || b < 3 || a >= u.w - 5 || b >= u.h - 4) && u.alpha[(std::size_t)b * u.w + a]) edge[u.pixels[(std::size_t)b * u.w + a]] = true;
         for (std::size_t i = 0; i < n; ++i) top[i] = u.alpha[i] && !(tile && edge[u.pixels[i]]);
-        const float lift = tile ? 5 : !centred && u.id >= 23 && u.id <= 28 ? 3 : 0; m.t = 1 - lift * unit;
-        if (tile) cutout(m, p, u.alpha, u.w, u.h, x, y, 1 - 2 * unit, 2 * unit, 0, 0);
-        cutout(m, p, top, u.w, u.h, x, y, 1 - lift * unit, 4 * unit, 0, 0, nullptr, nullptr, 7); r.push_back(std::move(m));
+        const float lift = tile ? 5 : !centred && u.id >= 23 && u.id <= 28 ? 3 : 0; m.t = T - lift * unit;
+        if (tile) cutout(m, p, u.alpha, u.w, u.h, x, y, T - 2 * unit, 2 * unit, 0, 0);
+        cutout(m, p, top, u.w, u.h, x, y, T - lift * unit, 4 * unit, 0, 0, nullptr, nullptr, 7); r.push_back(std::move(m));
     }
     for (auto &m : r) for (auto &v : m.v) { v.x -= p.eyeX; v.y += p.horizon; }      // the middle of the screen is 0,0
     return r;
