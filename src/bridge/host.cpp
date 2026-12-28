@@ -134,7 +134,7 @@ public: inline static Gfx *one = nullptr; private:
     int change = 0;
     const Graphics::PixelFormat ofmt{2, 5, 6, 5, 0, 11, 5, 0, 0};
 public:
-    Gfx() { ovl.create(640, 400, ofmt); one = this; }
+    Gfx() { ovl.create(1280, 960, ofmt); one = this; }
     ~Gfx() override { scr.free(); ovl.free(); one = nullptr; }
     bool pointer(UiPiece &p) const {
         p = {}; if (!cursorOn || cur.empty() || cbpp != 1 || !cw || !ch) return false;
@@ -179,6 +179,7 @@ public:
     void copyRectToOverlay(const void *b, int p, int x, int y, int w, int h) override { ovl.copyRectToSurface(b, p, x, y, w, h); }
     int16 getOverlayHeight() const override { return ovl.h; }
     int16 getOverlayWidth() const override { return ovl.w; }
+    float getHiDPIScreenFactor() const override { return 2; }      // ScummVM's own menus: laid out for 640 x 480, drawn with four times the dots
     bool showMouse(bool v) override { const bool o = cursorOn; cursorOn = v; return o; }
     void warpMouse(int x, int y) override { std::lock_guard<std::mutex> l(g.m); g.mx = x; g.my = y; }
     void setMouseCursor(const void *b, uint w, uint h, int x, int y, uint32 k, bool, const Graphics::PixelFormat *f, const byte *) override {
@@ -530,6 +531,7 @@ static int runGame() {
     std::vector<std::string> a = {"rdscumm", "--path=" + g.opt.gameDir, "--savepath=" + g.opt.dataDir, "--subtitles"};
     if (g.opt.saveSlot >= 0) a.push_back("--save-slot=" + std::to_string(g.opt.saveSlot));
     { std::error_code e; for (const char *d : {"engine-data", "third_party/scummvm/dists/engine-data"}) if (std::filesystem::exists(std::filesystem::path(d) / "kyra.dat", e)) { a.push_back("--extrapath=" + std::filesystem::absolute(d, e).string()); break; } }      // tables ScummVM needs for some engines
+    { std::error_code e; if (!std::filesystem::exists("engine-data/scummremastered.zip", e) && std::filesystem::exists("third_party/scummvm/gui/themes/scummremastered.zip", e)) a.push_back("--themepath=" + std::filesystem::absolute("third_party/scummvm/gui/themes", e).string()); }      // the look of its menus; in a release it is with the tables
     if (manyLanguages(g.opt.gameDir)) a.push_back("--language=" + speaks(g.opt.gameDir));
     for (auto &x : g.opt.extraArgs) a.push_back(x);
     if (const char *k = getenv("RDS_BOOT")) a.push_back(std::string("--boot-param=") + k);        // tools: the makers' own way to start somewhere else

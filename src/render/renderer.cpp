@@ -274,7 +274,9 @@ void Renderer::around(const Mat4 &vp, const float cam[3], unsigned vao, int n, f
 }
 void Renderer::setScreen(const ScreenFrame &f) {
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, stex_); texParams();
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, f.w, f.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, f.rgba.data()); gfresh_ = true; coarse_ = f.w <= 640 && !f.overlay;
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, f.w, f.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, f.rgba.data()); gfresh_ = true;
+    if (f.overlay) { glGenerateMipmap(GL_TEXTURE_2D); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR); }      // menus with small letters: evened out, or they fall apart in the headset
+    coarse_ = f.w <= 640 && !f.overlay;
 }
 void Renderer::setPlate(const ScreenFrame &f) {
     if (!plate_) glGenTextures(1, &plate_); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, plate_);
