@@ -13,7 +13,7 @@ if [ ! -f ../deps/ft/lib/libfreetype.a ]; then
     cmake --build out --target install >> c.log 2>&1) || { tail -20 ../ft-src/c.log; exit 1; }
 fi
 if [ ! -f config.mk ]; then
-  CXXFLAGS="-DFLAC__NO_DLL -I/mingw64/include/SDL2" ../../third_party/scummvm/configure --backend=null --disable-all-engines --enable-engine=scumm,scumm-7-8,sci,sci32,sky,agos,sword1,mohawk,myst,gob,kyra,bladerunner,grim,ags,wintermute,foxtail,herocraft \
+  CXXFLAGS="-DFLAC__NO_DLL -I/mingw64/include/SDL2" ../../third_party/scummvm/configure --backend=null --disable-all-engines --enable-engine=scumm,scumm-7-8,sci,sci32,sky,agos,sword1,saga,ihnm,mohawk,myst,gob,kyra,bladerunner,grim,ags,wintermute,foxtail,herocraft \
     --enable-release --disable-debug --disable-eventrecorder --disable-sdlnet --disable-libcurl --disable-readline --disable-cloud \
     --disable-tts --disable-taskbar --with-flac-prefix="$deps" --with-mad-prefix="$deps" --enable-jpeg --with-jpeg-prefix="$deps" --enable-theoradec --with-theoradec-prefix="$deps" --enable-mpeg2 --with-mpeg2-prefix="$deps" > cfg.log 2>&1 || { tail -20 cfg.log config.log; exit 1; }
   sed -i 's/^# USE_FREETYPE2 = 1/USE_FREETYPE2 = 1/; s#^INCLUDES += #INCLUDES += -I../deps/ft/include/freetype2 #' config.mk; sed -i 's/^#undef USE_FREETYPE2/#define USE_FREETYPE2/' config.h

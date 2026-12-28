@@ -340,6 +340,7 @@ struct Vr {
         std::vector<VerbButton> r; if (!room() || !cur->snap->inputOn) return r;
         if (pointerGame()) { if (cur->snap->bar.size() > 1) for (auto &b : cur->snap->bar) r.push_back({b.id, 0, 0, b.w, b.h, false}); return r; }     // The Dig: one click does it all, only the box has a button
         if (cur->snap->game == "maniac") { for (auto &b : cur->snap->verbs) if (b.text && !cur->snap->asking && b.id >= 1 && b.id <= 14) r.push_back(b); if (r.size() < 6) r.clear(); return r; }
+        if (cur->snap->game == "ihnm") { for (auto &b : cur->snap->verbs) if (b.text && !cur->snap->asking && b.id < 20) r.push_back(b); return r; }
         if (cur->snap->game == "indy3") { for (auto &b : cur->snap->verbs) if (b.text && !cur->snap->asking && ((b.id >= 1 && b.id <= 13 && b.id != 12) || (b.id >= 32 && b.id <= 34))) r.push_back(b); if (r.size() < 6) r.clear(); return r; }     // The Last Crusade: all but "What is", which our border answers
         for (auto &b : cur->snap->verbs) if (b.text && b.w < 80 && b.x < 160 && b.y > cur->snap->viewTop + cur->snap->h + 4) r.push_back(b);
         if (r.size() < 6) r.clear();
@@ -1277,6 +1278,13 @@ static int selftest(Vr &a, const std::string &out, int room) {
     };
     // The Dig, alone (RDS_TALK=1): a talk with one of the others: the pictures of its subjects react, one is chosen, a press beside them ends it.
     auto talking = [&] {
+        if (a.cur && a.cur->snap->game == "ihnm") {      // its verbs are on the panel, and so are the answers
+            auto until = [&](auto ok, int ms) { const Uint32 t = SDL_GetTicks(); while (SDL_GetTicks() - t < (Uint32)ms) { run(2); if (ok()) return true; } return false; }; auto asks = [&] { return a.room() && a.cur->snap->asking; }; auto calm = [&] { return a.room() && a.cur->snap->inputOn && !a.cur->snap->asking && a.cur->scene.text.empty(); };
+            auto button = [&](int id) { for (const auto b : std::vector<VerbButton>(a.cur->snap->verbs)) if (b.id == id) { V3 c[4]; a.panel(c); const float u = (b.x + b.w * .3f) / a.vw(), v = ((b.y + b.h * .5f) / a.vh() - a.split()) / (1 - a.split()); aimAt(a.pworld(c[0] + (c[1] - c[0]) * u + (c[2] - c[0]) * v)); run(12); const bool on = a.hit.on && std::abs(a.hit.gx - b.x - b.w * .3f) < 3 && std::abs(a.hit.gy - b.y - b.h * .5f) < 3; env("XRMOCK_RIGHT_TRIGGER", 1); run(8); env("XRMOCK_RIGHT_TRIGGER", 0); run(8); return on; } return false; };
+            until(calm, 6000); bool begun = false; const auto s = a.cur->snap; for (auto &k : s->actors) { if (begun || k.id == s->ego || k.id >= 16384 || k.bh < 40) continue; for (int i = 0; i < 20 && !until(calm, 700); ++i) a.host.key(Key::Period); if (!button(6)) { std::puts("VR talk: verb not reached"); continue; } aimAt(at(k.bx + k.bw * .5f, k.by + k.bh * .4f)); run(14); std::printf("VR talk: with %d, pointer on %d\n", k.id, a.cur->snap->onActor); env("XRMOCK_RIGHT_TRIGGER", 1); run(8); env("XRMOCK_RIGHT_TRIGGER", 0); for (int i = 0; i < 25 && !begun; ++i) { begun = until(asks, 700); if (!begun) a.host.key(Key::Period); } }
+            snap("_answers"); int turns = 0, on = 0, lines = 0; for (; begun && turns < 6 && asks(); ++turns) { std::vector<VerbButton> l; for (auto &b : a.cur->snap->verbs) if (b.id >= 200) l.push_back(b); lines += (int)l.size(); if (l.empty()) break; on += button(l[turns % l.size()].id); until([&] { return !asks(); }, 1500); if (!turns) { run(40); snap("_reply"); } for (int i = 0; i < 25 && !until([&] { return asks() || calm(); }, 700); ++i) a.host.key(Key::Period); }
+            const bool ok = begun && turns && on == turns; std::printf("VR talk: began %d, %d turns, %d lines seen, %d reached by the laser, now %s: %s\n", begun, turns, lines, on, asks() ? "still asked" : calm() ? "free again" : "busy", ok ? "ok" : "WRONG"); return ok ? 0 : 3;
+        }
         auto until = [&](auto ok, int n) { for (int i = 0; i < n && !ok(); ++i) run(1); return ok(); };
         auto pull = [&] { env("XRMOCK_RIGHT_TRIGGER", 1); run(6); env("XRMOCK_RIGHT_TRIGGER", 0); run(6); }; const bool bs = a.cur && a.cur->snap->game == "sword1", sky = a.cur && a.cur->snap->game == "sky" || bs; auto answers = [&] { return a.cur && a.cur->snap->page == RoomSnapshot::Answers && (!bs || a.cur->snap->inputOn); };
         auto wait_ = [&](auto ok) { for (int i = 0; i < 40 && !until(ok, 60); ++i) if (a.cur && !a.cur->snap->inputOn) a.host.key(Key::Period); return ok(); };
@@ -1381,7 +1389,7 @@ static int selftest(Vr &a, const std::string &out, int room) {
             }
             const int was = a.skips; _putenv_s("XRMOCK_BUTTONS", "8"); run(4); _putenv_s("XRMOCK_BUTTONS", "0"); run(4); if (a.skips != was && a.cur) std::printf("VR scene in room %d: Y tapped, skip sent\n", a.cur->snap->room); } else if (SDL_GetTicks() - t0 > 25000 && SDL_GetTicks() / 300 % 2) a.host.key(Key::Escape); }
         static int said = -1; if (a.cur) { const auto &q = *a.cur->snap; const int now = q.room * 8 + q.inputOn * 4 + q.skippable * 2 + (a.scr && a.scr->overlay); if (now != said) { said = now; std::printf("VR %u ms: room %d, player in control %d, can be skipped %d, menu %d\n", SDL_GetTicks() - t0, q.room, q.inputOn, q.skippable, now & 1); } }
-        static int stuck = 0; const bool page = a.room() && !a.cur->snap->pointer && a.cur->snap->h >= 200 && a.cur->snap->inputOn && !a.cur->snap->objects.empty(); stuck = page ? stuck + 1 : 0; // a page with boxes to tick (Monkey Island 2, difficulty)
+        static int stuck = 0; const bool page = a.room() && !a.cur->snap->pointer && a.cur->snap->game != "ihnm" && a.cur->snap->h >= 200 && a.cur->snap->inputOn && !a.cur->snap->objects.empty(); stuck = page ? stuck + 1 : 0; // a page with boxes to tick (Monkey Island 2, difficulty)
         if (stuck && stuck % 40 == 0) {
             const auto k = a.cur->snap->objects[stuck / 40 % a.cur->snap->objects.size()]; const int from = a.cur->snap->room; aimAt(at(k.x + k.w * .5f, k.y + k.h * .5f)); run(6); snap("_page");
             env("XRMOCK_RIGHT_TRIGGER", 1); run(6); env("XRMOCK_RIGHT_TRIGGER", 0); run(60); std::printf("VR page %d: trigger on object %d at %d,%d (hit %d,%d) -> room %d\n", from, k.id, k.x, k.y, a.hit.gx, a.hit.gy, a.cur ? a.cur->snap->room : -1);
@@ -1396,13 +1404,14 @@ static int selftest(Vr &a, const std::string &out, int room) {
     // Hold on something in the room, move to a verb, let go: the game must act on it. Tries verbs until the hero answers.
     bool answered = false; int tried = 0; if (badges()) answered = badge(); else if (digs()) answered = digging(); else if (a.loom()) answered = weaving(); else
     for (int o = 0; o < (int)a.cur->snap->objects.size() && !answered && tried < 4; ++o) {
-        const auto k = a.cur->snap->objects[o]; const int cx = k.x + k.w / 2, cy = k.y + k.h / 2, L = a.cur->snap->camLeft;
-        if (k.w < 12 || k.h < 8 || k.w > 160 || cx < L + 30 || cx > L + 290 || cy < 8 || cy > a.cur->snap->h - 8) continue;
+        const auto k = a.cur->snap->objects[o]; const int cx = k.x + k.w / 2, cy = k.y + k.h / 2, L = a.cur->snap->camLeft, S = a.cur->snap->scale();
+        if (k.w < 12 * S || k.h < 8 * S || k.w > 160 * S || cx < L + 30 * S || cx > L + 290 * S || cy < 8 * S || cy > a.cur->snap->h - 8 * S || (k.area.size() == (std::size_t)k.w * k.h && !k.area[(std::size_t)(cy - k.y) * k.w + cx - k.x])) continue;
         for (int turn = 0; turn < 2 && !answered; ++turn, ++tried) {
             if (a.actions().empty()) break;
             { float d[3]; a.cur->scene.p.ray(cx + .5f, cy + .5f, d); a.point(a.anchor, unit(::turn(a.yaw, V3{d[0], d[1], d[2]}))); if (!a.hit.on) break; aimAt(a.hit.at); } run(15); env("XRMOCK_RIGHT_TRIGGER", 1); run(30);
             if (!a.wheel.open) { std::printf("VR wheel did NOT open: object %d at %d,%d hit %d at %d,%d in room %d, actions %d, input %d, steps %d\n", k.id, cx, cy, a.hit.on, a.hit.gx, a.hit.gy, a.inRoom(a.hit), (int)a.actions().size(), a.cur->snap->inputOn, (int)a.steps.size()); env("XRMOCK_RIGHT_TRIGGER", 0); run(5); break; }
             int want = a.pointerGame() ? 1 + turn : (turn * 4 + 4) % (int)a.wheel.v.size(); if (a.cur->snap->twice) for (int i = 0; i < (int)a.wheel.v.size(); ++i) if (a.wheel.v[i].id == (turn ? 1 : 9)) want = i;      // push or look, then open
+            if (a.cur->snap->game == "ihnm") for (int i = 0; i < (int)a.wheel.v.size(); ++i) if (a.wheel.v[i].id == (turn ? 9 : 3)) want = i;      // look, then push
             aimAt(a.spot(want)); run(10); if (!tried) snap("_wheel"); const int id = a.wheel.v[want].id; const bool right = a.wheel.pick == want;
             env("XRMOCK_RIGHT_TRIGGER", 0); int said = 0; bool full = false, done = false; for (int i = 0; i < 800 && said < 5; ++i) { run(1); said += !a.cur->scene.text.empty(); full |= a.cur->snap->ready; done |= full && !a.cur->snap->ready; }
             if (a.cur->snap->twice) std::printf("VR sentence: complete %d, carried out %d: %s\n", full, done, done ? "ok" : "WRONG");
@@ -1441,8 +1450,9 @@ static int selftest(Vr &a, const std::string &out, int room) {
         const bool sticks = s1.x > .1f && std::fabs(s1.y) < .01f && s2.y > .1f && std::fabs(s2.x) < .01f && y1 > .1f && std::fabs(y2) < .1f && p1 > .1f && std::fabs(p2) < .1f;
         std::printf("VR sticks: right %.2f m, up %.2f m, turn %.0f degrees and back to %.0f, tilt %.0f and back to %.0f: %s\n", s1.x, s2.y, y1 * 57.3f, y2 * 57.3f, p1 * 57.3f, p2 * 57.3f, sticks ? "ok" : "WRONG");
         const V3 d = unit(a.aimDir); hold("2", 60); const V3 f = moved(); snap("_forward"); const float along = dot(f, d), off = len(f - d * along);
-        const Pt b = ego(); aimAt(a.world({0, -.45f, -1.9f})); run(5); const Pt to{a.hit.gx + a.cur->snap->camLeft, a.hit.gy}; env("XRMOCK_RIGHT_TRIGGER", 1); run(6); env("XRMOCK_RIGHT_TRIGGER", 0); run(200); const Pt e = ego();
-        a.anchor = a.home; aimAt(a.home + V3{.3f, -.1f, -2}); run(5); hold("1", 60); const V3 g = moved(); snap("_backward"); const float backAlong = dot(g, d);
+        const Pt b = ego(); aimAt(a.world({0, -.45f, -1.9f})); run(5); const Pt to{a.hit.gx + a.cur->snap->camLeft, a.hit.gy}; env("XRMOCK_RIGHT_TRIGGER", 1); run(6); env("XRMOCK_RIGHT_TRIGGER", 0); run(200);
+        for (int i = 0; i < 40 && !a.cur; ++i) { run(40); } if (!a.cur) { snap("_lost"); std::puts("VR the click led into a scene without a room: the rest is left out"); return 3; }      // the hero walked out
+        const Pt e = ego(); a.anchor = a.home; aimAt(a.home + V3{.3f, -.1f, -2}); run(5); hold("1", 60); const V3 g = moved(); snap("_backward"); const float backAlong = dot(g, d);
         hold("2", 620); const float far_ = len(moved()); a.anchor = a.home; const int rm = a.cur->snap->room;
         walks = sticks && drift < 1e-4f && along > .1f && off < .02f && backAlong < -.1f && far_ <= 4 * a.metres + .01f && far_ > along;
         std::printf("VR B/A in room %d: forward %.2f m along the laser (%.3f aside), backward %.2f m, furthest %.2f m, drifting sticks moved %.4f: %s\n", rm, along, off, backAlong, far_, drift, walks ? "ok" : "WRONG");

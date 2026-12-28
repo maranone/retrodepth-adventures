@@ -77,7 +77,7 @@ struct Solid {
 };
 
 // Games made with an engine for many, and Broken Sword, whose engine knows the slope of its floors: their rooms get their depth by themselves.
-inline bool byItself(const std::string &game) { return game.rfind("ags-", 0) == 0 || game.rfind("wme-", 0) == 0 || game == "sword1"; }
+inline bool byItself(const std::string &game) { return game.rfind("ags-", 0) == 0 || game.rfind("wme-", 0) == 0 || game == "sword1" || game == "ihnm"; }
 
 struct RoomSnapshot {
     std::shared_ptr<const Deep> deep; std::vector<Solid> solids;      // Blade Runner only

@@ -36,6 +36,7 @@
 #include "capture_wme.h"
 #include "capture_sky.h"
 #include "capture_sword1.h"
+#include "capture_saga.h"
 #include "capture_blade.h"
 #include "capture_grim.h"
 #include "voice.h"
@@ -66,8 +67,8 @@ namespace {
 struct Shared {
     HostOptions opt; bool fromMenu = false;
     std::thread thread;
-    std::atomic<bool> sierra{false}, running{false}, quit{false}, close{false}, menu{false}, ran{false}, menuThing{false}, vars{false}; std::atomic<bool> naming{false};   // close: the whole program; ran: a game engine has started
-    std::atomic<int> blade{-1}, video{0}, code{0}, jump{0}, save{-1}, place{-1}, act{0};
+    std::atomic<bool> sierra{false}, running{false}, quit{false}, close{false}, menu{false}, ran{false}, menuThing{false}, vars{false}; std::atomic<bool> naming{false}, titles{false};   // close: the whole program; ran: a game engine has started
+    std::atomic<int> blade{-1}, saga{0}, video{0}, code{0}, jump{0}, save{-1}, place{-1}, act{0};
     mutable std::mutex m;
     std::shared_ptr<const RoomSnapshot> room;
     std::shared_ptr<const ScreenFrame> screen, card;      // card: the last picture with the player in control
@@ -413,6 +414,22 @@ void onSword(SwordEvent what) {
     g.room = std::move(s);
 }
 
+// The Dreamers Guild.
+void onSaga(SagaEvent what) {
+    g.ran = true; g.titles = what == SagaEvent::Film; if (const int k = g.saga.exchange(0)) sagaKey(k, 0); if (g.vars.exchange(false)) sagaVars();
+    if (what == SagaEvent::Film) { g.video = ScummHost::Movie; if (g.jump || g.opt.fast) { Common::Event e; e.kbd = Common::KeyState(Common::KEYCODE_ESCAPE, Common::ASCII_ESCAPE); e.type = Common::EVENT_KEYDOWN; std::lock_guard<std::mutex> l(g.m); g.events.push_back(e); } std::lock_guard<std::mutex> l(g.m); g.room = nullptr; return; }
+    if (const int k = g.save.exchange(-1); k >= 0) sagaSave(k);
+    if (const int p = g.place.exchange(-1); p >= 0) sagaPlace(p >> 12, p & 4095);
+    if (static const char *first = getenv("RDS_ROOM"); first && !g.titles) { sagaJump(atoi(first)); first = nullptr; }      // tools: the game begins with films and a page, so nothing 3D would ever come up by itself
+    if (const int r = g.jump.exchange(0)) sagaJump(r);
+    if (sagaWaits()) return; g.video = sagaScene() ? ScummHost::Movie : 0;
+    static uint32 last = 0; const uint32 now = g_system->getMillis(); if (now - last < 15) return; last = now;      // the engine draws a hundred times a second, and nothing moves that fast
+    auto s = sagaCapture(g.opt.fast); if (s) s->frame = ++g.frame;
+    std::lock_guard<std::mutex> l(g.m);
+    if (s && s->inputOn && g.screen && !g.screen->overlay) g.card = g.screen;
+    g.room = std::move(s);
+}
+
 // Adventure Game Studio.
 void onAgs() {
     g.ran = true; if (g.vars.exchange(false)) agsVars();
@@ -532,10 +549,10 @@ static int runGame() {
     Scumm::g_rdsBlastHook = [](Scumm::ScummEngine *e, const Scumm::BompDrawData &d, int id) { captureBlast(*e, d, id); };
     Scumm::g_rdsStageHook = [](Scumm::ScummEngine *e, int part) { captureStage(*e, part); };
     Scumm::g_rdsVideoHook = [](bool fight) { g.ran = true; g.video = fight ? 2 : 1; std::lock_guard<std::mutex> l(g.m); g.room = nullptr; };      // a video is a flat picture
-    sciStart(onSci); gobStart(onGob); kyraStart(onKyra); skyStart(onSky); swordStart(onSword); bladeStart(onBlade); grimStart(onGrim); agsStart(onAgs); wmeStart(onWme);
+    sciStart(onSci); gobStart(onGob); kyraStart(onKyra); skyStart(onSky); swordStart(onSword); sagaStart(onSaga); bladeStart(onBlade); grimStart(onGrim); agsStart(onAgs); wmeStart(onWme);
     const int code = scummvm_main((int)a.size(), v.data());
     Scumm::g_rdsFrameHook = nullptr; Scumm::g_rdsActorHook = nullptr; Scumm::g_rdsBlastHook = nullptr; Scumm::g_rdsStageHook = nullptr; Scumm::g_rdsVideoHook = nullptr;
-    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr); skyStart(nullptr); swordStart(nullptr); bladeStart(nullptr); grimStart(nullptr); agsStart(nullptr); wmeStart(nullptr);
+    sciStart(nullptr); gobStart(nullptr); kyraStart(nullptr); skyStart(nullptr); swordStart(nullptr); sagaStart(nullptr); bladeStart(nullptr); grimStart(nullptr); agsStart(nullptr); wmeStart(nullptr);
     sys->stop();
     g_system->destroy(); g_system = nullptr;
     return code;
@@ -622,6 +639,9 @@ void ScummHost::key(Key k, char letter) {
     }
     if (swordRuns()) {      // actions, not keys, here too. In a room there is nothing to leave
         if (k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; } if ((k == Key::Escape || k == Key::Period) && (g.video == ScummHost::Movie || g.video == ScummHost::Page)) swordKey(); return;
+    }
+    if (sagaRuns()) {
+        if (k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; } if ((k == Key::Escape || k == Key::Period) && !g.titles && !(g.screen && g.screen->overlay)) { g.saga = k == Key::Escape ? 1 : 2; return; }
     }
     if ((agsRuns() || wmeRuns()) && k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; }
     if (grimRuns() && k == Key::F5) { e.type = Common::EVENT_MAINMENU; push(e); return; }

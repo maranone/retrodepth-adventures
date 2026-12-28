@@ -1,0 +1,4 @@
+# Inside the airship: the big valve with its pipes in one piece (the game's mask is cut off in a straight line)
+layer valve t .95
+round 6
+poly 547,0 578,0 576,60 574,100 573,180 571,215 565,240 555,256 545,264 528,271 525,304 458,304 462,285 472,268 485,258 500,252 503,245 503,202 488,198 470,186 455,168 449,148 452,130 462,114 478,102 497,96 518,96 540,99 545,98

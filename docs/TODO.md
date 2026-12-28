@@ -27,6 +27,7 @@ what one game needs is then already there for the next. The number in brackets i
 | 12 | Beneath a Steel Sky [13] | Sky: new bridge | done, released in 1.2.0 |
 | 13 | Simon the Sorcerer [18] | AGOS: new bridge | not planned: the owner is happy with the games there are (2026-12-25) |
 | 14 | Broken Sword [6] | Sword1: new bridge, 640x400 | done, released in 1.10.0 |
+| 18 | I Have No Mouth, and I Must Scream | Saga: new bridge, 640x480 | asked for by a player; done, 1.11.0 |
 | 16 | Blade Runner | Blade Runner: new bridge, 640x480, depth from the game | added by the owner (2026-12-26); done, 1.4.0 |
 | 17 | Grim Fandango | Grim: new bridge, 640x480, depth and bodies from the game | added by the owner (2026-12-26); done, for 1.6.0 |
 | 15 | Myst [3] | Mohawk: new bridge, first person | skipped: the owner decided (2026-12-25) |

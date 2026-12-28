@@ -24,6 +24,7 @@ Put each game's folder in here, unpacked (not as a zip), for example:
                       gfupd101.exe, the official update, not unpacked: https://downloads.scummvm.org/frs/extras/patches/gfupd101.exe
   roms\Broken Sword\SCRIPTS.CLU, SWORDRES.RIF, and everything else from both CDs: the CLUSTERS, MUSIC, SMACKSHI (or VIDEO) and SPEECH folders
                       (SPEECH1.CLU from the first CD, SPEECH2.CLU from the second; the Director's Cut does not work, but GOG delivers the original with it)
+  roms\I Have No Mouth\SCREAM.RES, SCRIPTS.RES, and all its other .RES files (VOICES... are the voices) and PATCH.RE_
 
   roms\Any Adventure Game Studio game\<name>.exe (or .ags, or ac2game.dat), and all its .vox and .tra files
   roms\Any Wintermute Engine game\data.dcp, and all its other .dcp files

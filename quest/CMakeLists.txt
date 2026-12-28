@@ -9,12 +9,12 @@ set(SVB ${QB}/scummvm)
 set(D ${QB}/deps/lib)
 set(GLUE ${ANDROID_NDK}/sources/android/native_app_glue)
 add_compile_options(-fsigned-char -w)
-add_library(bridge OBJECT ${R}/src/bridge/host.cpp ${R}/src/bridge/capture.cpp ${R}/src/bridge/capture_sci.cpp ${R}/src/bridge/capture_sci32.cpp ${R}/src/bridge/capture_gob.cpp ${R}/src/bridge/capture_kyra.cpp ${R}/src/bridge/capture_sky.cpp ${R}/src/bridge/capture_sword1.cpp ${R}/src/bridge/capture_blade.cpp ${R}/src/bridge/capture_grim.cpp ${R}/src/bridge/capture_ags.cpp ${R}/src/bridge/capture_wme.cpp ${R}/src/bridge/shelf.cpp ${R}/src/bridge/update.cpp)
+add_library(bridge OBJECT ${R}/src/bridge/host.cpp ${R}/src/bridge/capture.cpp ${R}/src/bridge/capture_sci.cpp ${R}/src/bridge/capture_sci32.cpp ${R}/src/bridge/capture_gob.cpp ${R}/src/bridge/capture_kyra.cpp ${R}/src/bridge/capture_sky.cpp ${R}/src/bridge/capture_sword1.cpp ${R}/src/bridge/capture_saga.cpp ${R}/src/bridge/capture_blade.cpp ${R}/src/bridge/capture_grim.cpp ${R}/src/bridge/capture_ags.cpp ${R}/src/bridge/capture_wme.cpp ${R}/src/bridge/shelf.cpp ${R}/src/bridge/update.cpp)
 target_include_directories(bridge PRIVATE ${R}/src/quest ${R}/src ${R}/src/bridge ${R}/third_party/stb ${SVB} ${SV} ${SV}/engines)
 # must equal the flags ScummVM was built with: they change class layouts
-target_compile_definitions(bridge PRIVATE HAVE_CONFIG_H RELEASE_BUILD POSIX HAS_POSIX_SPAWN HAS_FSEEKO_OFFT_64 USE_NULL_DRIVER ENABLE_SCUMM=STATIC_PLUGIN ENABLE_SCUMM_7_8 ENABLE_SCI=STATIC_PLUGIN ENABLE_SCI32 ENABLE_FOXTAIL ENABLE_HEROCRAFT)
+target_compile_definitions(bridge PRIVATE HAVE_CONFIG_H RELEASE_BUILD POSIX HAS_POSIX_SPAWN HAS_FSEEKO_OFFT_64 USE_NULL_DRIVER ENABLE_SCUMM=STATIC_PLUGIN ENABLE_SCUMM_7_8 ENABLE_SCI=STATIC_PLUGIN ENABLE_SCI32 ENABLE_FOXTAIL ENABLE_HEROCRAFT ENABLE_SAGA=STATIC_PLUGIN ENABLE_IHNM)
 target_compile_options(bridge PRIVATE -fno-operator-names)
-set(L engines/scumm/libscumm engines/sci/libsci engines/sky/libsky engines/agos/libagos engines/sword1/libsword1 engines/mohawk/libmohawk engines/gob/libgob engines/kyra/libkyra engines/bladerunner/libbladerunner engines/grim/libgrim engines/ags/libags engines/wintermute/libwintermute engines/libengines gui/libgui backends/libbackends video/libvideo image/libimage
+set(L engines/scumm/libscumm engines/sci/libsci engines/sky/libsky engines/agos/libagos engines/sword1/libsword1 engines/saga/libsaga engines/mohawk/libmohawk engines/gob/libgob engines/kyra/libkyra engines/bladerunner/libbladerunner engines/grim/libgrim engines/ags/libags engines/wintermute/libwintermute engines/libengines gui/libgui backends/libbackends video/libvideo image/libimage
   graphics/libgraphics audio/libaudio audio/softsynth/mt32/libmt32 math/libmath common/libcommon common/formats/libformats common/compression/libcompression base/libbase)
 list(TRANSFORM L PREPEND ${SVB}/)
 list(TRANSFORM L APPEND .a)

@@ -1,4 +1,4 @@
-version 1.10.0
+version 1.11.0
 game tentacle Day of the Tentacle
 game monkey Monkey Island 1
 game monkey2 Monkey Island 2
@@ -22,4 +22,5 @@ game bladerunner Blade Runner
 game grim Grim Fandango
 game ags Adventure Game Studio games
 game sword1 Broken Sword
+game ihnm I Have No Mouth
 game wme Wintermute Engine games

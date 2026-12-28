@@ -2,7 +2,10 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
-## next
+## 1.11.0 (2026-12-28)
+- New game in 3D, on Windows and on the Quest: I Have No Mouth, and I Must Scream (DOS version, as sold by GOG and Steam), after a player's request. All five stories and the last chapter, 94 rooms. The depth comes from the game itself: where people can walk, how small they get far away, and what covers them; three rooms were corrected by hand.
+- Its verbs and pockets are below the room, as in the original, and in VR also in the wheel. Answers are chosen on the same panel. The choice of the five, films, close-ups and the page behind the disk symbol are shown flat.
+- Checked room by room, not played through yet. Please report what you find.
 - Games made with Adventure Game Studio, after a player's report about Nightmare Frames: the answers you can choose from in a conversation are visible. They could be clicked, but not seen, on Windows and on the Quest. The same goes for the engine's own box for saving and loading.
 - Windows of these games that lie on one another are stacked as in the game; parts of a lower one could cover a higher one.
 

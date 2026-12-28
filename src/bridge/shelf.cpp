@@ -37,7 +37,7 @@ const Known kKnown[] = {{"tentacle", "Day of the Tentacle"}, {"monkey", "Monkey 
     {"monkey2", "Monkey Island 2"}, {"atlantis", "Fate of Atlantis"}, {"samnmax", "Sam & Max"}, {"ft", "Full Throttle", ".la0", ".la1"}, {"dig", "The Dig", ".la0", ".la1"},
     {"comi", "Curse of Monkey Island", ".la0", ".la2"}};
 // Older games with depth: their files are called the same in all of them.
-const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}, {"sword1", ""}, {"bladerunner", ""}, {"grim", ""}, {"ags", ""}, {"wme", ""}};      // the games of version.txt this version knows
+const Known kOld[] = {{"loom", "Loom"}, {"indy3", "The Last Crusade"}, {"maniac", "Maniac Mansion"}, {"kq6", ""}, {"sq4", ""}, {"qfg1vga", ""}, {"gob1", ""}, {"gob2", ""}, {"kyra1", ""}, {"gk1", ""}, {"sky", ""}, {"sword1", ""}, {"ihnm", ""}, {"bladerunner", ""}, {"grim", ""}, {"ags", ""}, {"wme", ""}};      // the games of version.txt this version knows
 // Sierra's games all have files of the same names: the version is told by the size of the index, some languages by that of the messages.
 struct Sierra { int map; const char *title, *language; int msg = 0; };
 // Coktel Vision's: told by the size of their only common file. Those with several languages: see speaks().
@@ -200,6 +200,10 @@ void Shelf::scan() {
         if (!found && files.count("swordres.rif") && files.count("scripts.clu") && files.count("compacts.clu")) {
             const fs::path home = lower(folder) == "clusters" ? dir.parent_path() : dir; ShelfGame g; g.title = "Broken Sword"; place(g, home, "sword1"); const int d = swordDisc(utf8(home)); if (d == 1 || d == 2) { const std::string l = speaks(g.dir); g.note = l == "es" ? "Spanish" : l == "fr" ? "French" : l == "de" ? "German" : l == "it" ? "Italian" : "English"; }
             games.push_back(std::move(g)); found = true;
+        }
+        // I Have No Mouth, and I Must Scream: the language is in the size of its largest file.
+        if (!found && files.count("scream.res") && files.count("scripts.res")) {
+            const auto size = fs::file_size(files["scream.res"], e); ShelfGame g; g.title = "I Have No Mouth"; place(g, dir, "ihnm"); g.note = size == 78517884 || size == 79219797 ? "German" : size == 78560025 ? "Spanish" : size == 78519324 || size == 79211674 ? "French" : size == 79211498 ? "Italian" : size == 79210049 ? "Russian" : size == 83411541 ? "Hungarian" : size == 78792732 ? "Chinese" : files.count("sbh1616.fnt") ? "Korean" : size == 16687179 ? "Demo" : size == 79211140 ? "English" : ""; if (!files.count("voicess.res") && !files.count("voicess.cmp")) g.note += g.note.empty() ? "Without voices" : ", without voices"; games.push_back(std::move(g)); found = true;
         }
         // Blade Runner: the original of 1997. The remaster has it among its files; by itself it is another program.
         if (!found && files.count("startup.mix") && files.count("coreanim.dat")) {

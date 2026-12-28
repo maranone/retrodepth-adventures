@@ -312,3 +312,13 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - The engine only knew complete folders; `detection_tables.h` got entries for two files, for flat folders and `clusters/`. The international disc holds five languages of subtitles: it follows the language of the system.
 - Tests: `RDS_GIVE=n` (things in the pockets), `RDS_GO="x,y;x,y"` (walking), `RDS_TALK=1`, `RDS_DIE=n` (the panel after a death), `RDS_MS=1` (time of the capture). `rds_view`: 0 wrong dots in most rooms; the rest are the edges of subtitles.
 - Not played through. Not tried on a real headset yet.
+
+## I Have No Mouth, and I Must Scream (28 December 2026)
+
+- `src/bridge/capture_saga.cpp`, engine `saga` with `ENABLE_IHNM`. `g_rdsSagaHook` is called after the picture is drawn (0), before and after the engine writes speech over it (1, 2: the difference is the text), and in the title film (3).
+- Depth: the room's mask has 16 levels; a dot covers whoever stands at its level or farther. A level becomes a floor row between the lower edge and the horizon, and the horizon is the row where the engine's own scaling reaches zero. Rooms without scaling are backdrops.
+- Rooms by hand (`rooms/ihnm`): 14, 20, 44, where the mask is cut off in a straight line above what people can reach.
+- Flat on purpose: chapter 8 (the choice of the five), the title film, cutaways, placards, option and save pages.
+- Changes in the engine: no notice box about the AdLib instrument files (GOG's copy lacks `SAMPLE.AD` and `SAMPLE.OPL`; ScummVM's own instruments are used), and loading a game saved before any music has played.
+- Tests: `RDS_ROOM=<room>` starts in a room (its chapter is chosen by itself; `chapter*1000+room` forces one), `RDS_TALK=1`, `RDS_TRACE=1`, `RDS_CHAPTER=1`. `rds_view`: 0 wrong dots in the scenery of all 94 rooms. Scene numbers without a picture (23, 26, 27, 32, 43, 45-50 and others) are unused and stop the engine.
+- Checked from the real start: each of the five stories begins; saving, `--slot`, the option page. Not played through. Not tried on a real headset yet.

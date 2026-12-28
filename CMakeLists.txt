@@ -13,12 +13,12 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL2 REQUIRED sdl2)
 
 # --- the bridge: the only code that sees ScummVM headers
-add_library(rds_bridge OBJECT src/bridge/host.cpp src/bridge/capture.cpp src/bridge/capture_sci.cpp src/bridge/capture_sci32.cpp src/bridge/capture_gob.cpp src/bridge/capture_kyra.cpp src/bridge/capture_sky.cpp src/bridge/capture_sword1.cpp src/bridge/capture_blade.cpp src/bridge/capture_grim.cpp src/bridge/capture_ags.cpp src/bridge/capture_wme.cpp src/bridge/shelf.cpp src/bridge/update.cpp ${SV}/backends/platform/sdl/win32/win32_wrapper.cpp)
+add_library(rds_bridge OBJECT src/bridge/host.cpp src/bridge/capture.cpp src/bridge/capture_sci.cpp src/bridge/capture_sci32.cpp src/bridge/capture_gob.cpp src/bridge/capture_kyra.cpp src/bridge/capture_sky.cpp src/bridge/capture_sword1.cpp src/bridge/capture_saga.cpp src/bridge/capture_blade.cpp src/bridge/capture_grim.cpp src/bridge/capture_ags.cpp src/bridge/capture_wme.cpp src/bridge/shelf.cpp src/bridge/update.cpp ${SV}/backends/platform/sdl/win32/win32_wrapper.cpp)
 target_include_directories(rds_bridge PUBLIC src/bridge ${SDL2_INCLUDE_DIRS} PRIVATE src ${SVB} ${SV} ${SV}/engines)
 target_compile_definitions(rds_bridge PRIVATE HAVE_CONFIG_H RELEASE_BUILD WIN32 UNICODE _UNICODE
-  ENABLE_SCUMM=STATIC_PLUGIN ENABLE_SCUMM_7_8 ENABLE_SCI=STATIC_PLUGIN ENABLE_SCI32 ENABLE_FOXTAIL ENABLE_HEROCRAFT) # must equal the flags ScummVM was built with: they change class layouts
+  ENABLE_SCUMM=STATIC_PLUGIN ENABLE_SCUMM_7_8 ENABLE_SCI=STATIC_PLUGIN ENABLE_SCI32 ENABLE_FOXTAIL ENABLE_HEROCRAFT ENABLE_SAGA=STATIC_PLUGIN ENABLE_IHNM) # must equal the flags ScummVM was built with: they change class layouts
 target_compile_options(rds_bridge PRIVATE -w -fno-operator-names)
-set(SVLIBS engines/scumm/libscumm engines/sci/libsci engines/sky/libsky engines/agos/libagos engines/sword1/libsword1 engines/mohawk/libmohawk engines/gob/libgob engines/kyra/libkyra engines/bladerunner/libbladerunner engines/grim/libgrim engines/ags/libags engines/wintermute/libwintermute engines/libengines gui/libgui backends/libbackends video/libvideo image/libimage
+set(SVLIBS engines/scumm/libscumm engines/sci/libsci engines/sky/libsky engines/agos/libagos engines/sword1/libsword1 engines/saga/libsaga engines/mohawk/libmohawk engines/gob/libgob engines/kyra/libkyra engines/bladerunner/libbladerunner engines/grim/libgrim engines/ags/libags engines/wintermute/libwintermute engines/libengines gui/libgui backends/libbackends video/libvideo image/libimage
   graphics/libgraphics audio/libaudio audio/softsynth/mt32/libmt32 math/libmath common/libcommon
   common/formats/libformats common/compression/libcompression base/libbase)
 list(TRANSFORM SVLIBS PREPEND ${SVB}/)

@@ -835,6 +835,168 @@ index 362a9f0d..13e366fe 100644
  		_animator->preserveAllBackgrounds();
  		_animator->prepDrawAllObjects();
  
+diff --git a/engines/saga/actor.cpp b/engines/saga/actor.cpp
+index 8e05516d..bf3f10ec 100644
+--- a/engines/saga/actor.cpp
++++ b/engines/saga/actor.cpp
+@@ -1093,7 +1093,11 @@ void Actor::drawActors() {
+ 	drawSpeech();
+ }
+ 
++extern void (*g_rdsSagaHook)(SagaEngine *, int); // rdscumm
++
+ void Actor::drawSpeech() {
++	if (g_rdsSagaHook)
++		g_rdsSagaHook(_vm, 1);
+ 	if (!isSpeaking() || !_activeSpeech.playing || _vm->_script->_skipSpeeches
+ 		|| (!_vm->_subtitlesEnabled && _vm->getGameId() == GID_ITE && !(_vm->getFeatures() & GF_ITE_FLOPPY))
+ 		|| (!_vm->_subtitlesEnabled && (_vm->getGameId() == GID_IHNM)))
+diff --git a/engines/saga/actor.h b/engines/saga/actor.h
+index 33df4681..516704e6 100644
+--- a/engines/saga/actor.h
++++ b/engines/saga/actor.h
+@@ -459,6 +459,7 @@ struct SpeechData {
+ typedef int (*CompareFunction) (const CommonObjectDataPointer& a, const CommonObjectDataPointer& b);
+ 
+ class Actor {
++	friend struct RdsSagaCapture; // rdscumm
+ 	friend class IsoMap;
+ 	friend class SagaEngine;
+ 	friend class Puzzle;
+diff --git a/engines/saga/interface.h b/engines/saga/interface.h
+index 8872a44d..99502c64 100644
+--- a/engines/saga/interface.h
++++ b/engines/saga/interface.h
+@@ -174,6 +174,7 @@ enum StatusTextInputState {
+ };
+ 
+ class Interface {
++	friend struct RdsSagaCapture; // rdscumm
+ public:
+ 	Interface(SagaEngine *vm);
+ 	~Interface();
+diff --git a/engines/saga/introproc_ihnm.cpp b/engines/saga/introproc_ihnm.cpp
+index 74031408..facf2c1e 100644
+--- a/engines/saga/introproc_ihnm.cpp
++++ b/engines/saga/introproc_ihnm.cpp
+@@ -178,6 +178,8 @@ void Scene::fadeMusic() {
+ 	}
+ }
+ 
++extern void (*g_rdsSagaHook)(SagaEngine *, int); // rdscumm
++
+ bool Scene::playTitle(int title, int time, int mode) {
+ 	bool interrupted = false;
+ 	int startTime = _vm->_system->getMillis();
+@@ -284,6 +286,8 @@ bool Scene::playTitle(int title, int time, int mode) {
+ 		}
+ 
+ 		_vm->_system->updateScreen();
++		if (g_rdsSagaHook)
++			g_rdsSagaHook(_vm, 3);
+ 		_vm->_system->delayMillis(10);
+ 	}
+ 
+diff --git a/engines/saga/music.cpp b/engines/saga/music.cpp
+index 5987cc12..3d57b183 100644
+--- a/engines/saga/music.cpp
++++ b/engines/saga/music.cpp
+@@ -48,6 +48,8 @@ namespace Saga {
+ 
+ const uint8 Music::MT32_GOODBYE_MSG[] = { 0x47, 0x6F, 0x6F, 0x64, 0x62, 0x79, 0x65, 0x21, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20 };
+ 
++extern void (*g_rdsSagaHook)(SagaEngine *, int); // rdscumm
++
+ Music::Music(SagaEngine *vm, Audio::Mixer *mixer) : _vm(vm), _mixer(mixer), _parser(nullptr), _driver(nullptr), _driverPC98(nullptr), _musicContext(nullptr) {
+ 	_currentVolume = 0;
+ 	_currentMusicBuffer = nullptr;
+@@ -99,7 +101,8 @@ Music::Music(SagaEngine *vm, Audio::Mixer *mixer) : _vm(vm), _mixer(mixer), _par
+ 							  "%s and %s. Without these files,\n"
+ 							  "the music will not sound the same as the original game."),
+ 							opl2InstDefFilename, opl3InstDefFilename));
+-					dialog.runModal();
++					if (!g_rdsSagaHook) // rdscumm: no box in front of the player, our documents say it
++						dialog.runModal();
+ 
+ 					OPL::Config::OplType oplType =
+ 						MidiDriver_ADLIB_Multisource::detectOplType(OPL::Config::kOpl3) ? OPL::Config::kOpl3 : OPL::Config::kOpl2;
+diff --git a/engines/saga/objectmap.h b/engines/saga/objectmap.h
+index e4025929..a6d06185 100644
+--- a/engines/saga/objectmap.h
++++ b/engines/saga/objectmap.h
+@@ -28,6 +28,7 @@ namespace Saga {
+ 
+ 
+ class HitZone {
++	friend struct RdsSagaCapture; // rdscumm
+ private:
+ 	typedef Common::Array<Point> ClickArea;
+ 	typedef Common::Array<ClickArea> ClickAreas;
+@@ -89,6 +90,7 @@ private:
+ typedef Common::Array<HitZone> HitZoneArray;
+ 
+ class ObjectMap {
++	friend struct RdsSagaCapture; // rdscumm
+ public:
+ 	ObjectMap(SagaEngine *vm) : _vm(vm) {
+ 	}
+diff --git a/engines/saga/render.cpp b/engines/saga/render.cpp
+index 84c068c1..1dd1ce56 100644
+--- a/engines/saga/render.cpp
++++ b/engines/saga/render.cpp
+@@ -37,6 +37,8 @@
+ 
+ namespace Saga {
+ 
++void (*g_rdsSagaHook)(SagaEngine *, int) = nullptr; // rdscumm: see src/bridge/capture_saga.cpp
++
+ const char *test_txt = "The quick brown fox jumped over the lazy dog. She sells sea shells down by the sea shore.";
+ const char *pauseStringITE = "PAWS GAME";
+ const char *pauseStringIHNM = "Game Paused";
+@@ -163,6 +165,8 @@ void Render::drawScene() {
+ 
+ 	// Draw queued text strings
+ 	_vm->_scene->drawTextList();
++	if (g_rdsSagaHook)
++		g_rdsSagaHook(_vm, 2);
+ 
+ 	// Handle user input
+ 	_vm->processInput();
+@@ -209,6 +213,8 @@ void Render::drawScene() {
+ 	drawDirtyRects();
+ 
+ 	_system->updateScreen();
++	if (g_rdsSagaHook)
++		g_rdsSagaHook(_vm, 0);
+ 
+ 	// TODO: Change this to false to use dirty rectangles
+ 	// Still quite buggy
+diff --git a/engines/saga/saveload.cpp b/engines/saga/saveload.cpp
+index 8b7e7173..46c8a00c 100644
+--- a/engines/saga/saveload.cpp
++++ b/engines/saga/saveload.cpp
+@@ -331,7 +331,8 @@ void SagaEngine::load(const char *fileName) {
+ 		if (_scene->currentChapterNumber() == 8)
+ 			_interface->setMode(kPanelChapterSelection);
+ 		if (!isIHNMDemo()) {
+-			_music->play(_music->_songTable[_scene->getCurrentMusicTrack()], _scene->getCurrentMusicRepeat() ? MUSIC_LOOP : MUSIC_NORMAL);
++			if ((uint)_scene->getCurrentMusicTrack() < _music->_songTable.size())	// none yet: saved before any music
++				_music->play(_music->_songTable[_scene->getCurrentMusicTrack()], _scene->getCurrentMusicRepeat() ? MUSIC_LOOP : MUSIC_NORMAL);
+ 		} else {
+ 			_music->play(3, MUSIC_LOOP);
+ 		}
+diff --git a/engines/saga/scene.h b/engines/saga/scene.h
+index a2da9efe..76c7f291 100644
+--- a/engines/saga/scene.h
++++ b/engines/saga/scene.h
+@@ -174,6 +174,7 @@ typedef Common::List<LoadSceneParams> SceneQueueList;
+ #define CREDIT_DURATION1 4000
+ 
+ class Scene {
++	friend struct RdsSagaCapture; // rdscumm
+  public:
+ 	Scene(SagaEngine *vm);
+ 	~Scene();
 diff --git a/engines/sci/engine/kvideo.cpp b/engines/sci/engine/kvideo.cpp
 index 924e265e..cce9a2af 100644
 --- a/engines/sci/engine/kvideo.cpp

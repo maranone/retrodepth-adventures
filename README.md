@@ -31,6 +31,7 @@ The pictures are the original ones. The rooms were given depth by hand; Blade Ru
 | Blade Runner | Windows, the original of 1997 | **1.4** |
 | Grim Fandango | Windows, the original of 1998, with its [official update](https://downloads.scummvm.org/frs/extras/patches/gfupd101.exe) | **1.6** |
 | Broken Sword: The Shadow of the Templars (the first one) | Windows, the original, not the Director's Cut | **1.10** |
+| I Have No Mouth, and I Must Scream | DOS, also from GOG or Steam | **1.11** |
 | **Games made with Adventure Game Studio** | the ones ScummVM knows; depth made automatically | **1.8** |
 | **Games made with the Wintermute Engine** | the ones ScummVM knows, without 3D characters; depth made automatically | **1.10** |
 

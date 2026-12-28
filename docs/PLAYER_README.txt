@@ -18,7 +18,8 @@ GAMES   Day of the Tentacle, The Secret of Monkey Island, Monkey Island 2,
         Beneath a Steel Sky (DOS, CD or floppy version),
         Blade Runner (Windows, the original of 1997, not the Enhanced Edition),
         Grim Fandango (Windows, the original of 1998, not Remastered; with its official update gfupd101.exe),
-        Broken Sword: The Shadow of the Templars (the first one, for Windows; not the Director's Cut).
+        Broken Sword: The Shadow of the Templars (the first one, for Windows; not the Director's Cut),
+        I Have No Mouth, and I Must Scream (DOS version, also from GOG or Steam).
 
         Games made with Adventure Game Studio (Wadjet Eye Games, Postmodern Adventures and many others): those that ScummVM knows.
         Games made with the Wintermute Engine (Dirty Split, The White Chamber, Rosemary and others), without 3D characters: those that ScummVM knows.
