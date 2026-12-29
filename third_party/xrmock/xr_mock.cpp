@@ -658,6 +658,8 @@ XRAPI_ATTR XrResult XRAPI_CALL MockSyncActions(
 
 // RDSCUMM: XRMOCK_HANDS (at the start): 1 = hand tracking, 2 = with Meta's aim as well. XRMOCK_BARE=1 (any time): the controllers are put down.
 static bool BareHands() { return EnvU("XRMOCK_HANDS", 0) && EnvU("XRMOCK_BARE", 0); }
+// RDSCUMM: XRMOCK_GONE=1 (any time): no controllers at all, as when they are broken or off.
+static bool Gone() { return EnvU("XRMOCK_GONE", 0) != 0; }
 static XrQuaternionf QMul(const XrQuaternionf& a, const XrQuaternionf& b)
 {
     return {a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
@@ -775,7 +777,7 @@ XRAPI_ATTR XrResult XRAPI_CALL MockGetActionStateBoolean(
     state->currentState = (padMask & bit) ? XR_TRUE : XR_FALSE;
     state->changedSinceLastSync = XR_TRUE;
     state->lastChangeTime = NowNs();
-    state->isActive = XR_TRUE;
+    state->isActive = Gone() ? XR_FALSE : XR_TRUE;
     return XR_SUCCESS;
 }
 
@@ -804,7 +806,7 @@ XRAPI_ATTR XrResult XRAPI_CALL MockGetActionStateFloat(
     state->currentState = value;
     state->changedSinceLastSync = XR_TRUE;
     state->lastChangeTime = NowNs();
-    state->isActive = XR_TRUE;
+    state->isActive = Gone() ? XR_FALSE : XR_TRUE;
     return XR_SUCCESS;
 }
 
@@ -832,7 +834,7 @@ XRAPI_ATTR XrResult XRAPI_CALL MockGetActionStateVector2f(
     }
     state->changedSinceLastSync = XR_TRUE;
     state->lastChangeTime = NowNs();
-    state->isActive = XR_TRUE;
+    state->isActive = Gone() ? XR_FALSE : XR_TRUE;
     return XR_SUCCESS;
 }
 
@@ -844,7 +846,7 @@ XRAPI_ATTR XrResult XRAPI_CALL MockGetActionStatePose(
     auto* a = info ? reinterpret_cast<MockAction*>(info->action) : nullptr;
     if (!s || !a || !state || a->type != XR_ACTION_TYPE_POSE_INPUT ||
         !ActionAttached(s, a)) return XR_ERROR_HANDLE_INVALID;
-    state->isActive = BareHands() ? XR_FALSE : XR_TRUE;
+    state->isActive = BareHands() || Gone() ? XR_FALSE : XR_TRUE;
     return XR_SUCCESS;
 }
 

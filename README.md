@@ -47,6 +47,22 @@ Please tell us in the [Issues](https://github.com/maranone/retrodepth-adventures
 your real room around it (passthrough), and you can touch things with the controller, grab and turn the room, or play with bare hands.
 Hands and passthrough need a headset, and on Windows a connection, that offers them.
 
+**New in 1.13, in VR on Windows: mouse and keyboard.** No controllers needed. Put the headset on and move the mouse: a pointer appears where you look, also in the menu of games.
+
+| Mouse and keys, in the headset | |
+|---|---|
+| Left button | do it; hold it on a thing for the wheel of actions, move to one, let go |
+| Right button | the usual action |
+| Mouse wheel, E / Q | nearer, farther |
+| W A S D, arrow keys | move; turn and tilt |
+| + / - | bigger, smaller world |
+| Tab or middle button | quick menu: tabletop, movie, sizes, your own room |
+| Home | start again from here |
+| Esc, . (period), F5 | skip a scene, skip a line, save and load |
+| F3 | adjust depths: point at a thing and turn the wheel |
+
+The game's window must be in front on the PC: click into it once if the mouse does nothing (needed if you have used a controller before). Alt+Tab gives the mouse back to Windows. To go back to a controller, leave the mouse alone for two seconds and pull a trigger.
+
 **No games are included.** You need your own copies.
 
 ## Play

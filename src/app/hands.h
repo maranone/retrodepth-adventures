@@ -4,7 +4,7 @@
 #pragma once
 
 struct HandIn {
-    bool on = false, bare = false;             // on: we know where it is; bare: no controller
+    bool on = false, bare = false, mouse = false;      // on: we know where it is; bare: no controller; mouse: neither
     V3 o, d, tip, poke;                        // the beam, the tip that touches things and its direction; tracked space
     float trig = 0, grip = 0;                  // bare: thumb and index finger, thumb and middle finger
     bool palm = false, menu = false;           // the palm turned to the face; that and a pinch

@@ -71,6 +71,16 @@ BARE HANDS (where the headset tracks them: put the controllers down)
   Grab             pinch with both hands: move, turn, bigger, smaller. Pinch beside the room and move the hand: move it
   Quick menu       turn the left palm to your face and pinch
 
+MOUSE AND KEYBOARD IN THE HEADSET (Windows; no controllers needed)
+                   Move the mouse: a pointer appears where you look, also in the menu of games.
+  Left button      do it; hold it on a thing: the wheel of actions      Right button     the usual action
+  Mouse wheel      nearer, farther (also E / Q)                          Tab, middle button   quick menu
+  W A S D          move      Arrow keys   turn and tilt      + / -   bigger, smaller world      Home   start again from here
+  Esc / . / F5     skip a scene / skip a line / save, load, quit the game      F3   adjust depths, with the mouse wheel
+                   The other keys are those of the desktop version, below. The game's window must be in front: click into it once if the
+                   mouse does nothing. Alt+Tab gives the mouse back to Windows. Back to a controller: leave the mouse alone for two
+                   seconds, then pull a trigger.
+
 YOUR OWN ROOM (quick menu)   Shows the real room around the game (passthrough). It depends on the headset and on the program that connects it to
                    the PC; where it cannot work the button is grey.
 

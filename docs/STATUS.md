@@ -329,3 +329,10 @@ Sides of characters, objects and layers use one sun at the upper right (left 28 
 - The frame is the one of *Edges: framed* (`window`, .85 where the game has no depth of its own); only the columns of the original view are shown, and `pan` follows the game's camera. No curved rooms, no levelling of tilted cameras, and entering a room does not turn the screen.
 - Tests: `RDS_MOVIE=1` (or another room), `bash output/movie.sh`: every dot of the screen shows the same dot of the game from eight places of the head. `RDS_SHOW=<folder>`: one recording filmed in every view.
 - Not tried on a real headset yet.
+
+## Mouse and keyboard in VR (1.13.0, Windows)
+
+- `src/app/mouse.h` remembers the events, `Vr::mouseHand()` turns them into the right hand (`HandIn::mouse`): its beam starts between the eyes, so the dot lies on what is seen. It never leaves the player's sight (`kWide`, `kUp`, `kDown`).
+- While the mouse is in use controllers and hands are ignored; a trigger takes over after two seconds without the mouse (bare hands: five, and raised).
+- The main loop takes the mouse (SDL's relative mode) while the window is in front and the headset is worn.
+- Tests: `RDS_MOUSE=1` with `XRMOCK_GONE=1` (no controllers), in a game and in the menu. Not tried on a real headset yet.

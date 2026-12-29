@@ -64,6 +64,7 @@ static V3 rot(const XrQuaternionf &q, V3 v) { const V3 u{q.x, q.y, q.z}; const V
 static V3 turn(float yaw, V3 v) { const float c = std::cos(yaw), s = std::sin(yaw); return {c * v.x + s * v.z, v.y, -s * v.x + c * v.z}; }
 static V3 pos(const XrPosef &p) { return {p.position.x, p.position.y, p.position.z}; }
 #include "hands.h"
+#include "mouse.h"
 
 // ---- builds scenes away from the render loop, so that a busy game frame never makes the headset stutter
 struct Built { RoomScene scene; std::shared_ptr<const RoomSnapshot> snap; std::shared_ptr<const std::vector<Mesh>> board[3]; };   // board: solid pictures over the room (Sam & Max): the game's, the buttons, the pointer
@@ -317,7 +318,8 @@ struct Xr {
     bool button(XrAction x, int h) { XrActionStateGetInfo i{XR_TYPE_ACTION_STATE_GET_INFO, nullptr, x, hand[h]}; XrActionStateBoolean s{XR_TYPE_ACTION_STATE_BOOLEAN}; GetActionStateBoolean(ses, &i, &s); return s.isActive && s.currentState; }
     float value(XrAction x, int h) { XrActionStateGetInfo i{XR_TYPE_ACTION_STATE_GET_INFO, nullptr, x, hand[h]}; XrActionStateFloat s{XR_TYPE_ACTION_STATE_FLOAT}; GetActionStateFloat(ses, &i, &s); return s.isActive ? s.currentState : 0; }
     XrVector2f axis(int h) { XrActionStateGetInfo i{XR_TYPE_ACTION_STATE_GET_INFO, nullptr, stick, hand[h]}; XrActionStateVector2f s{XR_TYPE_ACTION_STATE_VECTOR2F}; GetActionStateVector2f(ses, &i, &s); return s.isActive ? s.currentState : XrVector2f{}; }
-    void buzz(int h) { XrHapticActionInfo i{XR_TYPE_HAPTIC_ACTION_INFO, nullptr, haptic, hand[h]}; XrHapticVibration v{XR_TYPE_HAPTIC_VIBRATION, nullptr, 20000000, 0, .3f}; ApplyHapticFeedback(ses, &i, (XrHapticBaseHeader *)&v); }
+    bool quiet = false;                                  // the mouse is used: a controller on the desk must not rattle
+    void buzz(int h) { if (quiet) return; XrHapticActionInfo i{XR_TYPE_HAPTIC_ACTION_INFO, nullptr, haptic, hand[h]}; XrHapticVibration v{XR_TYPE_HAPTIC_VIBRATION, nullptr, 20000000, 0, .3f}; ApplyHapticFeedback(ses, &i, (XrHapticBaseHeader *)&v); }
 };
 
 // ---- the player's place in front of the room
@@ -594,6 +596,81 @@ struct Vr {
             if (ok) bare[h].read(i, j, xr.hasAim ? &fb : nullptr, h0, axis, !h, SDL_GetTicks()); else bare[h].lost();
         }
     }
+    // Mouse and keyboard (Windows). Whoever moves the mouse points with it; pulling a trigger gives the laser back. A broken controller may
+    // report anything, and hands on a mouse look like pinches: they do not count while the mouse is in use.
+    Mouse mouse; bool padWas[2]{}, padUsed = false;       // padUsed: somebody plays with controllers, the mouse is only taken by a click
+    V3 headIn() const { return tilt(head - shift, -pitch); }
+    V3 gaze() const { return rot(gazeQ, {0, 0, -1}); }
+    void mouseHand() {
+        for (int h = 0; h < 2; ++h) {
+            const bool p = in[h].on && (in[h].trig > .55f || in[h].grip > .6f), began = p && !padWas[h]; padWas[h] = p; padUsed |= began && !mouse.on && !in[h].bare; const Uint32 idle = SDL_GetTicks() - mouse.at;
+            if (began && mouse.on && (in[h].bare ? idle > 5000 && in[h].tip.y > headIn().y - .35f : idle > 2000)) { mouse.on = false; mouse.left = mouse.right = false; mouse.clicks.clear(); }
+        }
+        xr.quiet = mouse.on; if (!mouse.on) { mouse.dx = mouse.dy = 0; return; }
+        if (!in[1].mouse && !mouseWas) for (int h = 0; h < 2; ++h) if (wasTrig[h] || wasGrip[h]) { if (wasTrig[h] && !wheel.pressed) host.mouseButton(false, false); if (wasGrip[h]) host.mouseButton(true, false); wasTrig[h] = wasGrip[h] = false; wheel = {}; }
+        mouse.next(); mouse.move(yawOf(gaze()), pitchOf(gaze())); for (auto &b : bare) b.lost(); in[0] = {}; HandIn &i = in[1] = {}; hand = 1; i.on = i.mouse = true; i.o = i.tip = headIn();
+        i.d = i.poke = {-std::sin(mouse.yaw) * std::cos(mouse.pitch), std::sin(mouse.pitch), -std::cos(mouse.yaw) * std::cos(mouse.pitch)}; i.trig = mouse.left; i.grip = mouse.right;
+    }
+    bool mouseWas = false;
+    void mouseUsed() { mouse.used(yawOf(gaze()), pitchOf(gaze())); }
+#ifndef __ANDROID__
+    // The desktop's number keys: walk, look, pick up, talk, use, what the pointer holds, Max, the box.
+    void choose(int n) {
+        if (!room()) return; const auto &s = *cur->snap;
+        if (loom()) { if (s.inputOn) host.key(Key::Letter, "qwertyui"[n]); return; }
+        if (!pointerGame()) return;
+        if (s.game == "ft") { if (n < 5 && s.inputOn && s.page != RoomSnapshot::Answers) host.key(Key::Letter, "pketi"[n]); return; }
+        if (s.game == "comi") { if ((n < 4 || n == 7) && s.inputOn && s.page != RoomSnapshot::Answers) host.key(Key::Letter, n == 7 ? 'i' : "euti"[n]); return; }
+        if (s.page == RoomSnapshot::Box) { if (n == 7 && steps.empty()) { steps = {{Step::Move, s.shut.x, s.shut.y}, {s.shutRight ? Step::Right : Step::Click, 0, 0}}; if (s.shutEdge) steps.pop_back(); } return; }
+        if (s.page != RoomSnapshot::NoPage) return;
+        int id = n == 5 ? ActItem : n == 6 ? ActMax : n == 7 ? ActBox : n + ActWalk; if (s.where && (n == 2 || n == 6)) { const bool qfg = s.game == "qfg1vga"; id = n == 2 ? qfg ? ActDeeds : ActSmell : qfg ? ActMagic : ActTaste; }
+        for (auto &b : s.bar) if (b.id == id) { if (id == ActBox) openBox(); else host.act(id); return; }
+    }
+#endif
+    void tell(const std::string &s) { note = s; saidAt = SDL_GetTicks(); }
+    void undo() { locked = false; std::string g; int n; tell(depthUndo(g, n) ? cur && g == cur->snap->game && n == cur->scene.room ? "Undone" : "Undone, in another scene" : "Nothing to undo"); }
+#ifndef __ANDROID__
+    void typed(int k) {
+        if (k == SDLK_TAB) { openQuick(headIn() + gaze()); return; }
+        if (quick.open && k == SDLK_ESCAPE) { quick.open = false; return; }
+        if (k == SDLK_F3) { if (!host.inMenu()) doQuick(kAdjust); return; }
+        if (adjusting && room()) switch (k) {
+            case SDLK_ESCAPE: if (drawing) { drawing = false; r.setGlow(depthGlow(cur->scene, thing)); wasPull = true; } else adjust(false); return;
+            case SDLK_F4: doQuick(kShare); tell(shared.empty() ? "" : shared.substr(shared[0] == '*' || shared[0] == '-')); std::replace(note.begin(), note.end(), '|', ' '); return;
+            case SDLK_BACKSPACE: if (!holds && !drawing) undo(); return;
+            case SDLK_DELETE: if (thing.ok && !holds && !drawing) { depthReset(thing); locked = false; tell(thing.move.kind == DepthMove::Cut ? "Cut-out taken away" : "As it was"); } return;
+            case SDLK_PLUS: case SDLK_KP_PLUS: mouse.notches += 1; return;
+            case SDLK_MINUS: case SDLK_KP_MINUS: mouse.notches -= 1; return;
+            case SDLK_HOME: case SDLK_F2: case SDLK_F5: break;
+            default: return;
+        }
+        if (fighting() && ((k >= SDLK_1 && k <= SDLK_9) || (k >= SDLK_KP_1 && k <= SDLK_KP_9))) { host.key(Key::Letter, (char)(k >= SDLK_KP_1 ? '1' + (k - SDLK_KP_1) : k)); return; }
+        if (k >= SDLK_1 && k <= SDLK_8) { choose(k - SDLK_1); return; }
+        switch (k) {
+            case SDLK_HOME: doQuick(kRecentre); break;
+            case SDLK_ESCAPE: host.key(Key::Escape); break;
+            case SDLK_PERIOD: host.key(Key::Period); break;
+            case SDLK_SPACE: host.key(Key::Space); break;
+            case SDLK_RETURN: host.key(Key::Return); break;
+            case SDLK_F5: host.key(Key::F5); break;
+            case SDLK_F9: host.key(Key::F9); break;
+            case SDLK_F2: toggleLook(); break;
+            case SDLK_F6: toggleThings(); break;
+            default: break;
+        }
+    }
+    // `mine`: the mouse belongs to the game now, not to Windows.
+    void event(const SDL_Event &e, bool mine) {
+        switch (e.type) {
+            case SDL_MOUSEMOTION: if (mine) { mouse.dx += e.motion.xrel; mouse.dy += e.motion.yrel; mouseUsed(); } break;
+            case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEBUTTONUP: if (!mine) break; mouseUsed(); if (e.button.button == SDL_BUTTON_MIDDLE) { if (e.type == SDL_MOUSEBUTTONDOWN) typed(SDLK_TAB); } else if (e.button.button == SDL_BUTTON_LEFT || e.button.button == SDL_BUTTON_RIGHT) mouse.press(e.button.button == SDL_BUTTON_RIGHT, e.type == SDL_MOUSEBUTTONDOWN); break;
+            case SDL_MOUSEWHEEL: if (!mine) break; mouseUsed(); if (adjusting && room()) mouse.notches += e.wheel.y; else mouse.roll = std::clamp(mouse.roll + e.wheel.y * .1f, -.4f, .4f); break;
+            case SDL_KEYDOWN: if (e.key.keysym.scancode < SDL_NUM_SCANCODES) mouse.key[e.key.keysym.scancode] = !(e.key.keysym.mod & (KMOD_ALT | KMOD_CTRL)); if (!e.key.repeat && !(e.key.keysym.mod & KMOD_ALT)) typed(e.key.keysym.sym); break;
+            case SDL_KEYUP: if (e.key.keysym.scancode < SDL_NUM_SCANCODES) mouse.key[e.key.keysym.scancode] = false; break;
+            default: break;
+        }
+    }
+#endif
     // Moves, turns and scales the room with the hands. True: they are busy with it.
     bool grabRoom() {
         bool g[2]; for (int h = 0; h < 2; ++h) g[h] = in[h].on && (in[h].bare ? bare[h].index && !in[h].palm : wasGrab[h] ? in[h].grip > .35f : in[h].grip > .6f);
@@ -682,7 +759,7 @@ struct Vr {
         if (!drawing) return false;
         if (pull) { if (spot(c, w) && line.add(c, w, s)) r.setGlow(line.glow(s)); return true; }
         drawing = false; std::string why; const Draw how = tool == 2 ? Draw::Add : tool == 3 ? Draw::Rub : Draw::New;
-        if (depthDraw(s, cur->snap->game, line, how, from, lock, why)) { locked = true; chosen = {}; chosen.ok = true; chosen.move = lock; lockX = (float)line.q.back().x; lockY = (float)line.q.back().y; lockRev = 0; thing = {}; note = tool == 1 ? "Cut out. Now hold the trigger to move it" : tool == 2 ? "Added" : "Rubbed out"; if (tool == 1) tool = 0; } else { note = why; r.setGlow(depthGlow(s, thing)); }
+        if (depthDraw(s, cur->snap->game, line, how, from, lock, why)) { locked = true; chosen = {}; chosen.ok = true; chosen.move = lock; lockX = (float)line.q.back().x; lockY = (float)line.q.back().y; lockRev = 0; thing = {}; note = tool == 1 ? mouse.on ? "Cut out. Turn the wheel to move it" : "Cut out. Now hold the trigger to move it" : tool == 2 ? "Added" : "Rubbed out"; if (tool == 1) tool = 0; } else { note = why; r.setGlow(depthGlow(s, thing)); }
         saidAt = SDL_GetTicks(); xr.buzz(hand); return true;
     }
     void adjusts(float trig, float grip, int way, float dt) {
@@ -697,14 +774,16 @@ struct Vr {
         if (pull && !wasPull && !holds && !tool) { if (thing.ok) { holds = true; grabbed = chosen = thing; depthBegin(grabbed); wantT = setT = grabbed.t; handWas = at; note.clear(); xr.buzz(hand); } else if (inRoom(hit)) { note = cur->scene.deep ? "This game brings its own depth" : "This is part of the background: it cannot move"; saidAt = SDL_GetTicks(); } }
         else if (holds && !pull) letGo();
         if (holds) {
-            const float go = dot(at - handWas, unit(in[hand].d)); handWas = at; float to = wantT * std::exp(go * 3 + way * .7f * dt); if (grabbed.stuck) to = std::min(to, grabbed.t); to = std::clamp(to, grabbed.wall ? 1.f : .35f, 6.f);
+            const float go = in[hand].mouse ? std::log(1.04f) * mouse.notches / 3 : dot(at - handWas, unit(in[hand].d)); mouse.notches = 0; handWas = at; float to = wantT * std::exp(go * 3 + way * .7f * dt); if (grabbed.stuck) to = std::min(to, grabbed.t); to = std::clamp(to, grabbed.wall ? 1.f : .35f, 6.f);
             wantT = to; if (std::fabs(wantT - setT) > .004f * setT && SDL_GetTicks() - setAt > 60) { depthSet(grabbed, wantT); setT = wantT; setAt = SDL_GetTicks(); }
-        } else if (back && !wasUndo) { locked = false; std::string g; int n; note = depthUndo(g, n) ? (g == cur->snap->game && n == cur->scene.room ? "Undone" : "Undone, in another scene") : "Nothing to undo"; saidAt = SDL_GetTicks(); xr.buzz(hand); }
+        } else if (back && !wasUndo) { undo(); xr.buzz(hand); }
+        else if (mouse.notches && thing.ok && !drawing) { depthBegin(thing); if (!depthSet(thing, thing.t * std::pow(1.04f, mouse.notches))) tell(mouse.notches > 0 ? "No further: it touches what is behind it" : "No nearer"); depthSave(); }
+        mouse.notches = 0;
         wasPull = pull; wasUndo = back; if (!note.empty() && SDL_GetTicks() - saidAt > 3000) note.clear();
     }
     void showHint() {
         if (!adjusting || quick.open || host.inMenu()) return; char b[160]; const DepthThing &k = holds ? grabbed : thing; std::snprintf(b, sizeof b, "%s: depth %.2f", k.name().c_str(), holds ? wantT : k.t);
-        const std::string big = drawing ? tool == 1 ? "Draw all around it" : tool == 2 ? "Add to it: draw around the missing piece" : "Rub out: draw around what does not belong" : !note.empty() ? note : !room() ? "Adjusting depth: not on this screen" : holds || thing.ok ? b : tool ? "Hold the trigger and draw around something" : "Adjusting depth: point at a thing", small = drawing ? "Let go to finish: the line closes by itself" : tool ? "Trigger: draw    Grip: undo    Quick menu: other tools" : holds ? "Move your hand, or B / A. Let go: saved" : "Hold trigger: move    Grip: undo    Quick menu: finish";
+        const std::string big = drawing ? tool == 1 ? "Draw all around it" : tool == 2 ? "Add to it: draw around the missing piece" : "Rub out: draw around what does not belong" : !note.empty() ? note : !room() ? "Adjusting depth: not on this screen" : holds || thing.ok ? b : tool ? mouse.on ? "Hold the left button and draw around something" : "Hold the trigger and draw around something" : "Adjusting depth: point at a thing", small = mouse.on ? drawing ? "Let go to finish: the line closes by itself" : tool ? "Left button: draw    Right: undo    Tab: other tools" : "Wheel: move    Right button: undo    Esc: finish" : drawing ? "Let go to finish: the line closes by itself" : tool ? "Trigger: draw    Grip: undo    Quick menu: other tools" : holds ? "Move your hand, or B / A. Let go: saved" : "Hold trigger: move    Grip: undo    Quick menu: finish";
         if (big + small == hintSaid) return; hintSaid = big + small; ScreenFrame f; QuickMenu::hint(f, big, small); r.setPlate(f);
     }
     // One flat thing in tracked space: how far along it, and where.
@@ -717,7 +796,7 @@ struct Vr {
             if (on) { quick.over = true; quick.at = touch ? from + i.poke * t : i.o + i.d * t; quick.u = u; const int was = quick.hot; quick.hot = quick.slides ? (int)kDim : QuickMenu::hit(u * QuickMenu::kW, v * QuickMenu::kH, kButtons); if (quick.hot != was && quick.hot >= 0) xr.buzz(hand); } else quick.hot = -1;
             poked(i, touch, gap, true); if (on) { aimPos = tilted(i.o); aimDir = tilt(i.d, pitch); hit = {}; return; }
         }
-        if (!wheel.open && !(room() && cur->snap->page == RoomSnapshot::Badge)) {
+        if (!i.mouse && !wheel.open && !(room() && cur->snap->page == RoomSnapshot::Badge)) {
             const V3 d = tilt(i.poke, pitch), o = tilted(i.tip) - d * kBack; point(o, d); const V3 way = hit.at - o; const float gap = std::sqrt(dot(way, way)) - kBack;
             if (hit.on && hit.button != -2 && gap < (touchWas ? .045f : .028f)) { touch = true; const bool flat = !inRoom(hit); if (!quick.open) poked(i, flat && (i.bare || table), gap, flat); }
         }
@@ -802,7 +881,7 @@ struct Vr {
     bool quickTrig = false, hold = false;                // the pull that closed the quick menu is not one for the game
     void input(XrTime time) {
         XrActiveActionSet as{xr.set, XR_NULL_PATH}; XrActionsSyncInfo si{XR_TYPE_ACTIONS_SYNC_INFO, nullptr, 1, &as}; if (xr.SyncActions(xr.ses, &si) != XR_SUCCESS) return;
-        hands(time); glide(); for (int h = 0; h < 2; ++h) if (in[h].trig > .5f && !wasTrig[h] && h != hand && !grabbing) hand = h;
+        hands(time); mouseHand(); mouseWas = mouse.on; glide(); for (int h = 0; h < 2; ++h) if (in[h].trig > .5f && !wasTrig[h] && h != hand && !grabbing) hand = h;
         if (!in[hand].on && in[1 - hand].on && !wasTrig[hand]) hand = 1 - hand;
         const bool tracked = in[hand].on; if (tracked) look(in[hand]); else { hit = {}; touch = poking = quick.over = false; }
         if ((table || in[hand].bare) && tracked && !touch && !wheel.pressed && !wasTrig[hand] && !grabbing && in[1 - hand].on && !quick.open) { hand = 1 - hand; look(in[hand]); if (!touch) { hand = 1 - hand; look(in[hand]); } }      // the other one touches something
@@ -812,7 +891,7 @@ struct Vr {
                 if (quick.slides && t && quick.over) setEdgeLight(QuickMenu::slide(quick.u * QuickMenu::kW), false); if (quick.slides && !t) { quick.slides = false; setEdgeLight(edgeLight, true); } if (quick.open || t) { in[0].trig = in[1].trig = in[0].grip = in[1].grip = 0; hold = t; } }
             else if (quick.slides) { quick.slides = false; setEdgeLight(edgeLight, true); } else if (hold) { if (in[hand].trig < .35f) hold = quickTrig = false; else in[hand].trig = 0; } else quickTrig = false;
         }
-        const int way = (int)xr.button(xr.fwd, 1) - (int)xr.button(xr.back, 1); const bool fixing = adjusting && !host.inMenu() && !quick.open && (room() || holds); if (!fixing) drawing = false;
+        const int way = std::clamp((int)xr.button(xr.fwd, 1) - (int)xr.button(xr.back, 1) + mouse.along() + mouse.glide(std::clamp((float)((time - walkTime) * 1e-9), 0.f, .05f)), -1, 1); const bool fixing = adjusting && !host.inMenu() && !quick.open && (room() || holds); if (!fixing) drawing = false;
         if (host.inMenu() && adjusting) adjust(false);
         if (fixing) { adjusts(tracked ? in[hand].trig : 0, tracked ? in[hand].grip : 0, way, std::clamp((float)((time - walkTime) * 1e-9), 0.f, .05f)); in[hand].trig = in[hand].grip = 0; if (holds) in[1 - hand].grip = 0; in[1 - hand].trig = 0; }
         const bool grabs = grabRoom(); if (grabs) in[0].trig = in[1].trig = in[0].grip = in[1].grip = 0; float trig[2]{in[0].trig, in[1].trig}, gr[2]{in[0].grip, in[1].grip};
@@ -824,7 +903,7 @@ struct Vr {
         if (hit.on && hit.button == -2 && holding() && cur->snap->shutEdge) { hit.gx = cur->snap->shut.x; hit.gy = cur->snap->shut.y; }
         if (hit.on && cur && cur->snap->strip && cur->snap->page == RoomSnapshot::NoPage) hit.gy = std::max(hit.gy, holding() || cur->snap->game == "sword1" ? cur->snap->strip : 2);      // the bag has its button, the ceiling must not open it
         if (!busy && hit.on && (hit.button != -2 || holding()) && (hit.gx != lastX || hit.gy != lastY)) { host.mouseMove(hit.gx, hit.gy); lastX = hit.gx; lastY = hit.gy; }
-        if (in[0].on) leftHand = tilted(in[0].o);
+        if (in[0].on) leftHand = tilted(in[0].o); else if (mouse.on) leftHand = tilted(headIn() + rot(gazeQ, {0, -.3f, -.7f}));
         measure();
         // Scenes that can be skipped: only a short tap of Y skips them; a pull of the trigger does nothing there.
         if (!cur || !scr || scr->overlay || !cur->snap->skippable) sceneSince = 0; else if (!sceneSince) sceneSince = std::max<Uint32>(SDL_GetTicks(), 1);
@@ -870,10 +949,10 @@ struct Vr {
             const bool now = xr.button(xr.stickClick, 0); if (now && !wasLeft) leftSince = SDL_GetTicks();
             if (now && leftSince && SDL_GetTicks() - leftSince > 600) { toggleLook(); leftSince = 0; } else if (!now && wasLeft && leftSince && !table) build.surround(!build.surround()); wasLeft = now;
         }
-        const float dt = std::clamp((float)((time - walkTime) * 1e-9), 0.f, .05f); walkTime = time; sizeButtons(xr.button(xr.a, 0), xr.button(xr.b, 0), dt); const bool may = room() && !wheel.pressed;
+        const float dt = std::clamp((float)((time - walkTime) * 1e-9), 0.f, .05f); walkTime = time; { const int k = adjusting ? 0 : mouse.bigger(); sizeButtons(xr.button(xr.a, 0) || k < 0, xr.button(xr.b, 0) || k > 0, dt); if (k && sizing) held = std::max(held, kTap); } const bool may = room() && !wheel.pressed;
         // B / A: along the laser, forwards and backwards. Left stick: sideways, up, down. Right stick: turn and tilt.
-        if (way && tracked && may && !holds) walk(unit(aimDir) * (way * pace() * dt));
-        const XrVector2f L = pushed(0), R = pushed(1);
+        if (way && may && !holds) walk(unit(tracked ? aimDir : tilt(gaze(), pitch)) * (way * pace() * dt));
+        XrVector2f L = pushed(0), R = pushed(1); if (!quick.open) { L.x += mouse.side(); L.y += mouse.up(); R.x += mouse.turn(); R.y += mouse.tilt(); }
         if (may && (L.x || L.y)) walk(tilt(axis * L.x + V3{0, L.y, 0}, pitch) * (pace() * dt));
         if (may && R.x) { const float a = R.x * kTurn * dt; const V3 about = table ? world({slide * px(), 0, -metres}) : pivot; yaw += a; front += a; anchor = about + turn(a, anchor - about); keep(); }   // to the right: the room goes left around the player
         if (!R.y) levelled = false; else if (may) tiltBy(R.y * kTurn * dt);
@@ -927,13 +1006,13 @@ struct Vr {
             std::vector<float> t; for (int f = 0; f < 5; ++f) { const int a = f ? 6 + (f - 1) * 5 : 2, n = f ? 5 : 4; V3 was = tilted(h.joint[XR_HAND_JOINT_WRIST_EXT]); for (int k = 0; k < n; ++k) { const V3 now = tilted(h.joint[a + k]); const auto l = ribbon(was, now, .0035f, k == n - 1 ? .0022f : .0032f); t.insert(t.end(), l.begin(), l.end()); was = now; } } r.drawSolid(vp, t, .55f, .75f, 1, 1);
         }
         if (in[hand].on && dot(aimDir, aimDir) > .5f && (!in[hand].bare || hit.on || quick.over || wheel.open)) {
-            if (!touch) r.drawSolid(vp, ribbon(tilted(in[hand].o), end, .0015f, .0015f), .9f, .9f, 1, 1); else r.drawSolid(vp, ribbon(tilted(in[hand].tip), end, .002f, .002f), .9f, .9f, 1, 1);
-            if (table && !in[hand].bare) { const V3 p0 = tilted(in[hand].tip); r.drawSolid(vp, ribbon(p0 - Y * .004f, p0 + Y * .004f, .004f, .004f), 1, .8f, .3f, 1); }      // the tip that touches
+            if (in[hand].mouse) {} else if (!touch) r.drawSolid(vp, ribbon(tilted(in[hand].o), end, .0015f, .0015f), .9f, .9f, 1, 1); else r.drawSolid(vp, ribbon(tilted(in[hand].tip), end, .002f, .002f), .9f, .9f, 1, 1);
+            if (table && !in[hand].bare && !in[hand].mouse) { const V3 p0 = tilted(in[hand].tip); r.drawSolid(vp, ribbon(p0 - Y * .004f, p0 + Y * .004f, .004f, .004f), 1, .8f, .3f, 1); }      // the tip that touches
             const bool shape = !quick.over && pointerGame() && cur->snap->cursor.w && !wheel.open && hit.button == -1 && cur->snap->page != RoomSnapshot::Answers;     // the game's own pointer, as a small solid thing
             if (shape) {
                 const V3 z_ = unit(e - end); const V3 x_ = unit(cross(Y, z_)), y_ = cross(z_, x_); const float s_ = std::sqrt(dot(end - e, end - e)) * .0050f / vs() * (1 + .25f * big) * (cur->snap->page ? .55f : 1);
                 r.drawBoard(2, mul(vp, {x_.x * s_, x_.y * s_, x_.z * s_, 0, y_.x * s_, y_.y * s_, y_.z * s_, 0, z_.x * s_, z_.y * s_, z_.z * s_, 0, end.x, end.y, end.z, 1}));
-            } else if (hit.on || quick.over) {          // bigger, green and with a dark edge on things that can be used
+            } else if (hit.on || quick.over || in[hand].mouse) {          // bigger, green and with a dark edge on things that can be used
                 const float far_ = std::sqrt(dot(end - e, end - e)), d = (.006f + .006f * big) * far_, rim = d + .0025f * far_ * big; const bool down = wasTrig[hand];
                 if (big > .1f) r.drawSolid(vp, ribbon(end - Y * rim, end + Y * rim, rim, rim), .02f, .05f, .03f, 1);
                 r.drawSolid(vp, ribbon(end - Y * d, end + Y * d, d, d), down ? 1.f : .9f - .7f * big, down ? .6f : 1.f, .3f, 1);
@@ -1136,6 +1215,40 @@ static int selftest(Vr &a, const std::string &out, int room) {
         if (const int to = std::atoi(other)) { stand(0, 0, 0, 40); const float y0 = a.yaw; const V3 k = a.anchor; a.host.jumpToRoom(to); const bool there = until([&] { return a.movie() && a.cur->snap->in(to); }, 15000); run(60); say("another room: the screen stays where it is", there && a.yaw == y0 && len(a.anchor - k) < 1e-4f); stand(0, 0, 0, 0); snap("_1next"); }
         quick(Vr::kMovie); say("switched off again", until([&] { return a.room() && !a.movie() && a.cur->scene.window == 0; }, 4000)); run(60); snap("_2home"); return bad ? 3 : 0;
     }
+#ifndef __ANDROID__
+    if (std::getenv("RDS_MOUSE")) {                        // no controllers: mouse and keyboard only
+        int bad = 0; auto say = [&](const std::string &w, bool ok) { bad += !ok; std::printf("VR mouse, %s: %s\n", w.c_str(), ok ? "ok" : "WRONG"); }; auto len = [](V3 v) { return std::sqrt(dot(v, v)); };
+        auto until = [&](auto f, int ms) { const Uint32 t = SDL_GetTicks(); while (a.host.running() && SDL_GetTicks() - t < (Uint32)ms) { run(2); if (f()) return true; } return false; };
+        auto calm = [&] { return a.room() && a.cur->snap->inputOn && !a.cur->snap->page && !a.cur->snap->skippable; };
+        auto btn = [&](int b, bool down) { SDL_Event e{}; e.type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP; e.button.button = (Uint8)b; a.event(e, true); };
+        auto roll = [&](int n) { SDL_Event e{}; e.type = SDL_MOUSEWHEEL; e.wheel.y = n; a.event(e, true); };
+        auto key = [&](SDL_Scancode sc, int k, bool down) { SDL_Event e{}; e.type = down ? SDL_KEYDOWN : SDL_KEYUP; e.key.keysym.scancode = sc; e.key.keysym.sym = k; a.event(e, false); }; auto tap = [&](SDL_Scancode sc, int k) { key(sc, k, true); run(3); key(sc, k, false); run(6); };
+        auto push = [&](int x, int y) { SDL_Event e{}; e.type = SDL_MOUSEMOTION; e.motion.xrel = x; e.motion.yrel = y; a.event(e, true); run(3); };
+        auto to = [&](V3 w) { for (int i = 0; i < 2; ++i) { const V3 d = a.tilt(w - a.head, -a.pitch); push((int)std::lround(-std::remainder(Vr::yawOf(d) - a.mouse.yaw, 6.2831853f) / Mouse::kSpeed), (int)std::lround(-(Vr::pitchOf(d) - a.mouse.pitch) / Mouse::kSpeed)); } };
+        for (Uint32 t = SDL_GetTicks(), e = 0; !calm() && SDL_GetTicks() - t < 40000;) { run(5); if ((a.scene || !a.room()) && SDL_GetTicks() - e > 1500) { tap(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE); e = SDL_GetTicks(); } }
+        if (room) { a.host.jumpToRoom(room); until([&] { return a.room() && a.cur->snap->in(room) && calm(); }, 15000); } if (!a.room()) { std::puts("VR mouse: no room"); return 3; } run(60);
+        say("without controllers nothing points", !a.in[0].on && !a.in[1].on && !a.hit.on); push(5, 5); say("moving the mouse points", a.mouse.on && a.in[1].mouse);
+        { const auto keep_ = a.cur; const auto &n = *keep_->snap; const int S = n.scale(); int k = 0, on = 0, seen = 0; for (int y = 1; y < 6; ++y) for (int x = 1; x < 8; ++x) { const float c = n.camLeft + n.viewW * x / 8.f + .5f, w = n.h * y / 6.f + .5f; const V3 q = at(c, w); const float ty = Vr::yawOf(a.tilt(q - a.head, -a.pitch)); if (std::fabs(std::remainder(ty - Vr::yawOf(a.gaze()), 6.2831853f)) > Mouse::kWide - .02f) continue; to(q); ++k; if (!a.hit.on || a.hit.over || !a.inRoom(a.hit)) continue; ++seen; const auto &m = *a.cur->snap; const bool ok = std::abs(a.hit.gx + m.camLeft - (int)c) <= 2 * S && std::abs(a.hit.gy - m.viewTop - (int)w) <= 2 * S; on += ok; if (!ok) std::printf("VR mouse: wanted %d,%d got %d,%d; camera %d then %d, room %d then %d, aim %.3f %.3f of %.3f %.3f\n", (int)c, (int)w, a.hit.gx + m.camLeft, a.hit.gy - m.viewTop, n.camLeft, m.camLeft, n.room, m.room, a.mouse.yaw, a.mouse.pitch, ty, Vr::pitchOf(a.tilt(q - a.head, -a.pitch))); }
+          say("it points at what is seen there: " + std::to_string(on) + " of " + std::to_string(seen) + ", " + std::to_string(k) + " tried", seen > 12 && on >= seen - 2); snap("_1dot"); }
+        if (a.split() < .99f && !a.blank) { V3 c[4]; a.panel(c); to(a.pworld(c[0] + (c[1] - c[0]) * .5f + (c[2] - c[0]) * .7f)); say("it reaches the panel below with a level head", a.hit.on && !a.inRoom(a.hit)); }
+        { env("XRMOCK_HEADYAW", 90); run(30); const float off = std::fabs(std::remainder(a.mouse.yaw - Vr::yawOf(a.gaze()), 6.2831853f)); say("it stays in sight when the head turns", off < Mouse::kWide + .01f); env("XRMOCK_HEADYAW", 0); run(60); }
+        const bool verbs = !a.actions().empty(); int fx = 0, fy = 0; bool found = false; { const auto kept = a.cur; const auto &n = *kept->snap; for (int y = 1; y < 12 && !found; ++y) for (int x = 1; x < 16 && !found; ++x) { to(at(n.camLeft + n.viewW * x / 16.f, n.h * y / 12.f)); run(8); if (a.onThing() && a.inRoom(a.hit)) { found = true; fx = a.hit.gx; fy = a.hit.gy; } } } std::printf("VR mouse: a thing at %d,%d, found %d\n", fx, fy, found);
+        if (verbs) { btn(SDL_BUTTON_LEFT, true); const bool open = until([&] { return a.wheel.open; }, 1500); if (open) { push(230, 0); snap("_2wheel"); } if (!open || a.wheel.pick < 0) std::printf("VR mouse: open %d, pressed %d, pick %d of %d, hit %d %d,%d, input %d, scene %d, room %d, fps %d\n", open, a.wheel.pressed, a.wheel.pick, (int)a.wheel.v.size(), a.hit.on, a.hit.gx, a.hit.gy, a.cur ? a.cur->snap->inputOn : -1, a.scene, a.cur ? a.cur->snap->room : -1, 0); say("holding the left button opens the wheel, and moving picks from it", open && a.wheel.pick >= 0); a.wheel.pick = -1; push(-230, 0); a.wheel.pick = -1; btn(SDL_BUTTON_LEFT, false); run(20); say("letting go closes it", !a.wheel.open && !a.wasTrig[1]); until(calm, 8000); }
+        { const int r0 = a.rights; btn(SDL_BUTTON_RIGHT, true); btn(SDL_BUTTON_RIGHT, false); run(10); std::printf("VR mouse: right clicks taken: %d\n", a.rights - r0); until(calm, 8000); }
+        if (a.room() && calm()) { auto hero = [&] { for (auto &q : a.cur->snap->actors) if (q.id == a.cur->snap->ego) return std::pair<int, int>(q.x, q.y); return std::pair<int, int>(-1, -1); }; const auto h0 = hero(); bool went = false; const int rm = a.cur->snap->room;
+            for (float f : {.2f, .8f, .5f}) { const auto kept = a.cur; const auto &n = *kept->snap; to(at(n.camLeft + n.viewW * f, n.h * .9f)); btn(SDL_BUTTON_LEFT, true); btn(SDL_BUTTON_LEFT, false); if (until([&] { return !a.room() || a.cur->snap->room != rm || hero() != h0; }, 4000)) { went = true; break; } } say("a very short click makes the hero walk", went); until(calm, 9000); }
+        if (a.room()) {
+            const float m0 = a.metres; V3 k = a.anchor; roll(3); run(60); say("the mouse wheel moves nearer", len(a.anchor - k) > .1f); k = a.anchor; key(SDL_SCANCODE_A, SDLK_a, true); run(30); key(SDL_SCANCODE_A, SDLK_a, false); run(3); say("A moves sideways", len(a.anchor - k) > .1f); const V3 s = a.anchor; run(30); say("and stops", len(a.anchor - s) < 1e-4f);
+            const float y0 = a.yaw; key(SDL_SCANCODE_RIGHT, SDLK_RIGHT, true); run(20); key(SDL_SCANCODE_RIGHT, SDLK_RIGHT, false); run(3); say("an arrow key turns", std::fabs(a.yaw - y0) > .1f); key(SDL_SCANCODE_KP_PLUS, SDLK_KP_PLUS, true); run(12); key(SDL_SCANCODE_KP_PLUS, SDLK_KP_PLUS, false); run(5); say("plus makes it bigger", a.metres > m0 * 1.02f); tap(SDL_SCANCODE_HOME, SDLK_HOME); run(20); std::printf("VR mouse: after Home %.3f m off, turned %.3f, aimed %.3f; camera now %d\n", len(a.anchor - a.home), a.yaw - y0, a.yaw - a.front - (a.cur->scene.p.bend > 0 ? a.centre() * a.cur->scene.p.bend : 0), a.cur->snap->camLeft); say("Home puts it back", len(a.anchor - a.home) < .02f && std::fabs(a.yaw - a.front - (a.cur->scene.p.bend > 0 ? a.centre() * a.cur->scene.p.bend : 0)) < .02f); a.metres = m0; a.placed = false; run(20);
+            const bool f0 = flatThings; tap(SDL_SCANCODE_TAB, SDLK_TAB); say("Tab opens the quick menu", a.quick.open); if (a.quick.open) { int x, y; QuickMenu::middle(Vr::kThings, x, y); to(a.tilted(a.quick.c[0] + (a.quick.c[1] - a.quick.c[0]) * (x / 1280.f) + (a.quick.c[2] - a.quick.c[0]) * (y / 960.f))); run(6); snap("_3quick"); btn(SDL_BUTTON_LEFT, true); btn(SDL_BUTTON_LEFT, false); run(20); say("a click presses its button", flatThings != f0); if (flatThings != f0) toggleThings(); tap(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE); say("Esc closes it", !a.quick.open); }
+            tap(SDL_SCANCODE_F3, SDLK_F3); if (a.cur->scene.deep) say("no adjusting in a game with its own depth", !a.adjusting); else { say("F3 adjusts depths", a.adjusting); const auto kept = a.cur; const auto &n = *kept->snap; bool has = false; for (int y = 1; y < 12 && !has; ++y) for (int x = 1; x < 16 && !has; ++x) { to(at(n.camLeft + n.viewW * x / 16.f, n.h * y / 12.f)); has = a.thing.ok && !a.thing.wall && !a.thing.stuck; }
+                if (has) { const float t0 = a.thing.t; roll(-3); run(40); const float t1 = a.thing.t; tap(SDL_SCANCODE_BACKSPACE, SDLK_BACKSPACE); run(40); std::printf("VR mouse: depth %.3f, wheel %.3f, undone %.3f\n", t0, t1, a.thing.t); say("the wheel moves the thing, Backspace undoes it", t1 < t0 * .95f && std::fabs(a.thing.t - t0) < .01f * t0); snap("_4adjust"); } else std::puts("VR mouse: nothing to move here"); tap(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE); say("Esc finishes", !a.adjusting); }
+        }
+        tap(SDL_SCANCODE_F5, SDLK_F5); say("F5 opens the menu", until([&] { return a.scr && a.scr->overlay; }, 6000)); run(60); { V3 c[4]; a.flatScreen(c); to(a.pworld(c[0] + (c[1] - c[0]) * .5f + (c[2] - c[0]) * .4f)); run(10); say("and the mouse points in it", a.hit.on && std::abs(a.hit.gx - a.scr->w / 2) < a.scr->w / 50); } snap("_5menu"); tap(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+        _putenv_s("XRMOCK_GONE", "0"); run(20); say("a controller that is only there changes nothing", a.mouse.on); const Uint32 idle = SDL_GetTicks(); while (SDL_GetTicks() - idle < 2300) run(5); env("XRMOCK_RIGHT_TRIGGER", 1); run(6); env("XRMOCK_RIGHT_TRIGGER", 0); run(10); say("its trigger gives the laser back", !a.mouse.on && a.in[1].on && !a.in[1].mouse); push(3, 0); say("and the mouse takes over again", a.mouse.on);
+        return bad ? 3 : 0;
+    }
+#endif
     if (std::getenv("RDS_ADJUST")) {                       // changing depths by hand
         int bad = 0; auto say = [&](const std::string &w, bool ok) { bad += !ok; std::printf("VR depth, %s: %s\n", w.c_str(), ok ? "ok" : "WRONG"); };
         auto until = [&](auto f, int ms) { const Uint32 t = SDL_GetTicks(); while (a.host.running() && SDL_GetTicks() - t < (Uint32)ms) { run(2); if (f()) return true; } return false; };
@@ -1604,6 +1717,12 @@ static int menutest(Vr &a, const std::string &out) {
             const V3 at_ = a.tilt(w - a.shift, -a.pitch), n = unit(cross(c[2] - c[0], c[1] - c[0])) * -1.f, q = unit(a.tilt(a.pworld(n) - a.pworld({}), -a.pitch)), m = q.z < 0 ? q : q * -1.f; env("XRMOCK_AIM_YAW", std::atan2(-m.x, -m.z) * 57.29578f); env("XRMOCK_AIM_PITCH", std::asin(m.y) * 57.29578f);
             for (float k : {.06f, .03f, .014f, .009f, .004f, -.004f, -.01f, .004f, .016f, .08f}) { const V3 o_ = at_ - m * (k + .1f); env("XRMOCK_AIM_X", o_.x); env("XRMOCK_AIM_Y", o_.y); env("XRMOCK_AIM_Z", o_.z); run(4); if (k == .009f) snap("_hover"); } return;
         }
+#ifndef __ANDROID__
+        if (std::getenv("RDS_MOUSE")) {                    // with the mouse, and no controllers
+            for (int i = 0; i < 2; ++i) { const V3 q = a.tilt(w - a.head, -a.pitch); SDL_Event e{}; e.type = SDL_MOUSEMOTION; e.motion.xrel = (int)std::lround(-std::remainder(Vr::yawOf(q) - a.mouse.yaw, 6.2831853f) / Mouse::kSpeed); e.motion.yrel = (int)std::lround(-(Vr::pitchOf(q) - a.mouse.pitch) / Mouse::kSpeed); a.event(e, true); run(5); }
+            snap("_hover"); for (int t : {SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP}) { SDL_Event e{}; e.type = t; e.button.button = SDL_BUTTON_LEFT; a.event(e, true); } run(12); return;
+        }
+#endif
         run(10); snap("_hover"); env("XRMOCK_RIGHT_TRIGGER", 1); run(6); env("XRMOCK_RIGHT_TRIGGER", 0); run(6);
     };
     auto card = [](int i, float u, float &x, float &y) { x = 40 + i % 3 * 408 + 384 * u; y = 150 + i / 3 * 376 + 317; };
@@ -1674,7 +1793,7 @@ int main(int argc, char **argv) {
     for (int i = given ? 2 : 1; i + 1 < argc; i += 2) { if (!std::strcmp(argv[i], "--room")) room = std::atoi(argv[i + 1]); if (!std::strcmp(argv[i], "--slot")) o.saveSlot = std::atoi(argv[i + 1]); if (!std::strcmp(argv[i], "--selftest")) test = argv[i + 1]; if (!std::strcmp(argv[i], "--roms")) o.romDir = argv[i + 1]; if (!std::strcmp(argv[i], "--saves")) o.saveRoot = argv[i + 1]; }
     if (!test.empty() && given) o.dataDir = test + "_data";   // never touch the player's saves
     if (given) std::filesystem::create_directories(o.dataDir);
-    SDL_SetMainReady(); SDL_Init(SDL_INIT_VIDEO);
+    SDL_SetMainReady(); SDL_SetHint("SDL_MOUSE_RELATIVE_SYSTEM_SCALE", "1"); SDL_Init(SDL_INIT_VIDEO);      // as fast as the player has set it in Windows
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_Window *win = SDL_CreateWindow("RetroDepth Adventures VR (left eye)", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800, 800, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
     SDL_GLContext gl = SDL_GL_CreateContext(win);
@@ -1686,8 +1805,16 @@ int main(int argc, char **argv) {
         SDL_SysWMinfo wm; SDL_VERSION(&wm.version); SDL_GetWindowWMInfo(win, &wm); a->xr.open(wm.info.win.hdc, wglGetCurrentContext()); a->loadView();
         host.start();                                     // only once the headset has answered
         if (!test.empty()) { std::setvbuf(stdout, nullptr, _IONBF, 0); rc = given ? selftest(*a, test, room) : menutest(*a, test); std::fflush(stdout); std::_Exit(rc); }
+        bool mine = false; int startX = 0, startY = 0; SDL_GetGlobalMouseState(&startX, &startY);
         while (host.running() && !a->xr.exit) {
-            for (SDL_Event e; SDL_PollEvent(&e);) { if (e.type == SDL_QUIT) host.quit(); if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) host.key(Key::Escape); if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_HOME) a->placed = false; }
+            // The mouse: ours while our window is in front and the headset is worn, from the first movement or a click into the window. Alt+Tab gives it back.
+            const bool front = SDL_GetWindowFlags(win) & SDL_WINDOW_INPUT_FOCUS, worn = a->xr.running && !a->xr.asleep; int gx, gy; SDL_GetGlobalMouseState(&gx, &gy); if (!front || !worn) { startX = gx; startY = gy; }
+            auto take = [&](bool on) { if (on == mine) return; if (SDL_SetRelativeMouseMode(on ? SDL_TRUE : SDL_FALSE) && on) return; mine = on; if (!on) { SDL_GetGlobalMouseState(&startX, &startY); a->mouse.drop(); } SDL_SetWindowTitle(win, on ? "RetroDepth Adventures VR (left eye) - the mouse points in the headset, Alt+Tab frees it" : "RetroDepth Adventures VR (left eye)"); };
+            if (!front || !worn) take(false); else if (!mine && !a->padUsed && std::hypot(gx - startX, gy - startY) > 40) take(true);
+            for (SDL_Event e; SDL_PollEvent(&e);) {
+                if (e.type == SDL_QUIT) host.quit(); if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) { take(false); a->mouse.drop(); }
+                const bool had = mine; if (e.type == SDL_MOUSEBUTTONDOWN && !mine && front && worn) take(true); a->event(e, had && mine);
+            }
             a->xr.events();
             if (a->xr.running) a->frame(); else SDL_Delay(10);
             if (room && a->cur) { host.jumpToRoom(room); room = 0; }

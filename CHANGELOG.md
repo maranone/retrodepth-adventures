@@ -2,6 +2,11 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## 1.13.0 (2026-12-30)
+- New in VR on Windows: play with mouse and keyboard, without controllers. Move the mouse and a pointer appears where you look; it works in the menu of games, the rooms, the verbs, the wheel of actions and the quick menu (Tab, or the middle button). The keys are those of the desktop version. Controllers and bare hands work as before, and you can change at any time.
+- The mouse belongs to the game while its window is in front and the headset is worn. Alt+Tab gives it back to Windows.
+- The Quest version is unchanged apart from its number.
+
 ## 1.12.1 (2026-12-28)
 - The menu for saving, loading and options (left menu button, F5) is easy to read, on Windows and on the Quest: clear letters, drawn with four times the dots, and pictures of your saved games. It was thin green lettering that fell apart in the headset.
 
