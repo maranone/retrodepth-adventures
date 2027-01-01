@@ -26,8 +26,9 @@ public:
     void drawBoard(int which, const Mat4 &vp, int one = -1, bool fresh = true);
     void setText(const std::vector<Mesh> &m);  // drawn last, over everything
     void setScreen(const ScreenFrame &f);
-    void setPlate(const ScreenFrame &f);       // a second flat picture: our own quick menu
-    void drawPlate(const Mat4 &vp, const float c[4][3]);
+    enum class Plate { Menu, Keyboard };
+    void setPlate(const ScreenFrame &f, Plate layer = Plate::Menu);
+    void drawPlate(const Mat4 &vp, const float c[4][3], Plate layer = Plate::Menu);
     void drawScreen(float y0, float y1);       // fills the viewport with rows y0..y1 (0..1) of the game screen
     void drawQuad(const Mat4 &vp, const float c[4][3], float y0, float y1, float x0 = 0, float x1 = 1, float gain = 1); // same, on a quad: top-left, top-right, bottom-left, bottom-right
     void drawGlow(const Mat4 &vp, const float c[4][3]);  // behind a flat screen: its blurred light on the wall
@@ -48,7 +49,7 @@ private:
     bool coarse_ = false;                      // the flat picture has few dots
     std::vector<Gpu> fixed_, actors_, veils_, text_, board_[3]; unsigned vprog_ = 0; void veils(const Mat4 &vp, const std::vector<Gpu> &l);
     float aroom_[3] = {};   // floor height, wall distance, has a sky
-    unsigned plate_ = 0; unsigned prog_ = 0, pal_ = 0, sprog_ = 0, stex_ = 0, svao_ = 0, qprog_ = 0, qvao_ = 0, qvbo_ = 0, aprog_ = 0, gprog_ = 0, gsam_ = 0, atex_ = 0, asky_ = 0, avao_ = 0, avbo_ = 0; int an_ = 0; Perspective ap_; float aleft_ = 0, aw_ = 1, ah_ = 1; int uVp_ = -1, uSize_ = -1, uRows_ = -1;
+    unsigned plate_ = 0, keyboard_ = 0; unsigned prog_ = 0, pal_ = 0, sprog_ = 0, stex_ = 0, svao_ = 0, qprog_ = 0, qvao_ = 0, qvbo_ = 0, aprog_ = 0, gprog_ = 0, gsam_ = 0, atex_ = 0, asky_ = 0, avao_ = 0, avbo_ = 0; int an_ = 0; Perspective ap_; float aleft_ = 0, aw_ = 1, ah_ = 1; int uVp_ = -1, uSize_ = -1, uRows_ = -1;
     unsigned gtex_ = 0; int uGlow_ = -1, uBit_ = -1, uRich_ = -1, uPush_ = -1, uLow_ = -1, uModel_ = -1, gActor_ = 0; bool gOn_ = false, gfresh_ = true;
     void around(const Mat4 &vp, const float cam[3], unsigned vao, int n, float size);
     int frame_ = 0; float fcam_[3] = {}, feye_[3] = {}; std::vector<float> ring_, hole_; void ringBuffer(const std::vector<float> &v); unsigned rvao_ = 0, rvbo_ = 0; void drawFrame(const Mat4 &vp);     // 1: surroundings, 2: nothing

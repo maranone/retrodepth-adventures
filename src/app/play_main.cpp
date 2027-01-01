@@ -4,6 +4,7 @@
 #include <SDL.h>
 #include <glad/glad.h>
 #include "gamepad.h"
+#include "window_keyboard.h"
 #include "bridge/host.h"
 #include "bridge/shelf.h"
 #include "render/renderer.h"
@@ -25,6 +26,7 @@ struct App {
     std::shared_ptr<const RoomSnapshot> cur; std::shared_ptr<const ScreenFrame> scr; RoomScene scene;
     float dx = 0, dy = 0, dz = 0, yaw = 0, pitch = 0, pan = 160;
     int vx = 0, vy = 0, vw = 1, vh = 1;       // where the 320x200 picture goes, window pixels, y down
+    int footer = 0;
 
     bool in3d() const { return cur && scr && !scr->overlay; }
     float split() const { return (cur->viewTop + cur->h) / (float)cur->viewH; }       // the room ends, the verbs begin
@@ -149,6 +151,7 @@ struct App {
         host.voiceFrom(x * c - z * s, y, x * s + z * c, loudness(scene.p, m, e));
     }
     void layout(int w, int h) {
+        h -= footer;
         const float a = std::min(w / 4.f, h / 3.f); vw = (int)(a * 4); vh = (int)(a * 3); vx = (w - vw) / 2; vy = (h - vh) / 2;
     }
     void window3d(float &l, float &rr, float &b, float &t) const {        // edges of the view at distance 1
@@ -440,9 +443,11 @@ int main(int argc, char **argv) {
     depthFolder(given && !test.empty() ? o.dataDir + "/saves" : o.saveRoot); loadLook(given ? o.dataDir : o.saveRoot); smoothEdges = smoothLook.load(); ScummHost host(o); App a{host}; a.r.init(); host.start();
     if (!test.empty()) { const int rc = given && std::getenv("RDS_DRAW") ? drawtest(a, test) : given && std::getenv("RDS_ADJUST") ? adjusttest(a, test) : given ? selftest(a, test) : menutest(a, win, test); std::fflush(stdout); std::_Exit(rc); }
     Gamepad pad;
+    WindowKeyboard keyboard;
     bool look = false; float wheel = 0; Uint32 last = SDL_GetTicks();
     bool clickSources[2][2]{}; // [left/right][mouse/gamepad]
     auto click = [&](bool right, bool down, int x, int y, bool fromPad) {
+        if (keyboard.click(host, right, down, x, y, fromPad)) return;
         auto &sources = clickSources[right];
         const bool held = sources[0] || sources[1];
         sources[fromPad] = down;
@@ -460,19 +465,21 @@ int main(int argc, char **argv) {
         else host.mouseButton(right, down);
     };
     while (host.running()) {
-        int ww, wh; SDL_GetWindowSize(win, &ww, &wh); a.layout(ww, wh);
+        int ww, wh; SDL_GetWindowSize(win, &ww, &wh); keyboard.layout(ww, wh); a.footer = keyboard.footer(); a.layout(ww, wh);
         a.update();
         for (SDL_Event e; SDL_PollEvent(&e);) switch (e.type) {
             case SDL_QUIT: host.quit(); break;
             case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEBUTTONUP: {
                 const bool down = e.type == SDL_MOUSEBUTTONDOWN;
-                if (e.button.button == SDL_BUTTON_MIDDLE) { look = down; SDL_SetRelativeMouseMode(down ? SDL_TRUE : SDL_FALSE); }
+                if (e.button.button == SDL_BUTTON_MIDDLE) { look = down && !keyboard.keys.open; SDL_SetRelativeMouseMode(look ? SDL_TRUE : SDL_FALSE); }
                 else if (e.button.button == SDL_BUTTON_LEFT || e.button.button == SDL_BUTTON_RIGHT)
                     click(e.button.button == SDL_BUTTON_RIGHT, down, e.button.x, e.button.y, false);
                 break; }
-            case SDL_MOUSEWHEEL: if (a.adjusting && a.in3d()) a.notches += e.wheel.y; else wheel += e.wheel.y; break;
-            case SDL_MOUSEMOTION: if (a.adjusting && a.drawing && !look) a.aimed(e.motion.x, e.motion.y); if (look) { a.yaw -= e.motion.xrel * .003f; a.pitch = std::clamp(a.pitch - e.motion.yrel * .003f, -1.2f, 1.2f); } break;
-            case SDL_KEYDOWN: if (e.key.keysym.sym == SDLK_F3) { if (!e.key.repeat && !host.inMenu()) a.adjust(!a.adjusting); break; }
+            case SDL_MOUSEWHEEL: if (keyboard.keys.open) break; if (a.adjusting && a.in3d()) a.notches += e.wheel.y; else wheel += e.wheel.y; break;
+            case SDL_MOUSEMOTION: if (keyboard.keys.open) break; if (a.adjusting && a.drawing && !look) a.aimed(e.motion.x, e.motion.y); if (look) { a.yaw -= e.motion.xrel * .003f; a.pitch = std::clamp(a.pitch - e.motion.yrel * .003f, -1.2f, 1.2f); } break;
+            case SDL_TEXTINPUT: keyboard.text(host, e.text.text); break;
+            case SDL_KEYDOWN: if (keyboard.key(host, e.key)) break;
+                if (e.key.keysym.sym == SDLK_F3) { if (!e.key.repeat && !host.inMenu()) a.adjust(!a.adjusting); break; }
                 if (a.adjusting && a.in3d()) { bool mine = true; switch (e.key.keysym.sym) { case SDLK_ESCAPE: if (a.drawing) { a.drawing = false; a.r.setGlow(depthGlow(a.scene, a.thing)); } else a.adjust(false); break; case SDLK_F4: if (!e.key.repeat) a.share(); break; case SDLK_BACKSPACE: a.undo(); break; case SDLK_DELETE: if (a.thing.ok && !a.drawing) { depthReset(a.thing); a.locked = false; a.tell(a.thing.move.kind == DepthMove::Cut ? "Cut-out taken away" : "As it was"); } break; case SDLK_PLUS: case SDLK_KP_PLUS: a.notches += 1; break; case SDLK_MINUS: case SDLK_KP_MINUS: a.notches -= 1; break; case SDLK_HOME: case SDLK_F2: case SDLK_F5: mine = false; break; default: break; } if (mine) break; }
                 switch (e.key.keysym.sym) {
                 case SDLK_HOME: a.home(); break;
@@ -489,23 +496,43 @@ int main(int argc, char **argv) {
         }
         const Uint32 now = SDL_GetTicks(); const float dt = std::min(.05f, (now - last) * .001f); last = now;
         pad.update(SDL_GetKeyboardFocus() == win);
-        if (pad.pressed(SDL_CONTROLLER_BUTTON_X)) host.key(Key::Period);
-        if (pad.pressed(SDL_CONTROLLER_BUTTON_Y)) host.key(Key::Escape);
-        if (pad.pressed(SDL_CONTROLLER_BUTTON_START)) host.key(Key::F5);
-        if (pad.pressed(SDL_CONTROLLER_BUTTON_RIGHTSTICK)) a.home();
+        if (pad.pressed(SDL_CONTROLLER_BUTTON_LEFTSTICK)) keyboard.toggle();
+        else if (keyboard.keys.open) {
+            if (pad.pressed(SDL_CONTROLLER_BUTTON_Y)) keyboard.toggle();
+        } else {
+            if (pad.pressed(SDL_CONTROLLER_BUTTON_X)) host.key(Key::Period);
+            if (pad.pressed(SDL_CONTROLLER_BUTTON_Y)) host.key(Key::Escape);
+            if (pad.pressed(SDL_CONTROLLER_BUTTON_START)) host.key(Key::F5);
+            if (pad.pressed(SDL_CONTROLLER_BUTTON_RIGHTSTICK)) a.home();
+        }
+        if (look && keyboard.keys.open) { look = false; SDL_SetRelativeMouseMode(SDL_FALSE); }
         const Uint8 *k = SDL_GetKeyboardState(nullptr); auto axis = [&](int plus, int minus) { return (float)(k[plus] - k[minus]); };
         int mx, my; SDL_GetMouseState(&mx, &my); const float roll = std::clamp(wheel, -1.f, 1.f) * std::min(1.f, std::fabs(wheel) * 4); wheel *= std::exp(-dt * 12); if (std::fabs(wheel) < .05f) wheel = 0;
         if (!look) pad.movePointer(win, ww, wh, mx, my, dt);
-        a.steer(axis(SDL_SCANCODE_D, SDL_SCANCODE_A) + pad.panX(), axis(SDL_SCANCODE_W, SDL_SCANCODE_S) + pad.panY(),
-            axis(SDL_SCANCODE_RIGHT, SDL_SCANCODE_LEFT) + pad.rightX, axis(SDL_SCANCODE_UP, SDL_SCANCODE_DOWN) - pad.rightY,
-            std::clamp(axis(SDL_SCANCODE_E, SDL_SCANCODE_Q) + roll * 1.5f + pad.travel, -2.f, 2.f), mx, my, dt);
-        a.pointer(); a.pressing(); a.stepping();
-        // Every frame: the thing under the pointer changes when the head or the game moves.
-        if (host.inMenu() && a.adjusting) a.adjust(false); if (a.adjusting) { a.aimed(mx, my); if (a.notches) { a.turn(a.notches); a.notches = 0; } }
-        if (!look && !(a.adjusting && a.in3d())) { int gx, gy; static int lx = -1, ly = -1; if (a.box || !a.steps.empty()) lx = -1; if (a.mouse(mx, my, gx, gy) && !a.box && a.steps.empty() && (gx != lx || gy != ly) && !a.beside(gy)) { host.mouseMove(gx, gy); a.atX = lx = gx; a.atY = ly = gy; } }
+        if (!keyboard.keys.open) {
+            a.steer(axis(SDL_SCANCODE_D, SDL_SCANCODE_A) + pad.panX(), axis(SDL_SCANCODE_W, SDL_SCANCODE_S) + pad.panY(),
+                axis(SDL_SCANCODE_RIGHT, SDL_SCANCODE_LEFT) + pad.rightX, axis(SDL_SCANCODE_UP, SDL_SCANCODE_DOWN) - pad.rightY,
+                std::clamp(axis(SDL_SCANCODE_E, SDL_SCANCODE_Q) + roll * 1.5f + pad.travel, -2.f, 2.f), mx, my, dt);
+            a.pointer(); a.pressing(); a.stepping();
+            // Every frame: the thing under the pointer changes when the head or the game moves.
+            if (host.inMenu() && a.adjusting) a.adjust(false); if (a.adjusting) { a.aimed(mx, my); if (a.notches) { a.turn(a.notches); a.notches = 0; } }
+            if (!look && !(a.adjusting && a.in3d())) { int gx, gy; static int lx = -1, ly = -1; if (a.box || !a.steps.empty()) lx = -1; if (a.mouse(mx, my, gx, gy) && !a.box && a.steps.empty() && (gx != lx || gy != ly) && !a.beside(gy)) { host.mouseMove(gx, gy); a.atX = lx = gx; a.atY = ly = gy; } }
+        }
         if (pad.changed(SDL_CONTROLLER_BUTTON_A)) click(false, pad.down(SDL_CONTROLLER_BUTTON_A), mx, my, true);
         if (pad.changed(SDL_CONTROLLER_BUTTON_B)) click(true, pad.down(SDL_CONTROLLER_BUTTON_B), mx, my, true);
-        a.fly(!look && !a.adjusting && (clickSources[0][0] || clickSources[0][1])); a.voice(); a.draw(ww, wh); a.hint(ww, wh); SDL_GL_SwapWindow(win);
+        if (!keyboard.keys.open) a.fly(!look && !a.adjusting && (clickSources[0][0] || clickSources[0][1]));
+        a.voice(); a.draw(ww, wh);
+        if (!keyboard.keys.open) a.hint(ww, wh);
+        ScreenFrame frame;
+        if (keyboard.refresh(frame, mx, my)) a.r.setPlate(frame, Renderer::Plate::Keyboard);
+        const auto &b = keyboard.bounds();
+        if (b.w > 0 && b.h > 0) {
+            constexpr Mat4 id = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+            const float quad[4][3] = {{-1, 1, 0}, {1, 1, 0}, {-1, -1, 0}, {1, -1, 0}};
+            glViewport(b.x, wh - b.y - b.h, b.w, b.h);
+            a.r.drawPlate(id, quad, Renderer::Plate::Keyboard);
+        }
+        SDL_GL_SwapWindow(win);
         if (room && a.cur) { host.jumpToRoom(room); room = 0; }
     }
     depthSave(); return host.exitCode();

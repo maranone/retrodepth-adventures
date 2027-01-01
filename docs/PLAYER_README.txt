@@ -6,6 +6,19 @@ RETRODEPTH ADVENTURES: classic point-and-click adventures in 3D
 Put your games into the "roms" folder (see the note in there), start either program and choose a game.
 Both share the same games and saves. Quitting a game brings you back to the menu.
 
+VIRTUAL KEYBOARD
+
+When a game asks for a name or number code, select the text field first.
+
+- In VR or on Quest, press and hold the right stick to open the quick menu and choose Keyboard.
+  Point at a key and pull the trigger or pinch to type.
+- On desktop, click Keyboard at the bottom right and select keys with the mouse.
+- On Windows, F7 or a click of the Xbox left stick opens the keyboard directly.
+  Use the left stick to point and A to type.
+
+Shift capitalizes the next letter. Backspace deletes one character.
+Enter sends the Return key and closes the keyboard. Close hides it without pressing Return.
+
 XBOX CONTROLLERS ON WINDOWS
 
 Connect your Xbox controller by USB or Bluetooth before or during play. Click the game window to give it focus.

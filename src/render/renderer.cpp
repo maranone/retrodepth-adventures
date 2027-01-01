@@ -278,12 +278,16 @@ void Renderer::setScreen(const ScreenFrame &f) {
     if (f.overlay) { glGenerateMipmap(GL_TEXTURE_2D); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR); }      // menus with small letters: evened out, or they fall apart in the headset
     coarse_ = f.w <= 640 && !f.overlay;
 }
-void Renderer::setPlate(const ScreenFrame &f) {
-    if (!plate_) glGenTextures(1, &plate_); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, plate_);
+void Renderer::setPlate(const ScreenFrame &f, Plate layer) {
+    auto &texture = layer == Plate::Menu ? plate_ : keyboard_;
+    if (!texture) glGenTextures(1, &texture); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, texture);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, f.w, f.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, f.rgba.data()); glGenerateMipmap(GL_TEXTURE_2D);      // small and near, seen from any side: smoothed
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR); for (int p : {GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T}) glTexParameteri(GL_TEXTURE_2D, p, GL_CLAMP_TO_EDGE);
 }
-void Renderer::drawPlate(const Mat4 &vp, const float c[4][3]) { std::swap(plate_, stex_); const bool f = film; film = false; drawQuad(vp, c, 0, 1); film = f; std::swap(plate_, stex_); }
+void Renderer::drawPlate(const Mat4 &vp, const float c[4][3], Plate layer) {
+    auto &texture = layer == Plate::Menu ? plate_ : keyboard_;
+    std::swap(texture, stex_); const bool f = film; film = false; drawQuad(vp, c, 0, 1); film = f; std::swap(texture, stex_);
+}
 void Renderer::drawScreen(float y0, float y1) {
     glDisable(GL_DEPTH_TEST); glUseProgram(sprog_); glUniform2f(uRows_, y0, y1); glUniform1i(glGetUniformLocation(sprog_, "fine"), smooth && film && coarse_);
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, stex_); glBindVertexArray(svao_); glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);

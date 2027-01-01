@@ -31,6 +31,7 @@
 #include <openxr/openxr_platform.h>
 #include <openxr/openxr_loader_negotiation.h>
 #include "bridge/host.h"
+#include "bridge/keyboard.h"
 #include "bridge/capture_ags.h"
 #include "bridge/name.h"
 #include "render/renderer.h"
@@ -632,6 +633,12 @@ struct Vr {
     void undo() { locked = false; std::string g; int n; tell(depthUndo(g, n) ? cur && g == cur->snap->game && n == cur->scene.room ? "Undone" : "Undone, in another scene" : "Nothing to undo"); }
 #ifndef __ANDROID__
     void typed(int k) {
+        if (k == SDLK_F7 || (keyboard.open && (k == SDLK_ESCAPE || k == SDLK_TAB))) { toggleKeyboard(); return; }
+        if (keyboard.open) {
+            if (k == SDLK_BACKSPACE) host.textKey('\b');
+            if (k == SDLK_RETURN || k == SDLK_KP_ENTER) { host.textKey('\r'); toggleKeyboard(); }
+            return;
+        }
         if (k == SDLK_TAB) { openQuick(headIn() + gaze()); return; }
         if (quick.open && k == SDLK_ESCAPE) { quick.open = false; return; }
         if (k == SDLK_F3) { if (!host.inMenu()) doQuick(kAdjust); return; }
@@ -665,8 +672,9 @@ struct Vr {
         switch (e.type) {
             case SDL_MOUSEMOTION: if (mine) { mouse.dx += e.motion.xrel; mouse.dy += e.motion.yrel; mouseUsed(); } break;
             case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEBUTTONUP: if (!mine) break; mouseUsed(); if (e.button.button == SDL_BUTTON_MIDDLE) { if (e.type == SDL_MOUSEBUTTONDOWN) typed(SDLK_TAB); } else if (e.button.button == SDL_BUTTON_LEFT || e.button.button == SDL_BUTTON_RIGHT) mouse.press(e.button.button == SDL_BUTTON_RIGHT, e.type == SDL_MOUSEBUTTONDOWN); break;
-            case SDL_MOUSEWHEEL: if (!mine) break; mouseUsed(); if (adjusting && room()) mouse.notches += e.wheel.y; else mouse.roll = std::clamp(mouse.roll + e.wheel.y * .1f, -.4f, .4f); break;
-            case SDL_KEYDOWN: if (e.key.keysym.scancode < SDL_NUM_SCANCODES) mouse.key[e.key.keysym.scancode] = !(e.key.keysym.mod & (KMOD_ALT | KMOD_CTRL)); if (!e.key.repeat && !(e.key.keysym.mod & KMOD_ALT)) typed(e.key.keysym.sym); break;
+            case SDL_MOUSEWHEEL: if (!mine || keyboard.open) break; mouseUsed(); if (adjusting && room()) mouse.notches += e.wheel.y; else mouse.roll = std::clamp(mouse.roll + e.wheel.y * .1f, -.4f, .4f); break;
+            case SDL_TEXTINPUT: if (keyboard.open) for (const char *p = e.text.text; *p; ++p) host.textKey(*p); break;
+            case SDL_KEYDOWN: if (e.key.keysym.scancode < SDL_NUM_SCANCODES) mouse.key[e.key.keysym.scancode] = !keyboard.open && !(e.key.keysym.mod & (KMOD_ALT | KMOD_CTRL)); if ((!e.key.repeat || (keyboard.open && e.key.keysym.sym == SDLK_BACKSPACE)) && !(e.key.keysym.mod & KMOD_ALT)) typed(e.key.keysym.sym); break;
             case SDL_KEYUP: if (e.key.keysym.scancode < SDL_NUM_SCANCODES) mouse.key[e.key.keysym.scancode] = false; break;
             default: break;
         }
@@ -685,6 +693,11 @@ struct Vr {
         mouse.dy += pad.leftY * speed;
         if (pad.changed(SDL_CONTROLLER_BUTTON_A)) mouse.press(false, pad.down(SDL_CONTROLLER_BUTTON_A), true);
         if (pad.changed(SDL_CONTROLLER_BUTTON_B)) mouse.press(true, pad.down(SDL_CONTROLLER_BUTTON_B), true);
+        if (pad.pressed(SDL_CONTROLLER_BUTTON_LEFTSTICK)) typed(SDLK_F7);
+        if (keyboard.open) {
+            if (pad.pressed(SDL_CONTROLLER_BUTTON_Y) || pad.pressed(SDL_CONTROLLER_BUTTON_START)) toggleKeyboard();
+            return;
+        }
         if (pad.pressed(SDL_CONTROLLER_BUTTON_X)) typed(SDLK_PERIOD);
         if (pad.pressed(SDL_CONTROLLER_BUTTON_Y)) typed(SDLK_ESCAPE);
         if (pad.pressed(SDL_CONTROLLER_BUTTON_START)) typed(SDLK_TAB);
@@ -719,7 +732,12 @@ struct Vr {
 
     // The quick menu: hold the right stick pressed, or turn the left palm to the face and pinch.
     struct Quick { bool open = false, over = false, was = false; V3 c[4], at; int hot = -1; std::vector<std::string> said; Uint32 stick = 0; float u = 0; bool slides = false; } quick;
-    enum { kSkip, kSave, kTable, kNormalSize, kLife, kReal, kLook, kThings, kRecentre, kAdjust, kShare, kDraw, kMovie, kDim, kButtons }; static_assert(kDim == QuickMenu::kSlider);
+    VirtualKeyboard keyboard;
+    V3 keyboardQuad[4];
+    bool keyboardBlocked = false, keyboardDown = false;
+    int keyboardDrawn = -2;
+    bool keyboardShiftDrawn = false;
+    enum { kSkip, kSave, kTable, kNormalSize, kLife, kReal, kLook, kThings, kRecentre, kAdjust, kShare, kDraw, kMovie, kDim, kKeyboard, kButtons }; static_assert(kDim == QuickMenu::kSlider);
     std::vector<std::string> labels() const {
         const bool talk = cur && !scene && (!cur->scene.text.empty() || (cur->snap->deep && cur->snap->talker));
         return {scene ? "Skip|this scene" : talk ? "Skip|this line" : "-Skip|scenes and speech", host.inMenu() ? "-Save, load|leave the game" : "Save, load|leave the game",
@@ -729,17 +747,57 @@ struct Vr {
             adjusting ? "*Adjust depth|is on: press to finish" : host.inMenu() || (cur && cur->scene.deep) ? "-Adjust depth|not here" : "Adjust depth|move things nearer or further", shared.empty() ? "Share my changes|write them into a file" : shared,
             host.inMenu() || (cur && cur->scene.deep) ? "-Draw cut-outs|not here" : !adjusting || !tool ? "Draw cut-outs|new ones, and repairs" : tool == 1 ? "*Draw: a new one|press: add to one" : tool == 2 ? "*Draw: add to one|press: rub out" : "*Draw: rub out|press: no more drawing",
             movieLook && !table ? "*Movie: on|a screen with depth: leaning does not change the picture" : "Movie: off|a screen with depth, without gaps behind things when you lean",
-            around || table ? std::string("-Blurred edges|") + (around ? "not in your own room" : "not on the tabletop") : "Blurred edges: " + (edgeLight ? std::to_string(edgeLight) + " %" : std::string("black")) + (!build.surround() && !movieLook && !(cur && cur->scene.deep) ? "|off: click the left stick" : "|how bright they are")};
+            around || table ? std::string("-Blurred edges|") + (around ? "not in your own room" : "not on the tabletop") : "Blurred edges: " + (edgeLight ? std::to_string(edgeLight) + " %" : std::string("black")) + (!build.surround() && !movieLook && !(cur && cur->scene.deep) ? "|off: click the left stick" : "|how bright they are"),
+            host.inMenu() ? "-Keyboard|type in a game" : "Keyboard|type names and codes"};
     }
     void openQuick(V3 from) {                             // tracked space: near the hand that asked, facing the player
         if (quick.open) { quick.open = false; return; } const V3 h0 = tilt(head - shift, -pitch); V3 f = from - h0; if (dot(f, f) < .01f) f = {0, 0, -1}; f.y = std::clamp(f.y, -.35f * std::hypot(f.x, f.z), .1f); f = unit(f);
         const V3 mid = h0 + f * .52f, r_ = unit(cross(f, {0, 1, 0})), u = cross(r_, f); const float w = .2f, h = w * QuickMenu::kH / QuickMenu::kW;
         quick.c[0] = mid - r_ * w + u * h; quick.c[1] = mid + r_ * w + u * h; quick.c[2] = mid - r_ * w - u * h; quick.c[3] = mid + r_ * w - u * h; quick.open = true; quick.hot = -1; quick.said.clear(); hintSaid.clear(); shared.clear(); wheel = {}; xr.buzz(hand);
     }
+    void toggleKeyboard() {
+        if (!keyboard.open && host.inMenu()) return;
+        keyboard.toggle();
+        keyboardBlocked = true;
+        keyboardDown = false;
+        if (quick.slides) setEdgeLight(edgeLight, true);
+        quick.open = quick.over = quick.slides = quickTrig = hold = false;
+        hintSaid.clear();
+        if (!keyboard.open) return;
+
+        if (holds) letGo();
+        drawing = armed = poking = false;
+        for (int h = 0; h < 2; ++h) {
+            if (wasTrig[h] && !wheel.pressed) host.mouseButton(false, false);
+            if (wasGrip[h]) host.mouseButton(true, false);
+            wasTrig[h] = wasGrip[h] = false;
+        }
+        wheel = {};
+        steps.clear();
+        keyboardDrawn = -2;
+        V3 f = gaze();
+        f.y = std::clamp(f.y, -.4f, .25f) - .30f;
+        f = unit(f);
+        const V3 middle = headIn() + f * .72f, side = unit(cross(f, {0, 1, 0})), up = cross(side, f);
+        const V3 wide = side * .34f, high = up * (.34f * VirtualKeyboard::height / VirtualKeyboard::width);
+        keyboardQuad[0] = middle - wide + high;
+        keyboardQuad[1] = middle + wide + high;
+        keyboardQuad[2] = middle - wide - high;
+        keyboardQuad[3] = middle + wide - high;
+    }
+    void showKeyboard() {
+        if (!keyboard.open || (keyboard.hot == keyboardDrawn && keyboard.shift == keyboardShiftDrawn)) return;
+        ScreenFrame frame;
+        keyboard.draw(frame);
+        r.setPlate(frame);
+        keyboardDrawn = keyboard.hot;
+        keyboardShiftDrawn = keyboard.shift;
+    }
     void showQuick() { if (!quick.open) return; auto l = labels(); l.push_back(std::to_string(quick.hot)); if (l == quick.said) return; quick.said = l; l.pop_back(); ScreenFrame f; QuickMenu::draw(f, l, quick.hot, edgeLight); r.setPlate(f); }
     void doQuick(int i) {
         const auto l = labels(); if (i < 0 || i >= (int)l.size() || l[i][0] == '-') return; xr.buzz(hand);
         switch (i) {
+            case kKeyboard: toggleKeyboard(); return;
             case kSkip: if (scene) { host.key(Key::Escape); ++skips; sceneSince = videoSince = 0; scene = false; } else { host.key(Key::Period); ++taps; } return;
             case kSave: quick.open = false; host.key(Key::F5); return;
             case kTable: setTable(!table); return;
@@ -803,7 +861,7 @@ struct Vr {
         wasPull = pull; wasUndo = back; if (!note.empty() && SDL_GetTicks() - saidAt > 3000) note.clear();
     }
     void showHint() {
-        if (!adjusting || quick.open || host.inMenu()) return; char b[160]; const DepthThing &k = holds ? grabbed : thing; std::snprintf(b, sizeof b, "%s: depth %.2f", k.name().c_str(), holds ? wantT : k.t);
+        if (!adjusting || quick.open || keyboard.open || host.inMenu()) return; char b[160]; const DepthThing &k = holds ? grabbed : thing; std::snprintf(b, sizeof b, "%s: depth %.2f", k.name().c_str(), holds ? wantT : k.t);
         const std::string big = drawing ? tool == 1 ? "Draw all around it" : tool == 2 ? "Add to it: draw around the missing piece" : "Rub out: draw around what does not belong" : !note.empty() ? note : !room() ? "Adjusting depth: not on this screen" : holds || thing.ok ? b : tool ? mouse.on ? "Hold the left button and draw around something" : "Hold the trigger and draw around something" : "Adjusting depth: point at a thing", small = mouse.on ? drawing ? "Let go to finish: the line closes by itself" : tool ? "Left button: draw    Right: undo    Tab: other tools" : "Wheel: move    Right button: undo    Esc: finish" : drawing ? "Let go to finish: the line closes by itself" : tool ? "Trigger: draw    Grip: undo    Quick menu: other tools" : holds ? "Move your hand, or B / A. Let go: saved" : "Hold trigger: move    Grip: undo    Quick menu: finish";
         if (big + small == hintSaid) return; hintSaid = big + small; ScreenFrame f; QuickMenu::hint(f, big, small); r.setPlate(f);
     }
@@ -900,9 +958,56 @@ struct Vr {
     }
     static constexpr float kWalk = 1.2f;                 // metres per second
     bool quickTrig = false, hold = false;                // the pull that closed the quick menu is not one for the game
+    void keyboardInput(XrTime time) {
+        hit = {};
+        touch = poking = false;
+        walkTime = time;
+        const bool menu = in[0].menu, stick = xr.button(xr.stickClick, 1);
+        const Uint32 now = SDL_GetTicks();
+        if (stick && !wasStick) quick.stick = std::max<Uint32>(now, 1);
+        const bool close = (menu && !quick.was) || (stick && quick.stick && now - quick.stick > 500) || host.inMenu();
+        if (!stick || close) quick.stick = 0;
+        quick.was = menu;
+        wasStick = stick;
+        wasLeft = xr.button(xr.stickClick, 0);
+        leftSince = 0;
+        wasMenu = xr.button(xr.menu, 0);
+        const bool down = in[0].trig > (keyboardDown ? .35f : .55f) || in[1].trig > (keyboardDown ? .35f : .55f);
+        const bool grip = in[0].grip > .35f || in[1].grip > .35f;
+        if (keyboard.open && close) toggleKeyboard();
+        if (!keyboard.open) {
+            keyboardBlocked = down || grip || menu;
+            keyboardDown = false;
+            return;
+        }
+        const auto &i = in[hand];
+        aimPos = tilted(i.o);
+        aimDir = tilt(i.d, pitch);
+        keyboard.hot = -1;
+        float u, v, t;
+        if (i.on && onQuad(keyboardQuad, i.o, i.d, u, v, t)) {
+            hit.on = true;
+            hit.at = tilted(i.o + i.d * t);
+            keyboard.hot = keyboard.hit(u * VirtualKeyboard::width, v * VirtualKeyboard::height);
+        }
+        if (!keyboardBlocked && down && !keyboardDown && keyboard.hot >= 0) {
+            keyboard.press(host);
+            xr.buzz(hand);
+            if (!keyboard.open) keyboardBlocked = true;
+        }
+        if (!down && !grip) keyboardBlocked = false;
+        keyboardDown = down;
+    }
     void input(XrTime time) {
         XrActiveActionSet as{xr.set, XR_NULL_PATH}; XrActionsSyncInfo si{XR_TYPE_ACTIONS_SYNC_INFO, nullptr, 1, &as}; if (xr.SyncActions(xr.ses, &si) != XR_SUCCESS) return;
-        hands(time); mouseHand(); mouseWas = mouse.on; glide(); for (int h = 0; h < 2; ++h) if (in[h].trig > .5f && !wasTrig[h] && h != hand && !grabbing) hand = h;
+        hands(time); mouseHand(); mouseWas = mouse.on;
+        if (keyboard.open || keyboardBlocked) {
+            if (!keyboardDown && !keyboardBlocked && in[1 - hand].trig > .55f) hand = 1 - hand;
+            if (!in[hand].on && in[1 - hand].on) hand = 1 - hand;
+            keyboardInput(time);
+            return;
+        }
+        glide(); for (int h = 0; h < 2; ++h) if (in[h].trig > .5f && !wasTrig[h] && h != hand && !grabbing) hand = h;
         if (!in[hand].on && in[1 - hand].on && !wasTrig[hand]) hand = 1 - hand;
         const bool tracked = in[hand].on; if (tracked) look(in[hand]); else { hit = {}; touch = poking = quick.over = false; }
         if ((table || in[hand].bare) && tracked && !touch && !wheel.pressed && !wasTrig[hand] && !grabbing && in[1 - hand].on && !quick.open) { hand = 1 - hand; look(in[hand]); if (!touch) { hand = 1 - hand; look(in[hand]); } }      // the other one touches something
@@ -912,6 +1017,7 @@ struct Vr {
                 if (quick.slides && t && quick.over) setEdgeLight(QuickMenu::slide(quick.u * QuickMenu::kW), false); if (quick.slides && !t) { quick.slides = false; setEdgeLight(edgeLight, true); } if (quick.open || t) { in[0].trig = in[1].trig = in[0].grip = in[1].grip = 0; hold = t; } }
             else if (quick.slides) { quick.slides = false; setEdgeLight(edgeLight, true); } else if (hold) { if (in[hand].trig < .35f) hold = quickTrig = false; else in[hand].trig = 0; } else quickTrig = false;
         }
+        if (keyboard.open) { hit = {}; walkTime = time; return; }
         const int way = std::clamp((int)xr.button(xr.fwd, 1) - (int)xr.button(xr.back, 1) + mouse.along() + mouse.glide(std::clamp((float)((time - walkTime) * 1e-9), 0.f, .05f)), -1, 1); const bool fixing = adjusting && !host.inMenu() && !quick.open && (room() || holds); if (!fixing) drawing = false;
         if (host.inMenu() && adjusting) adjust(false);
         if (fixing) { adjusts(tracked ? in[hand].trig : 0, tracked ? in[hand].grip : 0, way, std::clamp((float)((time - walkTime) * 1e-9), 0.f, .05f)); in[hand].trig = in[hand].grip = 0; if (holds) in[1 - hand].grip = 0; in[1 - hand].trig = 0; }
@@ -1012,7 +1118,7 @@ struct Vr {
                 r.drawQuad(vp, k, b.y / vh(), (b.y + b.h) / vh(), b.x / vw(), (b.x + b.w) / vw(), 1.9f);
             }
         }
-        if (quick.open) { float q[4][3]; for (int i = 0; i < 4; ++i) { const V3 k = tilted(quick.c[i]); q[i][0] = k.x; q[i][1] = k.y; q[i][2] = k.z; } r.drawPlate(vp, q); }
+        if (quick.open || keyboard.open) { const V3 *plate = keyboard.open ? keyboardQuad : quick.c; float q[4][3]; for (int i = 0; i < 4; ++i) { const V3 k = tilted(plate[i]); q[i][0] = k.x; q[i][1] = k.y; q[i][2] = k.z; } r.drawPlate(vp, q); }
         else if (adjusting && !host.inMenu()) { float q[4][3]; for (int i = 0; i < 4; ++i) { const V3 k = tilted(hintC[i]); q[i][0] = k.x; q[i][1] = k.y; q[i][2] = k.z; } r.drawPlate(vp, q); }
         if (filmed) return;
         // Pointer: a thin beam and a dot where it lands.
@@ -1029,7 +1135,7 @@ struct Vr {
         if (in[hand].on && dot(aimDir, aimDir) > .5f && (!in[hand].bare || hit.on || quick.over || wheel.open)) {
             if (in[hand].mouse) {} else if (!touch) r.drawSolid(vp, ribbon(tilted(in[hand].o), end, .0015f, .0015f), .9f, .9f, 1, 1); else r.drawSolid(vp, ribbon(tilted(in[hand].tip), end, .002f, .002f), .9f, .9f, 1, 1);
             if (table && !in[hand].bare && !in[hand].mouse) { const V3 p0 = tilted(in[hand].tip); r.drawSolid(vp, ribbon(p0 - Y * .004f, p0 + Y * .004f, .004f, .004f), 1, .8f, .3f, 1); }      // the tip that touches
-            const bool shape = !quick.over && pointerGame() && cur->snap->cursor.w && !wheel.open && hit.button == -1 && cur->snap->page != RoomSnapshot::Answers;     // the game's own pointer, as a small solid thing
+            const bool shape = !keyboard.open && !quick.over && pointerGame() && cur->snap->cursor.w && !wheel.open && hit.button == -1 && cur->snap->page != RoomSnapshot::Answers;     // the game's own pointer, as a small solid thing
             if (shape) {
                 const V3 z_ = unit(e - end); const V3 x_ = unit(cross(Y, z_)), y_ = cross(z_, x_); const float s_ = std::sqrt(dot(end - e, end - e)) * .0050f / vs() * (1 + .25f * big) * (cur->snap->page ? .55f : 1);
                 r.drawBoard(2, mul(vp, {x_.x * s_, x_.y * s_, x_.z * s_, 0, y_.x * s_, y_.y * s_, y_.z * s_, 0, z_.x * s_, z_.y * s_, z_.z * s_, 0, end.x, end.y, end.z, 1}));
@@ -1106,7 +1212,7 @@ struct Vr {
                 if (!placed) { level(); home = anchor = (pos(v[0].pose) + pos(v[1].pose)) * .5f; const V3 f = rot(v[0].pose.orientation, {0, 0, -1}); front = std::atan2(-f.x, -f.z); placed = true; lastRoom = -1; }
                 face(v[0].pose);
                 head = pivot = tilted((pos(v[0].pose) + pos(v[1].pose)) * .5f); { const V3 f = rot(v[0].pose.orientation, {0, 0, -1}); axis = turn(std::atan2(-f.x, -f.z), V3{1, 0, 0}); }
-                pans(); input(fs.predictedDisplayTime); showQuick(); showHint(); seen = v[0].pose; voice(v[0].pose.orientation); placeText(v[0].pose.orientation); gazeQ = v[0].pose.orientation; big += ((onThing() ? 1.f : 0.f) - big) * .3f; r.glow = room() && (inRoom(hit) || holds) ? big : 0;
+                pans(); input(fs.predictedDisplayTime); showQuick(); showHint(); showKeyboard(); seen = v[0].pose; voice(v[0].pose.orientation); placeText(v[0].pose.orientation); gazeQ = v[0].pose.orientation; big += ((!keyboard.open && onThing() ? 1.f : 0.f) - big) * .3f; r.glow = room() && !keyboard.open && (inRoom(hit) || holds) ? big : 0;
                 for (int e = 0; e < 2; ++e) {
                     auto &y = xr.eye[e]; std::uint32_t i = 0; XrSwapchainImageAcquireInfo ai{XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO}; Xr::check(xr.AcquireSwapchainImage(y.sc, &ai, &i), "acquire");
                     XrSwapchainImageWaitInfo iw{XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO, nullptr, XR_INFINITE_DURATION}; Xr::check(xr.WaitSwapchainImage(y.sc, &iw), "wait image");
@@ -1160,6 +1266,9 @@ struct Vr {
 static void _putenv_s(const char *n, const char *v) { setenv(n, v, 1); }
 #endif
 static void env(const char *n, float v) { char b[32]; std::snprintf(b, sizeof b, "%f", v); _putenv_s(n, b); }
+#ifndef __ANDROID__
+#include "keyboard_selftest.h"
+#endif
 
 // Simulated headset only: skips the intro, looks around, points at places and pulls the trigger.
 static int selftest(Vr &a, const std::string &out, int room) {
@@ -1171,6 +1280,7 @@ static int selftest(Vr &a, const std::string &out, int room) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);              // a test cut short still shows how far it came
     const Uint32 t0 = SDL_GetTicks(); int ready = 0; bool jumped = !room;
 #ifndef __ANDROID__
+    if (std::getenv("RDS_KEYBOARD")) return keyboardTest(a, out, run, snap, aimAt);
     if (const char *to = std::getenv("RDS_SHOW")) {        // a film for each way to look at the same scene: the same recording, the same movements of the head
         auto until = [&](auto f, int ms) { const Uint32 t = SDL_GetTicks(); while (a.host.running() && SDL_GetTicks() - t < (Uint32)ms) { run(2); if (f()) return true; } return false; };
         auto calm = [&] { return a.room() && a.cur->snap->inputOn && !a.cur->snap->page && !a.cur->snap->skippable; }; const float secs = std::getenv("RDS_SECS") ? (float)std::atof(std::getenv("RDS_SECS")) : 30;

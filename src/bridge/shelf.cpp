@@ -2,6 +2,7 @@
 #include "shelf.h"
 #include "name.h"
 #include "host.h"
+#include "keyboard.h"
 #include "version.h"
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -140,7 +141,13 @@ struct Canvas {
 struct Canvas : PlainCanvas<W, H> {
     void flush() {}
 #endif
-    void take(ScreenFrame &f) { flush(); f.w = W; f.h = H; f.overlay = true; f.rgba.resize((std::size_t)W * H); for (std::size_t i = 0; i < f.rgba.size(); ++i) { const std::uint32_t p = px[i]; f.rgba[i] = 0xFF000000u | (p & 0xFF00) | (p >> 16 & 0xFF) | (p & 0xFF) << 16; } }
+    void take(ScreenFrame &f, int w = W, int h = H) {
+        flush(); f.w = w; f.h = h; f.overlay = true; f.rgba.resize(static_cast<std::size_t>(w) * h);
+        for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) {
+            const std::uint32_t p = px[y * W + x];
+            f.rgba[y * w + x] = 0xFF000000u | (p & 0xFF00) | (p >> 16 & 0xFF) | (p & 0xFF) << 16;
+        }
+    }
     void back() { for (int y = 0; y < H; ++y) { const int k = y * 26 / H; const std::uint32_t c = (14 + k / 2) << 16 | (14 + k / 2) << 8 | (28 + k); std::fill_n(px + (std::size_t)y * W, W, c); } }
 };
 const COLORREF kWhite = RGB(240, 240, 248), kGrey = RGB(160, 164, 188), kGold = RGB(255, 196, 80), kCard = RGB(38, 40, 62), kHot = RGB(62, 66, 104);
@@ -335,7 +342,7 @@ void Shelf::draw(ScreenFrame &f, int letters) const {
     c.take(f);
 }
 
-static void quickBox(int i, int &x, int &y, int &w, int &h) { const bool wide = i >= QuickMenu::kWide; const int row = wide ? 6 + i - QuickMenu::kWide : i / 2; w = wide ? 1200 : 584; h = 100; x = wide ? 40 : 40 + i % 2 * (584 + 32); y = 22 + row * (h + 16); }
+static void quickBox(int i, int &x, int &y, int &w, int &h) { const bool wide = i >= QuickMenu::kWide; const int row = wide ? 6 + i - QuickMenu::kWide : i / 2; w = wide ? 1200 : 584; h = 96; x = wide ? 40 : 40 + i % 2 * (584 + 32); y = 12 + row * (h + 8); }
 static constexpr int kTrack0 = 640, kTrack1 = 1190;
 int QuickMenu::slide(float x) { return std::clamp((int)std::lround((x - kTrack0) / (kTrack1 - kTrack0) * 20) * 5, 0, 100); }
 int QuickMenu::hit(float px, float py, int n) { for (int i = 0; i < n; ++i) { int x, y, w, h; quickBox(i, x, y, w, h); if (px >= x && px < x + w && py >= y && py < y + h) return i; } return -1; }
@@ -357,6 +364,70 @@ void QuickMenu::draw(ScreenFrame &f, const std::vector<std::string> &labels, int
 
 void QuickMenu::hint(ScreenFrame &f, const std::string &big, const std::string &small) {
     Canvas c; c.back(); c.text(big, 20, 14, 1240, 76, 52, kWhite, DT_CENTER, true); c.text(small, 20, 96, 1240, 60, 36, kGold, DT_CENTER); c.take(f); f.h = 170; f.rgba.resize((std::size_t)f.w * f.h);
+}
+
+namespace {
+struct KeyboardButton { const char *label; char key; int x, y, w; };
+constexpr int keyHeight = 85;
+constexpr char shiftKey = 1;
+const auto keyboardButtons = [] {
+    std::vector<KeyboardButton> keys;
+    auto row = [&](const char *letters, int x, int y) {
+        for (; *letters; ++letters, x += 124) keys.push_back({nullptr, *letters, x, y, 114});
+    };
+    row("1234567890", 25, 16);
+    row("qwertyuiop", 25, 114);
+    row("asdfghjkl", 87, 212);
+    row("zxcvbnm", 209, 310);
+    keys.push_back({"Shift", shiftKey, 25, 310, 174});
+    keys.push_back({"Backspace", '\b', 1077, 310, 178});
+    keys.push_back({"Close", 0, 25, 408, 172});
+    row("-',.", 207, 408);
+    keys.push_back({"Space", ' ', 703, 408, 343});
+    keys.push_back({"Enter", '\r', 1056, 408, 199});
+    return keys;
+}();
+
+void keyboardButton(Canvas &c, const std::string &label, int x, int y, int w, int h, int font, bool hot, bool active = false) {
+    c.box(x, y, w, h, hot ? kGold : active ? RGB(50, 105, 78) : kHot);
+    c.text(label, x, y + (h - font) / 2, w, font + 5, font, hot ? RGB(20, 20, 30) : kWhite, DT_CENTER, true);
+}
+
+} // namespace
+
+int VirtualKeyboard::hit(float x, float y) const {
+    for (int i = 0; i < (int)keyboardButtons.size(); ++i) {
+        const auto &b = keyboardButtons[i];
+        if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + keyHeight) return i;
+    }
+    return -1;
+}
+
+void VirtualKeyboard::press(ScummHost &host) {
+    if (!open || hot < 0 || hot >= (int)keyboardButtons.size()) return;
+    const auto &b = keyboardButtons[hot];
+    if (b.key == shiftKey) { shift = !shift; return; }
+    char ch = b.key;
+    if (shift && ch >= 'a' && ch <= 'z') { ch = ch - 'a' + 'A'; shift = false; }
+    if (ch) host.textKey(ch);
+    if (!ch || ch == '\r') toggle();
+}
+
+void VirtualKeyboard::draw(ScreenFrame &frame) const {
+    Canvas c; c.back();
+    for (int i = 0; i < (int)keyboardButtons.size(); ++i) {
+        const auto &b = keyboardButtons[i];
+        const char ch = shift && b.key >= 'a' && b.key <= 'z' ? b.key - 'a' + 'A' : b.key;
+        const bool active = shift && b.key == shiftKey;
+        keyboardButton(c, b.label ? b.label : std::string(1, ch), b.x, b.y, b.w, keyHeight, b.label ? 32 : 46, i == hot, active);
+    }
+    c.take(frame, width, height);
+}
+
+void VirtualKeyboard::drawButton(ScreenFrame &frame, bool hot) {
+    Canvas c;
+    keyboardButton(c, "Keyboard", 0, 0, buttonWidth, buttonHeight, 34, hot);
+    c.take(frame, buttonWidth, buttonHeight);
 }
 
 #ifndef _WIN32

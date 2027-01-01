@@ -629,6 +629,25 @@ void ScummHost::mouseButton(bool right, bool down) {
     e.type = right ? (down ? Common::EVENT_RBUTTONDOWN : Common::EVENT_RBUTTONUP) : (down ? Common::EVENT_LBUTTONDOWN : Common::EVENT_LBUTTONUP);
     std::lock_guard<std::mutex> l(g.m); e.mouse = Common::Point(g.mx, g.my); g.events.push_back(e);
 }
+void ScummHost::textKey(char key) {
+    const unsigned char ascii = key;
+    if (ascii != Common::ASCII_BACKSPACE && ascii != Common::ASCII_RETURN && (ascii < ' ' || ascii > '~')) return;
+    const bool upper = ascii >= 'A' && ascii <= 'Z';
+    Common::KeyCode code = Common::KEYCODE_INVALID;
+    if (ascii == '~') code = Common::KEYCODE_TILDE;
+    else if (ascii != '{' && ascii != '|' && ascii != '}') code = static_cast<Common::KeyCode>(upper ? ascii - 'A' + 'a' : ascii);
+    else if (ascii == '{') code = Common::KEYCODE_LEFTBRACKET;
+    else if (ascii == '|') code = Common::KEYCODE_BACKSLASH;
+    else code = Common::KEYCODE_RIGHTBRACKET;
+
+    Common::Event e;
+    e.kbd = Common::KeyState(code, ascii, upper || ascii == '{' || ascii == '|' || ascii == '}' ? Common::KBD_SHIFT : 0);
+    std::lock_guard<std::mutex> l(g.m);
+    e.type = Common::EVENT_KEYDOWN;
+    g.events.push_back(e);
+    e.type = Common::EVENT_KEYUP;
+    g.events.push_back(e);
+}
 void ScummHost::key(Key k, char letter) {
     const struct { Common::KeyCode c; uint16 a; } t[] = {
         {Common::KEYCODE_ESCAPE, Common::ASCII_ESCAPE}, {Common::KEYCODE_RETURN, Common::ASCII_RETURN}, {Common::KEYCODE_PERIOD, '.'},

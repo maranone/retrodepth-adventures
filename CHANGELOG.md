@@ -2,6 +2,9 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## 1.14.0 (2027-01-01)
+- Type names and number codes with a virtual keyboard on Windows and standalone Quest. Choose Keyboard from the VR quick menu or open it on Windows with F7 or a click of the Xbox left stick.
+
 ## 1.13.1 (2027-01-01)
 - Windows desktop and PC VR now accept Xbox controllers over USB and Bluetooth. Connect or reconnect during play. Use the left stick to point and A or B to click.
 - The standalone Quest app only changes version number.

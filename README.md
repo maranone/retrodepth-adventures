@@ -47,6 +47,19 @@ Please tell us in the [Issues](https://github.com/maranone/retrodepth-adventures
 your real room around it (passthrough), and you can touch things with the controller, grab and turn the room, or play with bare hands.
 Hands and passthrough need a headset, and on Windows a connection, that offers them.
 
+**Virtual keyboard (1.14.0)**
+
+When a game asks for a name or number code, select the text field first.
+
+- In VR or on Quest, press and hold the right stick to open the quick menu and choose Keyboard.
+  Point at a key and pull the trigger or pinch to type.
+- On desktop, click Keyboard at the bottom right and select keys with the mouse.
+- On Windows, F7 or a click of the Xbox left stick opens the keyboard directly.
+  Use the left stick to point and A to type.
+
+Shift capitalizes the next letter. Backspace deletes one character.
+Enter sends the Return key and closes the keyboard. Close hides it without pressing Return.
+
 **Xbox controllers on Windows (1.13.1)**
 
 Connect your Xbox controller by USB or Bluetooth before or during play. Click the game window to give it focus.
