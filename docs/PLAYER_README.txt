@@ -6,6 +6,20 @@ RETRODEPTH ADVENTURES: classic point-and-click adventures in 3D
 Put your games into the "roms" folder (see the note in there), start either program and choose a game.
 Both share the same games and saves. Quitting a game brings you back to the menu.
 
+XBOX CONTROLLERS ON WINDOWS
+
+Connect your Xbox controller by USB or Bluetooth before or during play. Click the game window to give it focus.
+In PC VR, put on the headset first.
+
+- Move the pointer with the left stick. A left-clicks and B right-clicks.
+- X skips a line of speech. Y skips a scene.
+- Pan with the D-pad, turn or tilt with the right stick, and press the right stick to recenter.
+- LT moves the room farther away and RT brings it closer.
+- On desktop, Menu opens save/load. In PC VR, Menu opens the quick menu and View opens save/load.
+
+If the pointer stays still, press Win+R, run joy.cpl and check that the buttons respond in Properties.
+A saved Bluetooth pairing alone doesn't mean the controller is connected.
+
 GAMES   Day of the Tentacle, The Secret of Monkey Island, Monkey Island 2,
         Indiana Jones and the Fate of Atlantis, Sam & Max Hit the Road, Full Throttle, The Dig,
         The Curse of Monkey Island, Loom (CD version for DOS),

@@ -3,6 +3,7 @@
 //   rds_play <gameDir> [--slot N] [--room N] [--selftest <file prefix>]
 #include <SDL.h>
 #include <glad/glad.h>
+#include "gamepad.h"
 #include "bridge/host.h"
 #include "bridge/shelf.h"
 #include "render/renderer.h"
@@ -438,7 +439,26 @@ int main(int argc, char **argv) {
     SDL_GL_SetSwapInterval(test.empty());
     depthFolder(given && !test.empty() ? o.dataDir + "/saves" : o.saveRoot); loadLook(given ? o.dataDir : o.saveRoot); smoothEdges = smoothLook.load(); ScummHost host(o); App a{host}; a.r.init(); host.start();
     if (!test.empty()) { const int rc = given && std::getenv("RDS_DRAW") ? drawtest(a, test) : given && std::getenv("RDS_ADJUST") ? adjusttest(a, test) : given ? selftest(a, test) : menutest(a, win, test); std::fflush(stdout); std::_Exit(rc); }
+    Gamepad pad;
     bool look = false; float wheel = 0; Uint32 last = SDL_GetTicks();
+    bool clickSources[2][2]{}; // [left/right][mouse/gamepad]
+    auto click = [&](bool right, bool down, int x, int y, bool fromPad) {
+        auto &sources = clickSources[right];
+        const bool held = sources[0] || sources[1];
+        sources[fromPad] = down;
+        if (held == (sources[0] || sources[1])) return;
+        if (a.adjusting && a.in3d()) {
+            if (!right) {
+                const auto m = SDL_GetModState();
+                if (down) a.press(x, y, m & KMOD_SHIFT ? Draw::Add : m & KMOD_CTRL ? Draw::Rub : Draw::New);
+                else a.release(x, y);
+            }
+        } else if (a.fighting()) { if (down) a.punch(right); }
+        else if (right && a.loom()) { if (down) a.use(); }
+        else if (right && a.cur && a.cur->twice) { if (down) a.lookAt(); }
+        else if (a.called && a.cur && a.cur->strip && a.cur->page == RoomSnapshot::Box) { if (down) a.choose(7); }
+        else host.mouseButton(right, down);
+    };
     while (host.running()) {
         int ww, wh; SDL_GetWindowSize(win, &ww, &wh); a.layout(ww, wh);
         a.update();
@@ -446,13 +466,9 @@ int main(int argc, char **argv) {
             case SDL_QUIT: host.quit(); break;
             case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEBUTTONUP: {
                 const bool down = e.type == SDL_MOUSEBUTTONDOWN;
-                if (a.adjusting && e.button.button != SDL_BUTTON_MIDDLE && a.in3d()) { if (e.button.button == SDL_BUTTON_LEFT) { const auto m = SDL_GetModState(); if (down) a.press(e.button.x, e.button.y, m & KMOD_SHIFT ? Draw::Add : m & KMOD_CTRL ? Draw::Rub : Draw::New); else a.release(e.button.x, e.button.y); } break; }
                 if (e.button.button == SDL_BUTTON_MIDDLE) { look = down; SDL_SetRelativeMouseMode(down ? SDL_TRUE : SDL_FALSE); }
-                else if (a.fighting()) { if (down) a.punch(e.button.button == SDL_BUTTON_RIGHT); }
-                else if (e.button.button == SDL_BUTTON_RIGHT && a.loom()) { if (down) a.use(); }
-                else if (e.button.button == SDL_BUTTON_RIGHT && a.cur && a.cur->twice) { if (down) a.lookAt(); }
-                else if (a.called && a.cur && a.cur->strip && a.cur->page == RoomSnapshot::Box) { if (down) a.choose(7); }
-                else if (e.button.button == SDL_BUTTON_LEFT || e.button.button == SDL_BUTTON_RIGHT) host.mouseButton(e.button.button == SDL_BUTTON_RIGHT, down);
+                else if (e.button.button == SDL_BUTTON_LEFT || e.button.button == SDL_BUTTON_RIGHT)
+                    click(e.button.button == SDL_BUTTON_RIGHT, down, e.button.x, e.button.y, false);
                 break; }
             case SDL_MOUSEWHEEL: if (a.adjusting && a.in3d()) a.notches += e.wheel.y; else wheel += e.wheel.y; break;
             case SDL_MOUSEMOTION: if (a.adjusting && a.drawing && !look) a.aimed(e.motion.x, e.motion.y); if (look) { a.yaw -= e.motion.xrel * .003f; a.pitch = std::clamp(a.pitch - e.motion.yrel * .003f, -1.2f, 1.2f); } break;
@@ -472,15 +488,24 @@ int main(int argc, char **argv) {
                     if (e.key.keysym.sym >= SDLK_1 && e.key.keysym.sym <= SDLK_8 && !e.key.repeat) a.choose(e.key.keysym.sym - SDLK_1); } break;
         }
         const Uint32 now = SDL_GetTicks(); const float dt = std::min(.05f, (now - last) * .001f); last = now;
+        pad.update(SDL_GetKeyboardFocus() == win);
+        if (pad.pressed(SDL_CONTROLLER_BUTTON_X)) host.key(Key::Period);
+        if (pad.pressed(SDL_CONTROLLER_BUTTON_Y)) host.key(Key::Escape);
+        if (pad.pressed(SDL_CONTROLLER_BUTTON_START)) host.key(Key::F5);
+        if (pad.pressed(SDL_CONTROLLER_BUTTON_RIGHTSTICK)) a.home();
         const Uint8 *k = SDL_GetKeyboardState(nullptr); auto axis = [&](int plus, int minus) { return (float)(k[plus] - k[minus]); };
         int mx, my; SDL_GetMouseState(&mx, &my); const float roll = std::clamp(wheel, -1.f, 1.f) * std::min(1.f, std::fabs(wheel) * 4); wheel *= std::exp(-dt * 12); if (std::fabs(wheel) < .05f) wheel = 0;
-        a.steer(axis(SDL_SCANCODE_D, SDL_SCANCODE_A), axis(SDL_SCANCODE_W, SDL_SCANCODE_S), axis(SDL_SCANCODE_RIGHT, SDL_SCANCODE_LEFT), axis(SDL_SCANCODE_UP, SDL_SCANCODE_DOWN),
-            std::clamp(axis(SDL_SCANCODE_E, SDL_SCANCODE_Q) + roll * 1.5f, -2.f, 2.f), mx, my, dt);
+        if (!look) pad.movePointer(win, ww, wh, mx, my, dt);
+        a.steer(axis(SDL_SCANCODE_D, SDL_SCANCODE_A) + pad.panX(), axis(SDL_SCANCODE_W, SDL_SCANCODE_S) + pad.panY(),
+            axis(SDL_SCANCODE_RIGHT, SDL_SCANCODE_LEFT) + pad.rightX, axis(SDL_SCANCODE_UP, SDL_SCANCODE_DOWN) - pad.rightY,
+            std::clamp(axis(SDL_SCANCODE_E, SDL_SCANCODE_Q) + roll * 1.5f + pad.travel, -2.f, 2.f), mx, my, dt);
         a.pointer(); a.pressing(); a.stepping();
         // Every frame: the thing under the pointer changes when the head or the game moves.
-        if (host.inMenu() && a.adjusting) a.adjust(false); if (a.adjusting) { int px, py; SDL_GetMouseState(&px, &py); a.aimed(px, py); if (a.notches) { a.turn(a.notches); a.notches = 0; } }
-        if (!look && !(a.adjusting && a.in3d())) { int px, py, gx, gy; static int lx = -1, ly = -1; if (a.box || !a.steps.empty()) lx = -1; SDL_GetMouseState(&px, &py); if (a.mouse(px, py, gx, gy) && !a.box && a.steps.empty() && (gx != lx || gy != ly) && !a.beside(gy)) { host.mouseMove(gx, gy); a.atX = lx = gx; a.atY = ly = gy; } }
-        a.fly(!look && !a.adjusting && SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON(1)); a.voice(); a.draw(ww, wh); a.hint(ww, wh); SDL_GL_SwapWindow(win);
+        if (host.inMenu() && a.adjusting) a.adjust(false); if (a.adjusting) { a.aimed(mx, my); if (a.notches) { a.turn(a.notches); a.notches = 0; } }
+        if (!look && !(a.adjusting && a.in3d())) { int gx, gy; static int lx = -1, ly = -1; if (a.box || !a.steps.empty()) lx = -1; if (a.mouse(mx, my, gx, gy) && !a.box && a.steps.empty() && (gx != lx || gy != ly) && !a.beside(gy)) { host.mouseMove(gx, gy); a.atX = lx = gx; a.atY = ly = gy; } }
+        if (pad.changed(SDL_CONTROLLER_BUTTON_A)) click(false, pad.down(SDL_CONTROLLER_BUTTON_A), mx, my, true);
+        if (pad.changed(SDL_CONTROLLER_BUTTON_B)) click(true, pad.down(SDL_CONTROLLER_BUTTON_B), mx, my, true);
+        a.fly(!look && !a.adjusting && (clickSources[0][0] || clickSources[0][1])); a.voice(); a.draw(ww, wh); a.hint(ww, wh); SDL_GL_SwapWindow(win);
         if (room && a.cur) { host.jumpToRoom(room); room = 0; }
     }
     depthSave(); return host.exitCode();

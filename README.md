@@ -47,6 +47,20 @@ Please tell us in the [Issues](https://github.com/maranone/retrodepth-adventures
 your real room around it (passthrough), and you can touch things with the controller, grab and turn the room, or play with bare hands.
 Hands and passthrough need a headset, and on Windows a connection, that offers them.
 
+**Xbox controllers on Windows (1.13.1)**
+
+Connect your Xbox controller by USB or Bluetooth before or during play. Click the game window to give it focus.
+In PC VR, put on the headset first.
+
+- Move the pointer with the left stick. A left-clicks and B right-clicks.
+- X skips a line of speech. Y skips a scene.
+- Pan with the D-pad, turn or tilt with the right stick, and press the right stick to recenter.
+- LT moves the room farther away and RT brings it closer.
+- On desktop, Menu opens save/load. In PC VR, Menu opens the quick menu and View opens save/load.
+
+If the pointer stays still, press Win+R, run joy.cpl and check that the buttons respond in Properties.
+A saved Bluetooth pairing alone doesn't mean the controller is connected.
+
 **New in 1.13, in VR on Windows: mouse and keyboard.** No controllers needed. Put the headset on and move the mouse: a pointer appears where you look, also in the menu of games.
 
 | Mouse and keys, in the headset | |

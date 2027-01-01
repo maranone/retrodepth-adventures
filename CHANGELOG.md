@@ -2,6 +2,10 @@
 
 Downloads and full notes: [Releases](https://github.com/maranone/retrodepth-adventures/releases)
 
+## 1.13.1 (2027-01-01)
+- Windows desktop and PC VR now accept Xbox controllers over USB and Bluetooth. Connect or reconnect during play. Use the left stick to point and A or B to click.
+- The standalone Quest app only changes version number.
+
 ## 1.13.0 (2026-12-30)
 - New in VR on Windows: play with mouse and keyboard, without controllers. Move the mouse and a pointer appears where you look; it works in the menu of games, the rooms, the verbs, the wheel of actions and the quick menu (Tab, or the middle button). The keys are those of the desktop version. Controllers and bare hands work as before, and you can change at any time.
 - The mouse belongs to the game while its window is in front and the headset is worn. Alt+Tab gives it back to Windows.

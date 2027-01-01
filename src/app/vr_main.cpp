@@ -20,6 +20,7 @@
 #include <unknwn.h>
 #include <SDL.h>
 #include <SDL_syswm.h>
+#include "gamepad.h"
 #include <glad/glad.h>
 #define XR_USE_PLATFORM_WIN32
 #define XR_USE_GRAPHICS_API_OPENGL
@@ -604,7 +605,7 @@ struct Vr {
     void mouseHand() {
         for (int h = 0; h < 2; ++h) {
             const bool p = in[h].on && (in[h].trig > .55f || in[h].grip > .6f), began = p && !padWas[h]; padWas[h] = p; padUsed |= began && !mouse.on && !in[h].bare; const Uint32 idle = SDL_GetTicks() - mouse.at;
-            if (began && mouse.on && (in[h].bare ? idle > 5000 && in[h].tip.y > headIn().y - .35f : idle > 2000)) { mouse.on = false; mouse.left = mouse.right = false; mouse.clicks.clear(); }
+            if (began && mouse.on && (in[h].bare ? idle > 5000 && in[h].tip.y > headIn().y - .35f : idle > 2000)) { mouse.on = false; mouse.dropClicks(); }
         }
         xr.quiet = mouse.on; if (!mouse.on) { mouse.dx = mouse.dy = 0; return; }
         if (!in[1].mouse && !mouseWas) for (int h = 0; h < 2; ++h) if (wasTrig[h] || wasGrip[h]) { if (wasTrig[h] && !wheel.pressed) host.mouseButton(false, false); if (wasGrip[h]) host.mouseButton(true, false); wasTrig[h] = wasGrip[h] = false; wheel = {}; }
@@ -669,6 +670,26 @@ struct Vr {
             case SDL_KEYUP: if (e.key.keysym.scancode < SDL_NUM_SCANCODES) mouse.key[e.key.keysym.scancode] = false; break;
             default: break;
         }
+    }
+    void gamepad(const Gamepad &pad, float dt) {
+        mouse.padAlong = (pad.travel > .1f) - (pad.travel < -.1f);
+        mouse.padSide = pad.panX();
+        mouse.padUp = pad.panY();
+        mouse.padTurn = pad.rightX;
+        mouse.padTilt = -pad.rightY;
+        if (pad.leftX || pad.leftY || pad.rightX || pad.rightY || mouse.padAlong || mouse.padSide || mouse.padUp ||
+            pad.down(SDL_CONTROLLER_BUTTON_A) || pad.down(SDL_CONTROLLER_BUTTON_B) || pad.pressed(SDL_CONTROLLER_BUTTON_START))
+            mouseUsed();
+        const float speed = 1.5f * dt / Mouse::kSpeed;
+        mouse.dx += pad.leftX * speed;
+        mouse.dy += pad.leftY * speed;
+        if (pad.changed(SDL_CONTROLLER_BUTTON_A)) mouse.press(false, pad.down(SDL_CONTROLLER_BUTTON_A), true);
+        if (pad.changed(SDL_CONTROLLER_BUTTON_B)) mouse.press(true, pad.down(SDL_CONTROLLER_BUTTON_B), true);
+        if (pad.pressed(SDL_CONTROLLER_BUTTON_X)) typed(SDLK_PERIOD);
+        if (pad.pressed(SDL_CONTROLLER_BUTTON_Y)) typed(SDLK_ESCAPE);
+        if (pad.pressed(SDL_CONTROLLER_BUTTON_START)) typed(SDLK_TAB);
+        if (pad.pressed(SDL_CONTROLLER_BUTTON_BACK)) typed(SDLK_F5);
+        if (pad.pressed(SDL_CONTROLLER_BUTTON_RIGHTSTICK)) typed(SDLK_HOME);
     }
 #endif
     // Moves, turns and scales the room with the hands. True: they are busy with it.
@@ -1805,6 +1826,8 @@ int main(int argc, char **argv) {
         SDL_SysWMinfo wm; SDL_VERSION(&wm.version); SDL_GetWindowWMInfo(win, &wm); a->xr.open(wm.info.win.hdc, wglGetCurrentContext()); a->loadView();
         host.start();                                     // only once the headset has answered
         if (!test.empty()) { std::setvbuf(stdout, nullptr, _IONBF, 0); rc = given ? selftest(*a, test, room) : menutest(*a, test); std::fflush(stdout); std::_Exit(rc); }
+        Gamepad pad;
+        Uint32 lastPad = SDL_GetTicks();
         bool mine = false; int startX = 0, startY = 0; SDL_GetGlobalMouseState(&startX, &startY);
         while (host.running() && !a->xr.exit) {
             // The mouse: ours while our window is in front and the headset is worn, from the first movement or a click into the window. Alt+Tab gives it back.
@@ -1816,6 +1839,10 @@ int main(int argc, char **argv) {
                 const bool had = mine; if (e.type == SDL_MOUSEBUTTONDOWN && !mine && front && worn) take(true); a->event(e, had && mine);
             }
             a->xr.events();
+            const Uint32 now = SDL_GetTicks();
+            pad.update(SDL_GetKeyboardFocus() == win && a->xr.running && !a->xr.asleep);
+            a->gamepad(pad, std::min(.05f, (now - lastPad) * .001f));
+            lastPad = now;
             if (a->xr.running) a->frame(); else SDL_Delay(10);
             if (room && a->cur) { host.jumpToRoom(room); room = 0; }
         }
